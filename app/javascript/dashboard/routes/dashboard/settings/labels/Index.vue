@@ -3,6 +3,7 @@ import { useAlert } from 'dashboard/composables';
 import { computed, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import {
   usePageCommands,
   recordCommands,
@@ -23,6 +24,16 @@ import {
 const getters = useStoreGetters();
 const store = useStore();
 const { t } = useI18n();
+const { isAdmin } = useAdmin();
+
+const teamName = teamId =>
+  teamId
+    ? getters['teams/getTeamById'].value(teamId).name
+    : t('LABEL_MGMT.FORM.TEAM.GLOBAL');
+// Gerente (label_manage) só altera as etiquetas dos próprios times; o servidor confere de novo.
+const canManage = label =>
+  isAdmin.value ||
+  getters['teams/getMyTeams'].value.some(team => team.id === label.team_id);
 
 const loading = ref({});
 const showAddPopup = ref(false);
@@ -93,12 +104,14 @@ const tableHeaders = computed(() => {
     t('LABEL_MGMT.LIST.TABLE_HEADER.NAME'),
     t('LABEL_MGMT.LIST.TABLE_HEADER.DESCRIPTION'),
     t('LABEL_MGMT.LIST.TABLE_HEADER.COLOR'),
+    t('LABEL_MGMT.LIST.TABLE_HEADER.TEAM'),
     t('LABEL_MGMT.LIST.TABLE_HEADER.ACTION'),
   ];
 });
 
 onBeforeMount(() => {
   store.dispatch('labels/get');
+  store.dispatch('teams/get');
 });
 
 usePageCommands(() => [
@@ -187,8 +200,17 @@ usePageCommands(() => [
                 </div>
               </BaseTableCell>
 
+              <BaseTableCell class="whitespace-nowrap">
+                <span class="text-body-main text-n-slate-11">
+                  {{ teamName(label.team_id) }}
+                </span>
+              </BaseTableCell>
+
               <BaseTableCell align="end">
-                <div class="flex gap-3 justify-end flex-shrink-0">
+                <div
+                  v-if="canManage(label)"
+                  class="flex gap-3 justify-end flex-shrink-0"
+                >
                   <Button
                     v-tooltip.top="$t('LABEL_MGMT.FORM.EDIT')"
                     icon="i-woot-edit-pen"

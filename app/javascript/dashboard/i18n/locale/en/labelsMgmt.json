@@ -17,6 +17,7 @@
         "NAME": "Name",
         "DESCRIPTION": "Description",
         "COLOR": "Color",
+        "TEAM": "Team",
         "ACTION": "Actions"
       }
     },
@@ -37,6 +38,11 @@
       },
       "SHOW_ON_SIDEBAR": {
         "LABEL": "Show label on sidebar"
+      },
+      "TEAM": {
+        "LABEL": "Team",
+        "GLOBAL": "All teams (global)",
+        "HELP": "Only team members see this label. Global labels show for everyone."
       },
       "EDIT": "Edit",
       "CREATE": "Create",

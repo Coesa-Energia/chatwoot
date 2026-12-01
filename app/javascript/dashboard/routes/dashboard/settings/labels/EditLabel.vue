@@ -5,10 +5,12 @@ import validations, { getLabelTitleErrorMessage } from './validations';
 import { useVuelidate } from '@vuelidate/core';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import LabelTeamSelect from './LabelTeamSelect.vue';
 
 export default {
   components: {
     NextButton,
+    LabelTeamSelect,
   },
   props: {
     selectedResponse: {
@@ -26,6 +28,7 @@ export default {
       description: '',
       showOnSidebar: true,
       color: '',
+      teamId: null,
     };
   },
   validations,
@@ -55,6 +58,7 @@ export default {
       this.description = this.selectedResponse.description;
       this.showOnSidebar = this.selectedResponse.show_on_sidebar;
       this.color = this.selectedResponse.color;
+      this.teamId = this.selectedResponse.team_id ?? null;
     },
     editLabel() {
       this.$store
@@ -64,6 +68,7 @@ export default {
           description: this.description,
           title: this.title.toLowerCase(),
           show_on_sidebar: this.showOnSidebar,
+          team_id: this.teamId,
         })
         .then(() => {
           useAlert(this.$t('LABEL_MGMT.EDIT.API.SUCCESS_MESSAGE'));
@@ -107,6 +112,7 @@ export default {
           <woot-color-picker v-model="color" />
         </label>
       </div>
+      <LabelTeamSelect v-model="teamId" />
       <div class="flex items-center w-full gap-2">
         <input v-model="showOnSidebar" type="checkbox" :value="true" />
         <label for="conversation_creation">

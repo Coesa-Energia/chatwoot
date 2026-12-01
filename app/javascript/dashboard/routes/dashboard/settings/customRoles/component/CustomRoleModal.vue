@@ -10,6 +10,7 @@ import {
   MANAGE_ALL_CONVERSATION_PERMISSIONS,
   CONVERSATION_UNASSIGNED_PERMISSIONS,
   CONVERSATION_PARTICIPATING_PERMISSIONS,
+  CUSTOM_ROLE_PRESETS,
 } from 'dashboard/constants/permissions.js';
 
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -55,6 +56,12 @@ const resetForm = () => {
   description.value = '';
   selectedPermissions.value = [];
   v$.value.$reset();
+};
+
+const applyPreset = preset => {
+  name.value = t(`CUSTOM_ROLE.PRESETS.${preset.key}.NAME`);
+  description.value = t(`CUSTOM_ROLE.PRESETS.${preset.key}.DESCRIPTION`);
+  selectedPermissions.value = [...preset.permissions];
 };
 
 const populateEditForm = () => {
@@ -159,6 +166,24 @@ const isSubmitDisabled = computed(
       :header-content="modalDescription"
     />
     <form class="flex flex-col w-full" @submit.prevent="handleCustomRole">
+      <div v-if="mode === 'add'" class="w-full mb-4">
+        <span class="text-sm text-n-slate-11">
+          {{ $t('CUSTOM_ROLE.PRESETS.TITLE') }}
+        </span>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <Button
+            v-for="preset in CUSTOM_ROLE_PRESETS"
+            :key="preset.key"
+            type="button"
+            faded
+            slate
+            sm
+            :label="$t(`CUSTOM_ROLE.PRESETS.${preset.key}.NAME`)"
+            :data-testid="`role-preset-${preset.key}`"
+            @click="applyPreset(preset)"
+          />
+        </div>
+      </div>
       <div class="w-full">
         <label :class="{ error: v$.name.$error }">
           {{ $t('CUSTOM_ROLE.FORM.NAME.LABEL') }}

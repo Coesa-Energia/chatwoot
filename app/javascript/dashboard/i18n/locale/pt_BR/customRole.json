@@ -1,30 +1,30 @@
 {
   "CUSTOM_ROLE": {
-    "HEADER": "Funções Personalizadas",
-    "LEARN_MORE": "Aprenda mais sobre funções personalizadas",
-    "DESCRIPTION": "Funções personalizadas são funções criadas pelo proprietário ou administrador da conta. Essas funções podem ser atribuídas a agentes para definir seu acesso e permissões dentro da conta. Funções personalizadas podem ser criadas com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
-    "COUNT": "{n} função personalizada | {n} funções personalizadas",
-    "HEADER_BTN_TXT": "Adicionar função personalizada",
-    "LOADING": "Buscando funções personalizadas...",
-    "SEARCH_PLACEHOLDER": "Pesquisar funções personalizadas...",
-    "NO_RESULTS": "Nenhuma função personalizada encontrada correspondente à sua busca",
+    "HEADER": "Permissões",
+    "LEARN_MORE": "Aprenda mais sobre permissões",
+    "DESCRIPTION": "Perfis de permissão definem o que cada agente pode ver e fazer na conta, como vendedor, suporte, gerente ou diretoria. O agente só vê as conversas das caixas de entrada em que é membro; o perfil decide o resto.",
+    "COUNT": "{n} perfil de permissão | {n} perfis de permissão",
+    "HEADER_BTN_TXT": "Adicionar perfil",
+    "LOADING": "Buscando perfis de permissão...",
+    "SEARCH_PLACEHOLDER": "Pesquisar perfis de permissão...",
+    "NO_RESULTS": "Nenhum perfil de permissão encontrado para a sua busca",
     "SEARCH_404": "Não há itens correspondentes a esta consulta.",
     "PAYWALL": {
-      "TITLE": "Atualize para criar funções personalizadas",
-      "AVAILABLE_ON": "O recurso de função personalizada está disponível apenas nos planos \"Business\" e \"Enterprise\".",
+      "TITLE": "Atualize para criar perfis de permissão",
+      "AVAILABLE_ON": "Os perfis de permissão estão disponíveis apenas nos planos \"Business\" e \"Enterprise\".",
       "UPGRADE_PROMPT": "Atualize seu plano para obter acesso a recursos avançados como gerenciamento de time, automações, atributos personalizados e muito mais.",
       "UPGRADE_NOW": "Atualizar agora",
       "CANCEL_ANYTIME": "Você pode alterar ou cancelar seu plano a qualquer momento"
     },
     "ENTERPRISE_PAYWALL": {
-      "AVAILABLE_ON": "O recurso de função personalizada está disponível apenas nos planos pagos.",
+      "AVAILABLE_ON": "Os perfis de permissão estão disponíveis apenas nos planos pagos.",
       "UPGRADE_PROMPT": "Atualize para um plano pago para acessar recursos avançados como logs de auditoria, capacidade do agente e muito mais.",
       "ASK_ADMIN": "Entre em contato com seu administrador para fazer a atualização."
     },
     "LIST": {
-      "404": "Não há funções personalizadas disponíveis nesta conta.",
-      "TITLE": "Gerenciar funções personalizadas",
-      "DESC": "Funções personalizadas são funções criadas pelo proprietário ou administrador da conta. Essas funções podem ser atribuídas a agentes para definir seu acesso e permissões dentro da conta. Funções personalizadas podem ser criadas com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
+      "404": "Não há perfis de permissão nesta conta.",
+      "TITLE": "Gerenciar permissões",
+      "DESC": "Perfis de permissão definem o que cada agente pode ver e fazer na conta.",
       "TABLE_HEADER": {
         "NAME": "Nome",
         "DESCRIPTION": "Descrição",
@@ -32,56 +32,80 @@
         "ACTIONS": "Ações"
       }
     },
+    "PRESETS": {
+      "TITLE": "Começar de um modelo (dá para ajustar antes de salvar):",
+      "SELLER": {
+        "NAME": "Vendedor",
+        "DESCRIPTION": "Atende as conversas sem dono e as dele, cadastra contatos e envia templates. Usa a interface simplificada."
+      },
+      "SUPPORT": {
+        "NAME": "Suporte",
+        "DESCRIPTION": "Vê todas as conversas das caixas dele, cuida dos contatos, envia templates e edita a central de ajuda."
+      },
+      "MANAGER": {
+        "NAME": "Gerente",
+        "DESCRIPTION": "Tudo do suporte, mais etiquetas do próprio time, respostas prontas, mesclar e excluir contatos e relatórios."
+      },
+      "DIRECTOR": {
+        "NAME": "Diretoria",
+        "DESCRIPTION": "Vê tudo das caixas em que é membro, com relatórios, mas não mexe em configurações da conta. Adicione em todas as caixas."
+      }
+    },
     "PERMISSIONS": {
-      "CONVERSATION_MANAGE": "Gerenciar todas conversas",
-      "CONVERSATION_UNASSIGNED_MANAGE": "Gerenciar conversas não atribuídas e aquelas atribuídas a elas",
-      "CONVERSATION_PARTICIPATING_MANAGE": "Gerenciar conversas que participa e aquelas atribuídas a elas",
-      "CONTACT_MANAGE": "Gerenciar contatos",
-      "REPORT_MANAGE": "Gerenciar relatórios",
-      "KNOWLEDGE_BASE_MANAGE": "Gerenciar base de conhecimento"
+      "CONVERSATION_MANAGE": "Ver todas as conversas das suas caixas",
+      "CONVERSATION_UNASSIGNED_MANAGE": "Ver conversas sem dono e as atribuídas a ele",
+      "CONVERSATION_PARTICIPATING_MANAGE": "Ver só as conversas atribuídas a ele ou em que participa",
+      "CONTACT_MANAGE": "Gerenciar contatos (ver, editar, importar e exportar)",
+      "REPORT_MANAGE": "Ver relatórios",
+      "KNOWLEDGE_BASE_MANAGE": "Gerenciar a central de ajuda",
+      "LABEL_MANAGE": "Criar e editar etiquetas dos próprios times",
+      "CANNED_RESPONSE_MANAGE": "Editar e excluir respostas prontas",
+      "CONTACT_MERGE_DELETE": "Mesclar e excluir contatos",
+      "TEMPLATE_SEND": "Enviar templates do WhatsApp",
+      "SIMPLE_UI": "Usar a interface simplificada (Modo Vendedor)"
     },
     "FORM": {
       "NAME": {
         "LABEL": "Nome",
-        "PLACEHOLDER": "Por favor, insira um nome.",
+        "PLACEHOLDER": "Ex.: Vendedor, Suporte, Gerente",
         "ERROR": "O nome é obrigatório."
       },
       "DESCRIPTION": {
         "LABEL": "Descrição",
-        "PLACEHOLDER": "Por favor, insira uma descrição.",
+        "PLACEHOLDER": "Para quem é este perfil e o que ele pode fazer.",
         "ERROR": "A descrição é obrigatória."
       },
       "PERMISSIONS": {
         "LABEL": "Permissões",
-        "ERROR": "Permissões são necessárias."
+        "ERROR": "Escolha pelo menos uma permissão."
       },
       "CANCEL_BUTTON_TEXT": "Cancelar",
       "API": {
-        "ERROR_MESSAGE": "Não foi possível desconectar o agente robô. Por favor, tente novamente mais tarde."
+        "ERROR_MESSAGE": "Não foi possível salvar o perfil de permissão. Tente novamente mais tarde."
       }
     },
     "ADD": {
-      "TITLE": "Adicionar função personalizada",
-      "DESC": " Funções personalizadas permitem criar funções com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
-      "SUBMIT": "Enviar",
+      "TITLE": "Adicionar perfil de permissão",
+      "DESC": "Escolha um modelo ou marque as permissões. Depois, atribua o perfil aos agentes em Agentes.",
+      "SUBMIT": "Salvar",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada adicionada com sucesso."
+        "SUCCESS_MESSAGE": "Perfil de permissão adicionado."
       }
     },
     "EDIT": {
       "BUTTON_TEXT": "Alterar",
-      "TITLE": "Editar função personalizada",
-      "DESC": " Funções personalizadas permitem criar funções com permissões e níveis de acesso específicos para atender aos requisitos da organização.",
+      "TITLE": "Editar perfil de permissão",
+      "DESC": "As mudanças valem na hora para todos os agentes com este perfil.",
       "SUBMIT": "Atualizar",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada atualizada com sucesso."
+        "SUCCESS_MESSAGE": "Perfil de permissão atualizado."
       }
     },
     "DELETE": {
       "BUTTON_TEXT": "Excluir",
       "API": {
-        "SUCCESS_MESSAGE": "Função personalizada excluída com sucesso.",
-        "ERROR_MESSAGE": "Não foi possível desconectar o agente robô. Por favor, tente novamente mais tarde."
+        "SUCCESS_MESSAGE": "Perfil de permissão excluído.",
+        "ERROR_MESSAGE": "Não foi possível excluir o perfil de permissão. Tente novamente mais tarde."
       },
       "CONFIRM": {
         "TITLE": "Confirmar exclusão",
