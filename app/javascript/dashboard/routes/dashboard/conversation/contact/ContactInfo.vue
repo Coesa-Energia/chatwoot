@@ -7,7 +7,9 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { computed } from 'vue';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { CONTACT_MERGE_DELETE_PERMISSION } from 'dashboard/constants/permissions';
 import ContactInfoRow from './ContactInfoRow.vue';
 import ViewAllConversations from './ViewAllConversations.vue';
 import Avatar from 'next/avatar/Avatar.vue';
@@ -48,9 +50,12 @@ export default {
   },
   emits: ['panelClose'],
   setup() {
-    const { isAdmin } = useAdmin();
+    const { checkPermissions } = usePolicy();
+    const canMergeOrDelete = computed(() =>
+      checkPermissions(['administrator', CONTACT_MERGE_DELETE_PERMISSION])
+    );
     return {
-      isAdmin,
+      canMergeOrDelete,
       exactTimestamp: useExactTimestamp(),
     };
   },
@@ -367,7 +372,7 @@ export default {
           sm
           @click="toggleEditModal"
         />
-        <ContactMergeModal v-if="isAdmin" :primary-contact="contact">
+        <ContactMergeModal v-if="canMergeOrDelete" :primary-contact="contact">
           <template #trigger>
             <NextButton
               v-tooltip.top-end="$t('CONTACT_PANEL.MERGE_CONTACT')"
@@ -381,7 +386,7 @@ export default {
           </template>
         </ContactMergeModal>
         <ContactDeleteModal
-          v-if="isAdmin"
+          v-if="canMergeOrDelete"
           :contact="contact"
           @deleted="$emit('panelClose')"
         >

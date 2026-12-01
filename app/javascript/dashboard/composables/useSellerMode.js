@@ -1,6 +1,8 @@
 import { computed } from 'vue';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 import { useAccount } from 'dashboard/composables/useAccount';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { SIMPLE_UI_PERMISSION } from 'dashboard/constants/permissions';
 
 /**
  * "Modo Vendedor": agents get a simplified dashboard focused on WhatsApp sales
@@ -19,12 +21,22 @@ export const SELLER_MODE_SORT_OPTIONS = [
 export function useSellerMode() {
   const { isAdmin } = useAdmin();
   const { currentAccount } = useAccount();
+  const { checkPermissions } = usePolicy();
 
   const isSellerModeEnabledOnAccount = computed(
     () => currentAccount.value?.settings?.seller_mode !== false
   );
+  // Custom roles decide per role (simple_ui); plain agents follow the account switch.
+  const roleWantsSimpleUi = computed(
+    () =>
+      !checkPermissions(['custom_role']) ||
+      checkPermissions([SIMPLE_UI_PERMISSION])
+  );
   const isSellerMode = computed(
-    () => !isAdmin.value && isSellerModeEnabledOnAccount.value
+    () =>
+      !isAdmin.value &&
+      isSellerModeEnabledOnAccount.value &&
+      roleWantsSimpleUi.value
   );
 
   return { isSellerMode, isSellerModeEnabledOnAccount };

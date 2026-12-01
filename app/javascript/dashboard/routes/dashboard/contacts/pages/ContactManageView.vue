@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useRoute, useRouter } from 'vue-router';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { CONTACT_MERGE_DELETE_PERMISSION } from 'dashboard/constants/permissions';
 
 import ContactsDetailsLayout from 'dashboard/components-next/Contacts/ContactsDetailsLayout.vue';
 import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
@@ -47,10 +48,13 @@ const CONTACT_TABS_OPTIONS = [
   { key: 'MERGE', value: 'merge' },
 ];
 
-const { isAdmin } = useAdmin();
-// only administrators may merge contacts (enforced by the API too)
+const { checkPermissions } = usePolicy();
+// only administrators (or contact_merge_delete) may merge contacts (enforced by the API too)
+const canMerge = computed(() =>
+  checkPermissions(['administrator', CONTACT_MERGE_DELETE_PERMISSION])
+);
 const visibleTabOptions = computed(() =>
-  CONTACT_TABS_OPTIONS.filter(tab => isAdmin.value || tab.value !== 'merge')
+  CONTACT_TABS_OPTIONS.filter(tab => canMerge.value || tab.value !== 'merge')
 );
 
 const tabs = computed(() => {

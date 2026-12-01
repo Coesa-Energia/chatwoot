@@ -32,13 +32,37 @@
         "ACTIONS": "Actions"
       }
     },
+    "PRESETS": {
+      "TITLE": "Start from a template (you can adjust before saving):",
+      "SELLER": {
+        "NAME": "Seller",
+        "DESCRIPTION": "Handles unassigned conversations and their own, adds contacts and sends templates. Uses the simplified interface."
+      },
+      "SUPPORT": {
+        "NAME": "Support",
+        "DESCRIPTION": "Sees every conversation in their inboxes, manages contacts, sends templates and edits the help center."
+      },
+      "MANAGER": {
+        "NAME": "Manager",
+        "DESCRIPTION": "Everything support has, plus their team's labels, canned responses, merging and deleting contacts, and reports."
+      },
+      "DIRECTOR": {
+        "NAME": "Director",
+        "DESCRIPTION": "Sees everything in the inboxes they belong to, with reports, but cannot change account settings. Add them to every inbox."
+      }
+    },
     "PERMISSIONS": {
       "CONVERSATION_MANAGE": "Manage all conversations",
       "CONVERSATION_UNASSIGNED_MANAGE": "Manage unassigned conversations and those assigned to them",
       "CONVERSATION_PARTICIPATING_MANAGE": "Manage participating conversations and those assigned to them",
       "CONTACT_MANAGE": "Manage contacts",
       "REPORT_MANAGE": "Manage reports",
-      "KNOWLEDGE_BASE_MANAGE": "Manage knowledge base"
+      "KNOWLEDGE_BASE_MANAGE": "Manage knowledge base",
+      "LABEL_MANAGE": "Create and edit labels of their own teams",
+      "CANNED_RESPONSE_MANAGE": "Edit and delete canned responses",
+      "CONTACT_MERGE_DELETE": "Merge and delete contacts",
+      "TEMPLATE_SEND": "Send WhatsApp templates",
+      "SIMPLE_UI": "Use the simplified interface (seller mode)"
     },
     "FORM": {
       "NAME": {

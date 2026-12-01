@@ -10,10 +10,12 @@
 #  created_at      :datetime         not null
 #  updated_at      :datetime         not null
 #  account_id      :bigint
+#  team_id         :bigint
 #
 # Indexes
 #
 #  index_labels_on_account_id            (account_id)
+#  index_labels_on_team_id               (team_id)
 #  index_labels_on_title_and_account_id  (title,account_id) UNIQUE
 #
 class Label < ApplicationRecord
@@ -21,11 +23,18 @@ class Label < ApplicationRecord
   include AccountCacheRevalidator
 
   belongs_to :account
+  # Sem time = etiqueta global da conta. O título continua único na conta inteira,
+  # porque as conversas guardam a etiqueta pelo título.
+  belongs_to :team, optional: true
 
   validates :title,
             presence: { message: I18n.t('errors.validations.presence') },
             format: { with: UNICODE_CHARACTER_NUMBER_HYPHEN_UNDERSCORE },
             uniqueness: { scope: :account_id }
+  validate :team_belongs_to_account
+
+  # Globais + as dos times informados.
+  scope :visible_to_teams, ->(team_ids) { where(team_id: nil).or(where(team_id: team_ids)) }
 
   after_update_commit :update_associated_models
   default_scope { order(:title) }
@@ -47,6 +56,12 @@ class Label < ApplicationRecord
   end
 
   private
+
+  def team_belongs_to_account
+    return if team_id.blank? || team&.account_id == account_id
+
+    errors.add(:team_id, 'must belong to the same account')
+  end
 
   def update_associated_models
     return unless title_previously_changed?

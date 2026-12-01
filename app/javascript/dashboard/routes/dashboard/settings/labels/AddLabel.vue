@@ -6,10 +6,12 @@ import { getRandomColor } from 'dashboard/helper/labelColor';
 import { useVuelidate } from '@vuelidate/core';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import LabelTeamSelect from './LabelTeamSelect.vue';
 
 export default {
   components: {
     NextButton,
+    LabelTeamSelect,
   },
   props: {
     prefillTitle: {
@@ -27,6 +29,7 @@ export default {
       description: '',
       title: '',
       showOnSidebar: true,
+      teamId: null,
     };
   },
   validations,
@@ -54,6 +57,7 @@ export default {
           description: this.description,
           title: this.title.toLowerCase(),
           show_on_sidebar: this.showOnSidebar,
+          team_id: this.teamId,
         });
         useAlert(this.$t('LABEL_MGMT.ADD.API.SUCCESS_MESSAGE'));
         this.onClose();
@@ -103,6 +107,7 @@ export default {
           <woot-color-picker v-model="color" />
         </label>
       </div>
+      <LabelTeamSelect v-model="teamId" />
       <div class="flex items-center w-full gap-2">
         <input v-model="showOnSidebar" type="checkbox" :value="true" />
         <label for="conversation_creation">

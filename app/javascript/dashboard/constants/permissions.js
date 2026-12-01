@@ -5,6 +5,73 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
   'contact_manage',
   'report_manage',
   'knowledge_base_manage',
+  'label_manage',
+  'canned_response_manage',
+  'contact_merge_delete',
+  'template_send',
+  'simple_ui',
+];
+
+export const LABEL_MANAGE_PERMISSION = 'label_manage';
+export const CANNED_RESPONSE_MANAGE_PERMISSION = 'canned_response_manage';
+export const CONTACT_MERGE_DELETE_PERMISSION = 'contact_merge_delete';
+export const TEMPLATE_SEND_PERMISSION = 'template_send';
+export const SIMPLE_UI_PERMISSION = 'simple_ui';
+
+// Modelos prontos no formulário de permissões (só preenchem o formulário; dá para ajustar antes de salvar).
+// O que cada pessoa vê continua limitado às caixas de entrada em que ela é membro.
+export const CUSTOM_ROLE_PRESETS = [
+  {
+    key: 'SELLER',
+    permissions: [
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'template_send',
+      'simple_ui',
+    ],
+  },
+  {
+    key: 'SUPPORT',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'template_send',
+      'knowledge_base_manage',
+    ],
+  },
+  {
+    key: 'MANAGER',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'contact_merge_delete',
+      'template_send',
+      'label_manage',
+      'canned_response_manage',
+      'knowledge_base_manage',
+      'report_manage',
+    ],
+  },
+  {
+    key: 'DIRECTOR',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'contact_merge_delete',
+      'template_send',
+      'label_manage',
+      'canned_response_manage',
+      'knowledge_base_manage',
+      'report_manage',
+    ],
+  },
 ];
 
 export const ROLES = ['agent', 'administrator'];

@@ -17,6 +17,7 @@
         "NAME": "Nome",
         "DESCRIPTION": "Descrição",
         "COLOR": "Cor",
+        "TEAM": "Time",
         "ACTION": "Ações"
       }
     },
@@ -37,6 +38,11 @@
       },
       "SHOW_ON_SIDEBAR": {
         "LABEL": "Exibir etiqueta na barra lateral"
+      },
+      "TEAM": {
+        "LABEL": "Time",
+        "GLOBAL": "Todos os times (global)",
+        "HELP": "Só os membros do time veem esta etiqueta. As globais aparecem para todos."
       },
       "EDIT": "Alterar",
       "CREATE": "Criar",

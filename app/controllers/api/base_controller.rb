@@ -18,4 +18,18 @@ class Api::BaseController < ApplicationController
   def check_admin_authorization?
     raise Pundit::NotAuthorizedError unless Current.account_user.administrator?
   end
+
+  # Administrador, ou papel personalizado que tem a permissão informada.
+  def check_admin_or_permission!(permission)
+    account_user = Current.account_user
+    raise Pundit::NotAuthorizedError unless account_user&.administrator? || account_user&.permissions&.include?(permission)
+  end
+
+  # Papel personalizado sem template_send não envia template do WhatsApp; agentes comuns seguem como antes.
+  def ensure_template_send_allowed!(template_params)
+    return if template_params.blank?
+
+    permissions = Current.account_user&.permissions || []
+    raise Pundit::NotAuthorizedError if permissions.include?('custom_role') && permissions.exclude?('template_send')
+  end
 end

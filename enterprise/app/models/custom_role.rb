@@ -23,6 +23,12 @@
 # - 'contact_manage': Can manage contacts.
 # - 'report_manage': Can manage reports.
 # - 'knowledge_base_manage': Can manage knowledge base portals.
+# Coesa:
+# - 'label_manage': Can create/edit/delete labels of their own teams.
+# - 'canned_response_manage': Can edit/delete canned responses.
+# - 'contact_merge_delete': Can merge and delete contacts.
+# - 'template_send': Can send WhatsApp templates (custom roles without it cannot).
+# - 'simple_ui': Gets the simplified dashboard (Modo Vendedor).
 
 class CustomRole < ApplicationRecord
   belongs_to :account
@@ -39,6 +45,11 @@ class CustomRole < ApplicationRecord
     contact_manage
     report_manage
     knowledge_base_manage
+    label_manage
+    canned_response_manage
+    contact_merge_delete
+    template_send
+    simple_ui
   ].freeze
 
   validates :name, presence: true

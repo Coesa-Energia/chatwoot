@@ -451,3 +451,22 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- SELECT version FROM schema_migrations WHERE version IN ('20261006212107','20261009170254','20261019130258',
 --   '20261021105045','20261026062035','20261027115208','20261103142055') ORDER BY 1;
 -- SELECT id, provider, left(transcript, 200) FROM calls WHERE transcript IS NOT NULL ORDER BY id DESC LIMIT 5;
+
+
+-- =====================================================================================
+-- 01/12/2026 - PAPEIS PERSONALIZADOS COM MAIS PERMISSOES + ETIQUETAS POR TIME
+--              Branch coesa/papeis-e-etiquetas-por-time
+-- =====================================================================================
+-- Migration 20261201120000_add_team_id_to_labels: coluna nova labels.team_id (bigint, nula) + indice.
+--   Nula = etiqueta global (todas as atuais continuam assim). Apagar um time deixa as etiquetas dele globais.
+--   Rollback: a coluna pode ficar (a imagem antiga ignora).
+-- Sem mudanca de dados. Novas permissoes em custom_roles.permissions (texto, sem migration):
+--   label_manage, canned_response_manage, contact_merge_delete, template_send, simple_ui.
+--   ATENCAO: papel personalizado SEM template_send deixa de enviar template do WhatsApp; antes do deploy,
+--   acrescentar template_send nos papeis que enviam template (ex.: Mandala, id 1), se for o caso:
+--   UPDATE custom_roles SET permissions = array_append(permissions, 'template_send')
+--    WHERE id = 1 AND NOT ('template_send' = ANY(permissions));
+-- Conferir depois do deploy:
+-- SELECT version FROM schema_migrations WHERE version = '20261201120000';
+-- SELECT id, title, team_id FROM labels WHERE team_id IS NOT NULL ORDER BY team_id, title;
+-- SELECT id, name, permissions FROM custom_roles ORDER BY account_id, id;

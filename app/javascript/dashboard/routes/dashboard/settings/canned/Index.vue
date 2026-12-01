@@ -1,6 +1,7 @@
 <script setup>
 import { useAlert } from 'dashboard/composables';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { CANNED_RESPONSE_MANAGE_PERMISSION } from 'dashboard/constants/permissions';
 import AddCanned from './AddCanned.vue';
 import EditCanned from './EditCanned.vue';
 import SettingsLayout from '../SettingsLayout.vue';
@@ -30,7 +31,10 @@ defineOptions({
 const getters = useStoreGetters();
 const store = useStore();
 const { t } = useI18n();
-const { isAdmin } = useAdmin();
+const { checkPermissions } = usePolicy();
+const canManageCanned = computed(() =>
+  checkPermissions(['administrator', CANNED_RESPONSE_MANAGE_PERMISSION])
+);
 
 const { getPlainText } = useMessageFormatter();
 
@@ -252,9 +256,9 @@ usePageCommands(() => [
               </BaseTableCell>
 
               <BaseTableCell align="end" class="w-24">
-                <!-- The API only lets administrators edit or delete canned responses -->
+                <!-- The API only lets administrators (or canned_response_manage) edit or delete -->
                 <div
-                  v-if="isAdmin"
+                  v-if="canManageCanned"
                   class="flex gap-3 justify-end flex-shrink-0"
                 >
                   <Button
