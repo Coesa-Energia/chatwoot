@@ -392,6 +392,11 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :template_groups, only: [:index, :create, :update, :destroy] do
+            collection do
+              patch :enforcement
+            end
+          end
 
           resources :notifications, only: [:index, :update, :destroy] do
             collection do

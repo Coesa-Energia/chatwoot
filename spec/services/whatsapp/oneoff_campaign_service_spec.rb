@@ -113,6 +113,32 @@ describe Whatsapp::OneoffCampaignService do
         end
       end
 
+      it 'skips unsubscribed contacts when the template is MARKETING' do
+        whatsapp_channel.update!(message_templates: whatsapp_channel.message_templates.map do |template|
+          template['name'] == 'ticket_status_updated' ? template.merge('category' => 'MARKETING') : template
+        end)
+        subscribed, unsubscribed = create_list(:contact, 2, :with_phone_number, account: account)
+        subscribed.update_labels([label1.title])
+        unsubscribed.update_labels([label1.title, Whatsapp::MarketingUnsubscribeService::LABEL])
+
+        expect(whatsapp_channel).to receive(:send_template).once.with(subscribed.phone_number, anything, nil)
+
+        perform_enqueued_jobs do
+          described_class.new(campaign: campaign).perform
+        end
+      end
+
+      it 'still sends UTILITY templates to unsubscribed contacts' do
+        contact = create(:contact, :with_phone_number, account: account)
+        contact.update_labels([label1.title, Whatsapp::MarketingUnsubscribeService::LABEL])
+
+        expect(whatsapp_channel).to receive(:send_template).once
+
+        perform_enqueued_jobs do
+          described_class.new(campaign: campaign).perform
+        end
+      end
+
       it 'skips contacts without phone numbers' do
         contact_without_phone = create(:contact, account: account, phone_number: nil)
         contact_without_phone.update_labels([label1.title])

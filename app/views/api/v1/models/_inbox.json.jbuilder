@@ -150,6 +150,12 @@ json.bot_name resource.channel.try(:bot_name) if resource.telegram?
 if resource.whatsapp?
   message_templates = resource.channel.try(:message_templates)
   json.message_templates message_templates.is_a?(Array) ? message_templates : []
+  # Grupos de templates: o seletor organiza por grupo e, se restricted, mostra só os templates dos grupos.
+  template_access = TemplateGroups::Access.new(account: resource.account, account_user: Current.account_user, inbox: resource)
+  json.template_access do
+    json.restricted template_access.restricted?
+    json.groups template_access.groups, :id, :name, :template_names, :name_prefixes
+  end
   json.provider_config resource.channel.try(:provider_config) if Current.account_user&.administrator?
   if Current.account_user&.administrator? &&
      ChatwootApp.chatwoot_cloud? &&

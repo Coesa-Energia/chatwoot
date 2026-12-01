@@ -26,10 +26,14 @@ class Api::BaseController < ApplicationController
   end
 
   # Papel personalizado sem template_send não envia template do WhatsApp; agentes comuns seguem como antes.
-  def ensure_template_send_allowed!(template_params)
+  # Com o controle por grupos ligado, o template também precisa estar num grupo do usuário para a caixa.
+  def ensure_template_send_allowed!(template_params, inbox)
     return if template_params.blank?
 
     permissions = Current.account_user&.permissions || []
     raise Pundit::NotAuthorizedError if permissions.include?('custom_role') && permissions.exclude?('template_send')
+
+    access = TemplateGroups::Access.new(account: Current.account, account_user: Current.account_user, inbox: inbox)
+    raise Pundit::NotAuthorizedError unless access.allowed?(template_params[:name])
   end
 end

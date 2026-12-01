@@ -8,7 +8,7 @@ class Api::V1::Accounts::ConversationsController < Api::V1::Accounts::BaseContro
 
   before_action :conversation, except: [:index, :meta, :search, :create, :filter]
   before_action :validate_assignment_targets, :inbox, :contact, :contact_inbox, only: [:create]
-  before_action -> { ensure_template_send_allowed!(params.dig(:message, :template_params)) }, only: [:create]
+  before_action -> { ensure_template_send_allowed!(params.dig(:message, :template_params), @inbox || @contact_inbox&.inbox) }, only: [:create]
   # The agent opened the conversation: let a WhatsApp customer see the blue ticks (the job checks if there is anything new).
   after_action(only: :update_last_seen) { ::Whatsapp::ReadReceiptJob.perform_later(@conversation.id) if @conversation.inbox.whatsapp? }
 

@@ -18,6 +18,58 @@
     "PARTIAL_FETCH_ERROR": "Alguns modelos do WhatsApp não puderam ser carregados. Por favor, tente novamente.",
     "LAST_SYNC_ATTEMPT": "Última tentativa de sincronização em {date}",
     "MORE_INBOXES": "+{n}",
+    "GROUPS": {
+      "OPEN": "Grupos",
+      "TITLE": "Grupos de templates",
+      "DESCRIPTION": "Organize os templates por equipe: cada grupo diz quais templates (por nome ou começo do nome) um time usa e em quais caixas. No envio, o agente escolhe o grupo e acha o template rápido.",
+      "BACK": "Voltar para os templates",
+      "NEW": "Novo grupo",
+      "EMPTY": "Nenhum grupo criado ainda.",
+      "ENFORCEMENT": {
+        "LABEL": "Mostrar a cada agente só os templates dos grupos dele",
+        "ON": "Ligado: agentes só veem e enviam os templates dos grupos dos times deles. Administradores e integrações continuam vendo tudo.",
+        "OFF": "Desligado: todos veem todos os templates. Os grupos servem só para organizar o seletor.",
+        "SUCCESS": "Controle por grupos atualizado.",
+        "UNGROUPED": "{n} template sem grupo | {n} templates sem grupo"
+      },
+      "TABLE": {
+        "NAME": "Grupo",
+        "TEAMS": "Times",
+        "INBOXES": "Caixas",
+        "TEMPLATES": "Templates",
+        "ALL_TEAMS": "Todos os agentes",
+        "ALL_INBOXES": "Todas as caixas",
+        "COUNT": "{n} template | {n} templates"
+      },
+      "FORM": {
+        "ADD_TITLE": "Novo grupo de templates",
+        "EDIT_TITLE": "Editar grupo",
+        "NAME": "Nome",
+        "NAME_PLACEHOLDER": "Ex.: Cobrança, Suporte, Vendas",
+        "DESCRIPTION": "Descrição",
+        "TEAMS": "Times que usam este grupo",
+        "TEAMS_HELP": "Nenhum marcado = todos os agentes.",
+        "INBOXES": "Caixas onde o grupo aparece",
+        "INBOXES_HELP": "Nenhuma marcada = todas as caixas do WhatsApp.",
+        "PREFIXES": "Começo do nome (separe por vírgula)",
+        "PREFIXES_PLACEHOLDER": "Ex.: cobranca_, coesa_energia_boleto_",
+        "PREFIXES_HELP": "Templates novos com esse começo entram sozinhos no grupo.",
+        "TEMPLATES": "Templates",
+        "TEMPLATES_SEARCH": "Buscar template...",
+        "BY_PREFIX": "pelo começo do nome",
+        "SELECTED": "{n} template no grupo | {n} templates no grupo",
+        "SAVE": "Salvar",
+        "CANCEL": "Cancelar"
+      },
+      "API": {
+        "SAVE_SUCCESS": "Grupo salvo.",
+        "SAVE_ERROR": "Não foi possível salvar o grupo.",
+        "DELETE_SUCCESS": "Grupo excluído.",
+        "DELETE_ERROR": "Não foi possível excluir o grupo.",
+        "FETCH_ERROR": "Não foi possível carregar os grupos."
+      },
+      "DELETE_CONFIRM": "Excluir o grupo {name}? Os templates continuam existindo."
+    },
     "STATUSES": {
       "UNSUBMITTED": "Não enviado para aprovação do WhatsApp"
     },

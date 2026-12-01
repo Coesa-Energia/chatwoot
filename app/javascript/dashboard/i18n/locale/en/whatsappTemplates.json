@@ -6,6 +6,7 @@
       "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}"
     },
     "PICKER": {
+      "ALL_GROUPS": "All",
       "SEARCH_PLACEHOLDER": "Search Templates",
       "NO_TEMPLATES_FOUND": "No templates found for",
       "HEADER": "Header",

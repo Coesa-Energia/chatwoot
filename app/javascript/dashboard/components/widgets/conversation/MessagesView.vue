@@ -60,6 +60,8 @@ import { META_RESTRICTION_STATUS_URL } from 'dashboard/constants/globals';
 import { SESSION_STORAGE_KEYS } from 'dashboard/constants/sessionStorage';
 import { CONVERSATION_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
+import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
+import { canSendTemplatesWith } from 'dashboard/helper/templateGroups';
 
 const FOLD_MOTION =
   'duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:duration-0';
@@ -313,10 +315,16 @@ export default {
       return this.$t('CONVERSATION.CANNOT_REPLY');
     },
     // The only way to reach the customer after the 24h window: make it a real button.
+    // Coesa: only when this user can send templates and has at least one for this inbox.
     hasWhatsappTemplates() {
-      const templates = this.$store.getters['inboxes/getWhatsAppTemplates'](
-        this.currentChat.inbox_id
+      const permissions = getUserPermissions(
+        this.$store.getters.getCurrentUser,
+        this.$store.getters.getCurrentAccountId
       );
+      if (!canSendTemplatesWith(permissions)) return false;
+      const templates = this.$store.getters[
+        'inboxes/getFilteredWhatsAppTemplates'
+      ](this.currentChat.inbox_id);
       return !!templates?.length;
     },
     replyWindowLink() {

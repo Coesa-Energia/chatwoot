@@ -62,8 +62,10 @@ class InboxPolicy < ApplicationPolicy
     @account_user.administrator?
   end
 
+  # Membros da caixa também atualizam a lista de templates (o botão do seletor da conversa):
+  # o controller já exigiu show? (ser membro) em fetch_inbox antes desta checagem.
   def sync_templates?
-    @account_user.administrator?
+    true
   end
 
   def whatsapp_business_management_token?

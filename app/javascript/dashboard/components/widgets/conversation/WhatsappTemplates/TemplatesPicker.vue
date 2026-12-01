@@ -9,6 +9,7 @@ import {
 } from 'dashboard/helper/templateHelper';
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import { useI18n } from 'vue-i18n';
+import { isTemplateInGroup } from 'dashboard/helper/templateGroups';
 
 const props = defineProps({
   inboxId: {
@@ -45,9 +46,33 @@ const availableTemplateMessages = computed(() => {
   return whatsAppTemplateMessages.value.filter(hasRequestContactInfoButton);
 });
 
+// Coesa: group buttons ("Cobrança", "Suporte"...) narrow the list in one click.
+const templateGroups = useFunctionGetter(
+  'inboxes/getTemplateGroups',
+  toRef(props, 'inboxId')
+);
+const selectedGroupId = ref(null);
+const groupsWithTemplates = computed(() =>
+  templateGroups.value.filter(group =>
+    availableTemplateMessages.value.some(template =>
+      isTemplateInGroup(group, template.name)
+    )
+  )
+);
+const groupFilters = computed(() => [
+  { id: null, name: t('WHATSAPP_TEMPLATES.PICKER.ALL_GROUPS') },
+  ...groupsWithTemplates.value,
+]);
+const selectedGroup = computed(() =>
+  groupsWithTemplates.value.find(group => group.id === selectedGroupId.value)
+);
+
 const filteredTemplateMessages = computed(() =>
-  availableTemplateMessages.value.filter(template =>
-    template.name.toLowerCase().includes(query.value.toLowerCase())
+  availableTemplateMessages.value.filter(
+    template =>
+      template.name.toLowerCase().includes(query.value.toLowerCase()) &&
+      (!selectedGroup.value ||
+        isTemplateInGroup(selectedGroup.value, template.name))
   )
 );
 
@@ -110,6 +135,26 @@ const refreshTemplates = async () => {
           class="text-n-slate-12 size-4"
           :class="{ 'animate-spin': isRefreshing }"
         />
+      </button>
+    </div>
+    <div
+      v-if="groupsWithTemplates.length"
+      class="flex flex-wrap gap-1.5 mb-2.5"
+      data-testid="template-group-filters"
+    >
+      <button
+        v-for="group in groupFilters"
+        :key="group.id ?? 'all'"
+        type="button"
+        class="px-2.5 py-1 text-xs rounded-full outline outline-1"
+        :class="
+          selectedGroupId === group.id
+            ? 'bg-n-brand text-white outline-n-brand'
+            : 'bg-n-alpha-black2 text-n-slate-12 outline-n-weak hover:outline-n-slate-6'
+        "
+        @click="selectedGroupId = group.id"
+      >
+        {{ group.name }}
       </button>
     </div>
     <div
