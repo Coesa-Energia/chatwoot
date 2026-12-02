@@ -4,6 +4,7 @@ import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import CustomRoleModal from './component/CustomRoleModal.vue';
 import CustomRoleTableBody from './component/CustomRoleTableBody.vue';
+import ViewAsAgent from '../agents/ViewAsAgent.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -53,7 +54,22 @@ const fetchCustomRoles = async () => {
 
 onMounted(() => {
   fetchCustomRoles();
+  store.dispatch('agents/get');
 });
+
+// Coesa: quem usa cada perfil e "Ver como" (só Super Admin; o servidor confere de novo).
+const agents = useMapGetter('agents/getAgents');
+const currentUser = useMapGetter('getCurrentUser');
+const isSuperAdmin = computed(() => currentUser.value?.type === 'SuperAdmin');
+const agentsByRole = computed(() =>
+  agents.value.reduce((byRole, agent) => {
+    if (agent.custom_role_id && agent.id !== currentUser.value?.id) {
+      (byRole[agent.custom_role_id] ||= []).push(agent);
+    }
+    return byRole;
+  }, {})
+);
+const viewAsRole = ref(null);
 
 const tableHeaders = computed(() => {
   return [
@@ -159,8 +175,11 @@ const confirmDeletion = () => {
           <CustomRoleTableBody
             :roles="items"
             :loading="loading"
+            :agents-by-role="agentsByRole"
+            :can-view-as="isSuperAdmin"
             @edit="openEditModal"
             @delete="openDeletePopup"
+            @view-as="viewAsRole = $event"
           />
         </template>
       </BaseTable>
@@ -174,6 +193,15 @@ const confirmDeletion = () => {
         :mode="customRoleModalMode"
         :selected-role="selectedRole"
         @close="hideCustomRoleModal"
+      />
+    </woot-modal>
+
+    <woot-modal :show="!!viewAsRole" :on-close="() => (viewAsRole = null)">
+      <ViewAsAgent
+        v-if="viewAsRole"
+        :agents="agentsByRole[viewAsRole.id] || []"
+        :title="$t('CUSTOM_ROLE.VIEW_AS_TITLE', { name: viewAsRole.name })"
+        @close="viewAsRole = null"
       />
     </woot-modal>
 

@@ -33,6 +33,15 @@ class Api::V1::Accounts::AgentsController < Api::V1::Accounts::BaseController
     head :ok
   end
 
+  # Coesa: "Ver como" — só Super Admin gera o link para entrar como outro agente da conta
+  # (o mesmo acesso do painel Super Admin: link de uso único, 5 minutos, registrado em log).
+  def impersonation_link
+    raise Pundit::NotAuthorizedError unless current_user.is_a?(SuperAdmin) && @agent.id != current_user.id
+
+    ImpersonationLogger.log('link_created', user: @agent, super_admin_id: current_user.id, ip: request.remote_ip, via: 'agents_page')
+    render json: { url: @agent.generate_sso_link_with_impersonation(current_user) }
+  end
+
   def bulk_create
     emails = params[:emails]
 

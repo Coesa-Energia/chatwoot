@@ -32,6 +32,29 @@ export const CUSTOM_ROLE_PRESETS = [
     ],
   },
   {
+    key: 'SALES_SUPERVISOR',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'template_send',
+      'label_manage',
+      'canned_response_manage',
+      'report_manage',
+    ],
+  },
+  {
+    key: 'COLLECTIONS',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'contact_manage',
+      'template_send',
+    ],
+  },
+  {
     key: 'SUPPORT',
     permissions: [
       'conversation_manage',
@@ -71,6 +94,10 @@ export const CUSTOM_ROLE_PRESETS = [
       'knowledge_base_manage',
       'report_manage',
     ],
+  },
+  {
+    key: 'TRAINEE',
+    permissions: ['conversation_participating_manage', 'simple_ui'],
   },
 ];
 

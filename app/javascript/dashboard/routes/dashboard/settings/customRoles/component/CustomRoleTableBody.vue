@@ -14,9 +14,18 @@ defineProps({
     type: Object,
     default: () => ({}),
   },
+  // Coesa: pessoas com cada perfil e "Ver como" (só Super Admin).
+  agentsByRole: {
+    type: Object,
+    default: () => ({}),
+  },
+  canViewAs: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['edit', 'delete']);
+const emit = defineEmits(['edit', 'delete', 'viewAs']);
 
 const { t } = useI18n();
 
@@ -38,6 +47,13 @@ const getFormattedPermissions = role => {
         <span class="text-body-main text-n-slate-12 truncate block">
           {{ customRole.name }}
         </span>
+        <span class="text-xs text-n-slate-11">
+          {{
+            $t('CUSTOM_ROLE.LIST.AGENT_COUNT', {
+              n: (agentsByRole[customRole.id] || []).length,
+            })
+          }}
+        </span>
       </BaseTableCell>
 
       <BaseTableCell>
@@ -52,8 +68,17 @@ const getFormattedPermissions = role => {
         </span>
       </BaseTableCell>
 
-      <BaseTableCell align="end" class="w-24">
+      <BaseTableCell align="end" class="w-32">
         <div class="flex gap-3 justify-end flex-shrink-0">
+          <Button
+            v-if="canViewAs"
+            v-tooltip.top="$t('AGENT_MGMT.VIEW_AS.BUTTON')"
+            icon="i-lucide-eye"
+            slate
+            sm
+            :disabled="!(agentsByRole[customRole.id] || []).length"
+            @click="emit('viewAs', customRole)"
+          />
           <Button
             v-tooltip.top="$t('CUSTOM_ROLE.EDIT.BUTTON_TEXT')"
             icon="i-woot-edit-pen"

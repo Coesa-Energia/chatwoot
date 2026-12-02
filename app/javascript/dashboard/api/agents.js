@@ -12,6 +12,11 @@ class Agents extends ApiClient {
       emails,
     });
   }
+
+  // Coesa: "Ver como" (Super Admin) — link de uso único para entrar como o agente.
+  impersonationLink(id) {
+    return axios.post(`${this.url}/${id}/impersonation_link`);
+  }
 }
 
 export default new Agents();
