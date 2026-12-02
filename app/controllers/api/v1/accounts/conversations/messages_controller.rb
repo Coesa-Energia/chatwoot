@@ -4,7 +4,7 @@ class Api::V1::Accounts::Conversations::MessagesController < Api::V1::Accounts::
 
   before_action :ensure_api_inbox, only: :update
   before_action :ensure_message_deletable, only: :destroy
-  before_action -> { ensure_template_send_allowed!(params[:template_params]) }, only: :create
+  before_action -> { ensure_template_send_allowed!(params[:template_params], @conversation.inbox) }, only: :create
 
   def index
     @messages = message_finder.perform

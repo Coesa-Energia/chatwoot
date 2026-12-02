@@ -1,7 +1,7 @@
 <script>
 import { defineAsyncComponent, getCurrentInstance, useTemplateRef } from 'vue';
 import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
-import { TEMPLATE_SEND_PERMISSION } from 'dashboard/constants/permissions';
+import { canSendTemplatesWith } from 'dashboard/helper/templateGroups';
 import { mapGetters } from 'vuex';
 import { useAlert } from 'dashboard/composables';
 import { useUISettings } from 'dashboard/composables/useUISettings';
@@ -232,18 +232,17 @@ export default {
     },
     // Custom roles need template_send to send WhatsApp templates (the API checks it too).
     canSendTemplates() {
-      const permissions = getUserPermissions(this.currentUser, this.accountId);
-      return (
-        !permissions.includes('custom_role') ||
-        permissions.includes(TEMPLATE_SEND_PERMISSION)
+      return canSendTemplatesWith(
+        getUserPermissions(this.currentUser, this.accountId)
       );
     },
     showWhatsappTemplates() {
       // We support templates for API channels if someone updates templates manually via API
-      // That's why we don't explicitly check for channel type here
-      const templates = this.$store.getters['inboxes/getWhatsAppTemplates'](
-        this.inboxId
-      );
+      // That's why we don't explicitly check for channel type here.
+      // Coesa: the filtered getter also applies the user's template groups.
+      const templates = this.$store.getters[
+        'inboxes/getFilteredWhatsAppTemplates'
+      ](this.inboxId);
       return (
         !!(templates && templates.length) &&
         !this.isPrivate &&

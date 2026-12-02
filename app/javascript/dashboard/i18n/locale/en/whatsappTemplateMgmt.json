@@ -18,6 +18,58 @@
     "PARTIAL_FETCH_ERROR": "Some WhatsApp templates could not be loaded. Please try again.",
     "LAST_SYNC_ATTEMPT": "Last sync attempt on {date}",
     "MORE_INBOXES": "+{n}",
+    "GROUPS": {
+      "OPEN": "Groups",
+      "TITLE": "Template groups",
+      "DESCRIPTION": "Organize templates by team: each group says which templates (by name or name prefix) a team uses and in which inboxes. When sending, agents pick the group and find the template fast.",
+      "BACK": "Back to templates",
+      "NEW": "New group",
+      "EMPTY": "No groups yet.",
+      "ENFORCEMENT": {
+        "LABEL": "Show each agent only the templates of their groups",
+        "ON": "On: agents only see and send the templates of their teams' groups. Administrators and integrations still see everything.",
+        "OFF": "Off: everyone sees every template. Groups only organize the picker.",
+        "SUCCESS": "Template group control updated.",
+        "UNGROUPED": "{n} template without a group | {n} templates without a group"
+      },
+      "TABLE": {
+        "NAME": "Group",
+        "TEAMS": "Teams",
+        "INBOXES": "Inboxes",
+        "TEMPLATES": "Templates",
+        "ALL_TEAMS": "All agents",
+        "ALL_INBOXES": "All inboxes",
+        "COUNT": "{n} template | {n} templates"
+      },
+      "FORM": {
+        "ADD_TITLE": "New template group",
+        "EDIT_TITLE": "Edit group",
+        "NAME": "Name",
+        "NAME_PLACEHOLDER": "E.g. Billing, Support, Sales",
+        "DESCRIPTION": "Description",
+        "TEAMS": "Teams that use this group",
+        "TEAMS_HELP": "None selected = all agents.",
+        "INBOXES": "Inboxes where the group shows",
+        "INBOXES_HELP": "None selected = every WhatsApp inbox.",
+        "PREFIXES": "Name prefixes (comma separated)",
+        "PREFIXES_PLACEHOLDER": "E.g. billing_, invoice_",
+        "PREFIXES_HELP": "New templates with this prefix join the group automatically.",
+        "TEMPLATES": "Templates",
+        "TEMPLATES_SEARCH": "Search template...",
+        "BY_PREFIX": "by name prefix",
+        "SELECTED": "{n} template in the group | {n} templates in the group",
+        "SAVE": "Save",
+        "CANCEL": "Cancel"
+      },
+      "API": {
+        "SAVE_SUCCESS": "Group saved.",
+        "SAVE_ERROR": "Could not save the group.",
+        "DELETE_SUCCESS": "Group deleted.",
+        "DELETE_ERROR": "Could not delete the group.",
+        "FETCH_ERROR": "Could not load the groups."
+      },
+      "DELETE_CONFIRM": "Delete the group {name}? The templates are kept."
+    },
     "STATUSES": {
       "UNSUBMITTED": "Not submitted for WhatsApp approval"
     },

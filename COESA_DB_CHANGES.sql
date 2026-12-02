@@ -470,3 +470,19 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- SELECT version FROM schema_migrations WHERE version = '20261201120000';
 -- SELECT id, title, team_id FROM labels WHERE team_id IS NOT NULL ORDER BY team_id, title;
 -- SELECT id, name, permissions FROM custom_roles ORDER BY account_id, id;
+
+-- =====================================================================================
+-- 02/12/2026 - GRUPOS DE TEMPLATES DO WHATSAPP
+--              Branch coesa/grupos-de-templates
+-- =====================================================================================
+-- Migration 20261202120000_create_template_groups: tabela nova template_groups
+--   (account_id, name, description, team_ids bigint[], inbox_ids bigint[], template_names text[], name_prefixes text[]).
+--   Times vazios = todos os agentes; caixas vazias = todas as caixas; template entra por nome exato ou prefixo.
+-- accounts.settings ganha a chave template_groups_enforced (boolean, sem migration). Nasce desligada:
+--   desligada, todos veem todos os templates e os grupos só organizam o seletor.
+--   Ligada, agentes só veem/enviam templates dos grupos dos times deles; administradores e integracoes veem tudo.
+-- Campanhas: contato com a etiqueta 'descadastrado' nao recebe campanha com template MARKETING (sem mudanca de dados).
+-- Conferir depois do deploy:
+-- SELECT version FROM schema_migrations WHERE version = '20261202120000';
+-- SELECT id, name, team_ids, inbox_ids, name_prefixes, cardinality(template_names) FROM template_groups ORDER BY name;
+-- SELECT settings->>'template_groups_enforced' FROM accounts WHERE id = 1;

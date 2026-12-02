@@ -83,6 +83,7 @@ const buildStore = ({
         ...(inboxes?.[inboxId] || inbox),
       }),
       'inboxes/getWhatsAppTemplates': () => () => templates,
+      'inboxes/getFilteredWhatsAppTemplates': () => () => templates || [],
       'contacts/getContact': () => () => ({}),
       'draftMessages/get': s => key => s.drafts[key] || '',
       'draftMessages/getReplyEditorMode': s => s.replyEditorMode,

@@ -72,7 +72,11 @@ class Whatsapp::OneoffCampaignService
   end
 
   def audience_contacts
-    campaign.account.contacts.tagged_with(extract_audience_labels, any: true)
+    contacts = campaign.account.contacts.tagged_with(extract_audience_labels, any: true)
+    # Coesa: quem pediu para não receber marketing ("descadastrado") fica fora de campanha com template MARKETING.
+    return contacts unless Whatsapp::MarketingUnsubscribeService.marketing_template?(channel, campaign.template_params.to_h['name'])
+
+    contacts.tagged_with(Whatsapp::MarketingUnsubscribeService::LABEL, exclude: true)
   end
 
   def process_contacts(contacts)

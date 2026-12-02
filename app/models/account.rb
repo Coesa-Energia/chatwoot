@@ -64,6 +64,8 @@ class Account < ApplicationRecord
   store_accessor :settings, :keep_pending_on_bot_failure
   store_accessor :settings, :captain_auto_resolve_mode
   store_accessor :settings, :enforce_mfa
+  # Liga o controle de templates por grupo (TemplateGroup); desligado, todos veem todos.
+  store_accessor :settings, :template_groups_enforced
   include AccountCaptainAutoResolve
 
   has_many :account_users, dependent: :destroy_async
@@ -104,6 +106,7 @@ class Account < ApplicationRecord
   has_many :sms_channels, dependent: :destroy_async, class_name: '::Channel::Sms'
   has_many :teams, dependent: :destroy_async
   has_many :telegram_channels, dependent: :destroy_async, class_name: '::Channel::Telegram'
+  has_many :template_groups, dependent: :destroy_async
   has_many :twilio_sms, dependent: :destroy_async, class_name: '::Channel::TwilioSms'
   has_many :twitter_profiles, dependent: :destroy_async, class_name: '::Channel::TwitterProfile'
   has_many :users, through: :account_users

@@ -391,6 +391,13 @@ onDeactivated(abortTemplateRequest);
           </span>
         </template>
         <template #actions>
+          <router-link :to="{ name: 'settings_template_groups' }">
+            <Button
+              :label="$t('WHATSAPP_TEMPLATE_MGMT.GROUPS.OPEN')"
+              icon="i-lucide-folders"
+              size="sm"
+            />
+          </router-link>
           <Button
             :label="$t('WHATSAPP_TEMPLATE_MGMT.SYNC_TEMPLATES')"
             icon="i-lucide-refresh-cw"

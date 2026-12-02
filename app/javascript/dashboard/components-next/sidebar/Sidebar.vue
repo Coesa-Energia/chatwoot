@@ -879,6 +879,7 @@ const allMenuItems = computed(() => {
           name: 'Settings Templates',
           label: t('SIDEBAR.WHATSAPP_TEMPLATES'),
           icon: 'i-lucide-layout-template',
+          activeOn: ['settings_templates', 'settings_template_groups'],
           to: accountScopedRoute('settings_templates'),
         },
         {

@@ -8,6 +8,7 @@ import TwilioChannel from '../../api/channel/twilioChannel';
 import WhatsappChannel from '../../api/channel/whatsappChannel';
 import { throwErrorMessage } from '../utils/api';
 import { isSendableTemplate } from '@chatwoot/utils';
+import { filterByTemplateAccess } from 'dashboard/helper/templateGroups';
 import AnalyticsHelper from '../../helper/AnalyticsHelper';
 import camelcaseKeys from 'camelcase-keys';
 import { ACCOUNT_EVENTS } from '../../helper/AnalyticsHelper/events';
@@ -69,7 +70,15 @@ export const getters = {
     }
 
     // Sendable-template filtering is shared with the mobile app via @chatwoot/utils.
-    return templates.filter(isSendableTemplate);
+    // Coesa: with template groups enforced, only the user's groups stay.
+    return filterByTemplateAccess(
+      templates.filter(isSendableTemplate),
+      inbox.template_access
+    );
+  },
+  getTemplateGroups: $state => inboxId => {
+    const inbox = $state.records.find(record => record.id === Number(inboxId));
+    return inbox?.template_access?.groups || [];
   },
   getNewConversationInboxes($state) {
     return $state.records.filter(inbox => {
