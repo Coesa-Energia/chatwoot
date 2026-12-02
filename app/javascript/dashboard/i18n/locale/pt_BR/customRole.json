@@ -30,7 +30,8 @@
         "DESCRIPTION": "Descrição",
         "PERMISSIONS": "Permissões",
         "ACTIONS": "Ações"
-      }
+      },
+      "AGENT_COUNT": "{n} pessoa com este perfil | {n} pessoas com este perfil"
     },
     "PRESETS": {
       "TITLE": "Começar de um modelo (dá para ajustar antes de salvar):",
@@ -49,6 +50,18 @@
       "DIRECTOR": {
         "NAME": "Diretoria",
         "DESCRIPTION": "Vê tudo das caixas em que é membro, com relatórios, mas não mexe em configurações da conta. Adicione em todas as caixas."
+      },
+      "SALES_SUPERVISOR": {
+        "NAME": "Supervisor de vendas",
+        "DESCRIPTION": "Vê todas as conversas das caixas dele, cuida das etiquetas do time, edita respostas prontas e vê relatórios. Interface completa."
+      },
+      "COLLECTIONS": {
+        "NAME": "Cobrança",
+        "DESCRIPTION": "Vê todas as conversas das caixas de cobrança, cuida dos contatos e envia templates de cobrança."
+      },
+      "TRAINEE": {
+        "NAME": "Treinamento",
+        "DESCRIPTION": "Só vê as conversas atribuídas a ele, não envia templates e usa a interface simplificada. Bom para quem está começando."
       }
     },
     "PERMISSIONS": {
@@ -113,6 +126,7 @@
         "YES": "Sim, excluir ",
         "NO": "Não, manter "
       }
-    }
+    },
+    "VIEW_AS_TITLE": "Ver o Chatwoot como {name}"
   }
 }

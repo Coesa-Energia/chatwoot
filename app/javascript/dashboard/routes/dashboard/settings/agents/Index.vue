@@ -16,6 +16,7 @@ import {
 
 import AddAgent from './AddAgent.vue';
 import EditAgent from './EditAgent.vue';
+import ViewAsAgent from './ViewAsAgent.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
@@ -87,6 +88,14 @@ const verifiedAdministrators = computed(() => {
 const showEditAction = agent => {
   return currentUserId.value !== agent.id;
 };
+
+// Coesa: "Ver como" — só para Super Admin (o servidor confere de novo).
+const isSuperAdmin = computed(
+  () => getters.getCurrentUser.value?.type === 'SuperAdmin'
+);
+const viewAsAgent = ref(null);
+const showViewAsAction = agent =>
+  isSuperAdmin.value && currentUserId.value !== agent.id;
 
 const showDeleteAction = agent => {
   if (currentUserId.value === agent.id) {
@@ -280,6 +289,15 @@ usePageCommands(() => [
           </div>
           <div class="flex justify-end gap-3">
             <Button
+              v-if="showViewAsAction(agent)"
+              v-tooltip.top="$t('AGENT_MGMT.VIEW_AS.BUTTON')"
+              icon="i-lucide-eye"
+              slate
+              sm
+              data-testid="agent-view-as"
+              @click="viewAsAgent = agent"
+            />
+            <Button
               v-if="showEditAction(agent)"
               v-tooltip.top="$t('AGENT_MGMT.EDIT.BUTTON_TEXT')"
               icon="i-woot-edit-pen"
@@ -317,6 +335,14 @@ usePageCommands(() => [
         :availability="currentAgent.availability_status"
         :custom-role-id="currentAgent.custom_role_id"
         @close="hideEditPopup"
+      />
+    </woot-modal>
+
+    <woot-modal :show="!!viewAsAgent" :on-close="() => (viewAsAgent = null)">
+      <ViewAsAgent
+        v-if="viewAsAgent"
+        :agents="[viewAsAgent]"
+        @close="viewAsAgent = null"
       />
     </woot-modal>
 

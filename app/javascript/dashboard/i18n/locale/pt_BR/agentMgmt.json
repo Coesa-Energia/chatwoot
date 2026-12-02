@@ -32,9 +32,9 @@
           "PLACEHOLDER": "Por favor, insira o nome do agente"
         },
         "AGENT_TYPE": {
-          "LABEL": "Função",
-          "PLACEHOLDER": "Selecione uma função",
-          "ERROR": "É necessária uma função"
+          "LABEL": "Perfil de permissão",
+          "PLACEHOLDER": "Selecione um perfil",
+          "ERROR": "Escolha um perfil"
         },
         "EMAIL": {
           "LABEL": "Endereço de e-mail",
@@ -69,9 +69,9 @@
           "PLACEHOLDER": "Por favor, insira um nome do agente"
         },
         "AGENT_TYPE": {
-          "LABEL": "Função",
-          "PLACEHOLDER": "Selecione uma função",
-          "ERROR": "É necessária uma função"
+          "LABEL": "Perfil de permissão",
+          "PLACEHOLDER": "Selecione um perfil",
+          "ERROR": "Escolha um perfil"
         },
         "EMAIL": {
           "LABEL": "Endereço de email",
@@ -122,6 +122,22 @@
           "INPUT": "Pesquisar por agentes"
         }
       }
+    },
+    "VIEW_AS": {
+      "BUTTON": "Ver como esta pessoa",
+      "TITLE": "Ver o Chatwoot como esta pessoa",
+      "DESCRIPTION": "Gera um link de acesso único para entrar no Chatwoot exatamente como a pessoa vê: mesmas caixas, menus e permissões.",
+      "PICK_AGENT": "Pessoa",
+      "NO_AGENTS": "Ninguém usa este perfil ainda. Atribua o perfil a alguém em Agentes.",
+      "TIP_INCOGNITO": "Abra o link numa janela anônima: assim você não sai da sua conta.",
+      "TIP_REAL": "Você entra de verdade como a pessoa: mensagens e mudanças contam como dela e o acesso fica registrado.",
+      "TIP_EXPIRES": "O link vale uma vez, por 5 minutos. Para sair, use \"Parar\" na faixa vermelha do topo.",
+      "GENERATE": "Gerar link de acesso",
+      "COPY": "Copiar link",
+      "COPIED": "Link copiado. Cole numa janela anônima.",
+      "OPEN_HERE": "Abrir nesta aba (sai da sua conta)",
+      "CLOSE": "Fechar",
+      "ERROR": "Não foi possível gerar o link. Só Super Admin pode usar o Ver como."
     }
   }
 }

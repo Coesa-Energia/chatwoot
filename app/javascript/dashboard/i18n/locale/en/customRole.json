@@ -30,7 +30,8 @@
         "DESCRIPTION": "Description",
         "PERMISSIONS": "Permissions",
         "ACTIONS": "Actions"
-      }
+      },
+      "AGENT_COUNT": "{n} person with this profile | {n} people with this profile"
     },
     "PRESETS": {
       "TITLE": "Start from a template (you can adjust before saving):",
@@ -49,6 +50,18 @@
       "DIRECTOR": {
         "NAME": "Director",
         "DESCRIPTION": "Sees everything in the inboxes they belong to, with reports, but cannot change account settings. Add them to every inbox."
+      },
+      "SALES_SUPERVISOR": {
+        "NAME": "Sales supervisor",
+        "DESCRIPTION": "Sees every conversation in their inboxes, manages their team labels, edits canned responses and sees reports. Full interface."
+      },
+      "COLLECTIONS": {
+        "NAME": "Collections",
+        "DESCRIPTION": "Sees every conversation in the collections inboxes, manages contacts and sends billing templates."
+      },
+      "TRAINEE": {
+        "NAME": "Trainee",
+        "DESCRIPTION": "Only sees conversations assigned to them, cannot send templates and uses the simplified interface."
       }
     },
     "PERMISSIONS": {
@@ -113,6 +126,7 @@
         "YES": "Yes, delete ",
         "NO": "No, keep "
       }
-    }
+    },
+    "VIEW_AS_TITLE": "View Chatwoot as {name}"
   }
 }

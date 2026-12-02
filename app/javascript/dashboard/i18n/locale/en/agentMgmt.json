@@ -122,6 +122,22 @@
           "INPUT": "Search for agents"
         }
       }
+    },
+    "VIEW_AS": {
+      "BUTTON": "View as this person",
+      "TITLE": "View Chatwoot as this person",
+      "DESCRIPTION": "Creates a one-time sign-in link to use Chatwoot exactly as the person sees it: same inboxes, menus and permissions.",
+      "PICK_AGENT": "Person",
+      "NO_AGENTS": "Nobody has this profile yet. Assign it to someone in Agents.",
+      "TIP_INCOGNITO": "Open the link in a private window so you stay signed in to your account.",
+      "TIP_REAL": "You really sign in as the person: messages and changes count as theirs and the access is logged.",
+      "TIP_EXPIRES": "The link works once, for 5 minutes. To leave, use \"Stop\" on the red bar at the top.",
+      "GENERATE": "Create sign-in link",
+      "COPY": "Copy link",
+      "COPIED": "Link copied. Paste it in a private window.",
+      "OPEN_HERE": "Open in this tab (signs you out)",
+      "CLOSE": "Close",
+      "ERROR": "Could not create the link. Only Super Admins can use View as."
     }
   }
 }

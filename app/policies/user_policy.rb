@@ -18,4 +18,9 @@ class UserPolicy < ApplicationPolicy
   def bulk_create?
     @account_user.administrator?
   end
+
+  # O controller ainda exige que o usuário seja Super Admin.
+  def impersonation_link?
+    @account_user.administrator?
+  end
 end
