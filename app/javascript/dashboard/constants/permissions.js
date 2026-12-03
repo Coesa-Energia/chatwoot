@@ -10,6 +10,7 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
   'contact_merge_delete',
   'template_send',
   'simple_ui',
+  'conversation_reassign',
 ];
 
 export const LABEL_MANAGE_PERMISSION = 'label_manage';
@@ -42,6 +43,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'label_manage',
       'canned_response_manage',
       'report_manage',
+      'conversation_reassign',
     ],
   },
   {
@@ -78,6 +80,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'canned_response_manage',
       'knowledge_base_manage',
       'report_manage',
+      'conversation_reassign',
     ],
   },
   {
@@ -93,6 +96,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'canned_response_manage',
       'knowledge_base_manage',
       'report_manage',
+      'conversation_reassign',
     ],
   },
   {

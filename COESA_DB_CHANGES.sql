@@ -486,3 +486,16 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- SELECT version FROM schema_migrations WHERE version = '20261202120000';
 -- SELECT id, name, team_ids, inbox_ids, name_prefixes, cardinality(template_names) FROM template_groups ORDER BY name;
 -- SELECT settings->>'template_groups_enforced' FROM accounts WHERE id = 1;
+
+-- =====================================================================================
+-- 03/12/2026 - FLUXO MANDALA: RESPONSAVEL TRAVADO, TEMPLATES POR CAIXA, ABAS
+--              Branch coesa/mandala-fluxo
+-- =====================================================================================
+-- Migration 20261203120000_add_templates_enabled_to_inboxes: inboxes.templates_enabled (boolean, default true,
+--   not null). Desligado = ninguem envia template por aquela caixa (nem pela API). Todas as caixas continuam true.
+-- Sem mudanca de dados. Nova permissao em custom_roles.permissions: conversation_reassign (transferir conversa
+--   de outra pessoa). Sem ela, agente/perfil nao tira de si uma conversa aberta (so finalizando); integracoes
+--   por token de API (Sofia) seguem livres.
+-- Conferir depois do deploy:
+-- SELECT version FROM schema_migrations WHERE version = '20261203120000';
+-- SELECT id, name, templates_enabled FROM inboxes WHERE account_id = 1 ORDER BY id;

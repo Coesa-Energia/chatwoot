@@ -606,7 +606,8 @@
         "PARTIALLY_FULFILLED": "Partially Fulfilled",
         "UNFULFILLED": "Unfulfilled"
       }
-    }
+    },
+    "ASSIGNMENT_LOCKED": "Only you answer this conversation. To hand it off, resolve it or ask a supervisor."
   },
   "CONVERSATION_CUSTOM_ATTRIBUTES": {
     "ADD_BUTTON_TEXT": "Create attribute",

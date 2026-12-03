@@ -133,11 +133,12 @@
       "TIP_REAL": "Você entra de verdade como a pessoa: mensagens e mudanças contam como dela e o acesso fica registrado.",
       "TIP_EXPIRES": "O link vale uma vez, por 5 minutos. Para sair, use \"Parar\" na faixa vermelha do topo.",
       "GENERATE": "Gerar link de acesso",
-      "COPY": "Copiar link",
+      "COPY": "Copiar link (cole numa janela anônima)",
       "COPIED": "Link copiado. Cole numa janela anônima.",
       "OPEN_HERE": "Abrir nesta aba (sai da sua conta)",
       "CLOSE": "Fechar",
-      "ERROR": "Não foi possível gerar o link. Só Super Admin pode usar o Ver como."
+      "ERROR": "Não foi possível gerar o link. Só Super Admin pode usar o Ver como.",
+      "COPIED_SHORT": "Link copiado"
     }
   }
 }

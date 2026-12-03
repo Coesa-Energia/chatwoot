@@ -220,6 +220,25 @@ const assigneeTabItems = computed(() => {
   }));
 });
 
+// Coesa: quem só pode ver as próprias conversas (perfil "só as minhas" ou "ver todas" desligado em todas
+// as caixas dele) não vê as abas Minhas/Não atribuídas/Todas: a lista mostra tudo o que ele pode ver.
+const onlyOwnConversations = computed(() => {
+  const permissions = userPermissions.value;
+  if (permissions.includes('administrator')) return false;
+  const roleOnlyOwn =
+    permissions.includes('custom_role') &&
+    !permissions.includes('conversation_manage') &&
+    !permissions.includes('conversation_unassigned_manage');
+  const inboxes = inboxesList.value || [];
+  const restrictedEverywhere =
+    inboxes.length > 0 &&
+    inboxes.every(inbox => inbox.see_all_conversations === false);
+  return roleOnlyOwn || restrictedEverywhere;
+});
+if (onlyOwnConversations.value) {
+  activeAssigneeTab.value = wootConstants.ASSIGNEE_TYPE.ALL;
+}
+
 const showAssigneeInConversationCard = computed(() => {
   return (
     hasAppliedFiltersOrActiveFolders.value ||
@@ -760,6 +779,11 @@ function updateAssigneeTab(selectedTab) {
   }
 }
 
+// Coesa: se a pessoa passar a só ver as próprias conversas, a lista vai para "todas as que ela pode ver".
+watch(onlyOwnConversations, onlyOwn => {
+  if (onlyOwn) updateAssigneeTab(wootConstants.ASSIGNEE_TYPE.ALL);
+});
+
 function onBasicFilterChange(value, type) {
   if (type === 'status') {
     activeStatus.value = value;
@@ -1179,7 +1203,11 @@ watch(appliedFilters, () => resetBulkActions());
     />
 
     <ChatTypeTabs
-      v-if="!hasAppliedFiltersOrActiveFolders && !archivedOnly"
+      v-if="
+        !hasAppliedFiltersOrActiveFolders &&
+        !archivedOnly &&
+        !onlyOwnConversations
+      "
       :items="assigneeTabItems"
       :active-tab="activeAssigneeTab"
       is-compact

@@ -25,15 +25,35 @@ class Api::BaseController < ApplicationController
     raise Pundit::NotAuthorizedError unless account_user&.administrator? || account_user&.permissions&.include?(permission)
   end
 
+  # Coesa: o responsável pela conversa não a tira de si (nem passa para outra pessoa) pela tela enquanto ela
+  # não estiver finalizada. Podem transferir: administradores e perfis com conversation_reassign.
+  # Integrações por token de API (ex.: a Sofia passando o lead para o vendedor) seguem livres.
+  def ensure_owner_keeps_conversation!(conversations, new_assignee_id)
+    return if authenticate_by_access_token? || can_reassign_conversations?
+    return if new_assignee_id.to_s == Current.user.id.to_s
+
+    raise Pundit::NotAuthorizedError if Array(conversations).any? { |c| c.assignee_id == Current.user.id && !c.resolved? }
+  end
+
+  def can_reassign_conversations?
+    account_user = Current.account_user
+    account_user.nil? || account_user.administrator? || account_user.permissions.include?('conversation_reassign')
+  end
+
   # Papel personalizado sem template_send não envia template do WhatsApp; agentes comuns seguem como antes.
+  # A caixa pode proibir templates para todos (Configurações da caixa > "Permitir envio de templates").
   # Com o controle por grupos ligado, o template também precisa estar num grupo do usuário para a caixa.
   def ensure_template_send_allowed!(template_params, inbox)
     return if template_params.blank?
 
-    permissions = Current.account_user&.permissions || []
-    raise Pundit::NotAuthorizedError if permissions.include?('custom_role') && permissions.exclude?('template_send')
+    raise Pundit::NotAuthorizedError if custom_role_without_template_send? || (inbox && !inbox.templates_enabled)
 
     access = TemplateGroups::Access.new(account: Current.account, account_user: Current.account_user, inbox: inbox)
     raise Pundit::NotAuthorizedError unless access.allowed?(template_params[:name])
+  end
+
+  def custom_role_without_template_send?
+    permissions = Current.account_user&.permissions || []
+    permissions.include?('custom_role') && permissions.exclude?('template_send')
   end
 end

@@ -144,11 +144,13 @@ RSpec.describe 'Conversation Assignment API', type: :request do
         conversation.update!(assignee: agent)
       end
 
+      # Coesa: o próprio responsável não se desatribui (ver coesa_conversation_owner_spec); um administrador pode.
       it 'unassigns the assignee from the conversation' do
+        admin = create(:user, account: account, role: :administrator)
         params = { assignee_id: nil }
         post api_v1_account_conversation_assignments_url(account_id: account.id, conversation_id: conversation.display_id),
              params: params,
-             headers: agent.create_new_auth_token,
+             headers: admin.create_new_auth_token,
              as: :json
 
         expect(response).to have_http_status(:success)
@@ -156,7 +158,7 @@ RSpec.describe 'Conversation Assignment API', type: :request do
         expect(Conversations::ActivityMessageJob)
           .to(have_been_enqueued.at_least(:once)
         .with(conversation, { account_id: conversation.account_id, inbox_id: conversation.inbox_id, message_type: :activity,
-                              content: "Conversation unassigned by #{agent.name}" }))
+                              content: "Conversation unassigned by #{admin.name}" }))
       end
     end
 

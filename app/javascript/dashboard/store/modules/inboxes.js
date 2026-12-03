@@ -65,7 +65,12 @@ export const getters = {
       additionalAttributes || {};
     const templates = whatsAppMessageTemplates || apiInboxMessageTemplates;
 
-    if (!templates || !Array.isArray(templates)) {
+    // Coesa: the inbox may forbid templates for everyone (inbox settings).
+    if (
+      !templates ||
+      !Array.isArray(templates) ||
+      inbox.templates_enabled === false
+    ) {
       return [];
     }
 

@@ -1350,7 +1350,9 @@
         "LABEL": "Ativar chamadas de voz",
         "DESCRIPTION": "Permita que os atendentes iniciem e recebam chamadas de voz do WhatsApp nesta caixa de entrada. Disponível apenas para canais do WhatsApp Cloud com cadastro incorporado e permissão de chamadas concedida pela Meta."
       },
-      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Atualizar configurações do formulário pre chat"
+      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Atualizar configurações do formulário pre chat",
+      "TEMPLATES_ENABLED": "Permitir envio de templates",
+      "TEMPLATES_ENABLED_SUB_TEXT": "Desligado, ninguém envia templates do WhatsApp por esta caixa (nem pela API). As respostas dentro de 24h continuam normais."
     },
     "HELP_CENTER": {
       "LABEL": "Centro de Ajuda",

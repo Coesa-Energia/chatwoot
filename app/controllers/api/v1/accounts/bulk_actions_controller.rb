@@ -27,6 +27,10 @@ class Api::V1::Accounts::BulkActionsController < Api::V1::Accounts::BaseControll
     assignee_id = fields[:assignee_id]
     return render_could_not_create_error('Invalid assignee_id') if !assignee_id.nil? && !@current_account.users.exists?(id: assignee_id)
 
+    if fields.key?(:assignee_id)
+      ensure_owner_keeps_conversation!(@current_account.conversations.where(display_id: conversation_params[:ids]), assignee_id)
+    end
+
     team_id = fields[:team_id]
     # The dashboard sends 0 to remove the team assignment; accept '0' from form-encoded requests too.
     return if [nil, 0, '0'].include?(team_id) || @current_account.teams.exists?(id: team_id)
