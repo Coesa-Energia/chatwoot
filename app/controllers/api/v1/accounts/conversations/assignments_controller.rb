@@ -13,6 +13,7 @@ class Api::V1::Accounts::Conversations::AssignmentsController < Api::V1::Account
   private
 
   def set_agent
+    ensure_owner_keeps_conversation!([@conversation], params[:assignee_type].to_s == 'AgentBot' ? nil : params[:assignee_id])
     resource = Conversations::AssignmentService.new(
       conversation: @conversation,
       assignee_id: params[:assignee_id],

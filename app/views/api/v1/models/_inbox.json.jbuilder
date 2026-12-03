@@ -21,6 +21,9 @@ json.lock_to_single_conversation resource.lock_to_single_conversation
 json.sender_name_type resource.sender_name_type
 json.business_name resource.business_name
 json.default_team_id resource.default_team_id
+json.templates_enabled resource.templates_enabled
+# Coesa: se o usuário logado vê todas as conversas desta caixa (false = só as dele; a lista esconde as abas).
+json.see_all_conversations resource.inbox_members.find_by(user_id: Current.user.id)&.see_all_conversations if Current.user.is_a?(User)
 
 if resource.portal.present?
   json.help_center do

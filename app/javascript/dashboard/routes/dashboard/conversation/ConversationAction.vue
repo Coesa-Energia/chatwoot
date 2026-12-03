@@ -8,6 +8,8 @@ import { useAgentsList } from 'dashboard/composables/useAgentsList';
 import { useConversationLabels } from 'dashboard/composables/useConversationLabels';
 import { useConversationSuggestions } from 'dashboard/composables/useConversationSuggestions';
 import { useSellerMode } from 'dashboard/composables/useSellerMode';
+import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
+import { isAssignmentLocked } from 'dashboard/helper/assignmentLock';
 import { CONVERSATION_PRIORITY } from 'shared/constants/messages';
 import {
   CAPTAIN_EVENTS,
@@ -37,7 +39,16 @@ const { isSellerMode } = useSellerMode();
 
 const currentChat = useMapGetter('getSelectedChat');
 const currentUser = useMapGetter('getCurrentUser');
+const currentAccountId = useMapGetter('getCurrentAccountId');
 const teams = useMapGetter('teams/getTeams');
+// Coesa: o responsável não tira a conversa de si; só finalizando (ou um supervisor transfere).
+const assignmentLocked = computed(() =>
+  isAssignmentLocked(
+    currentChat.value,
+    currentUser.value?.id,
+    getUserPermissions(currentUser.value, currentAccountId.value)
+  )
+);
 
 const { agentsList } = useAgentsList(true, { includeAIAssignees: true });
 const { accountLabels, savedLabels, onUpdateLabels } = useConversationLabels();
@@ -320,7 +331,18 @@ const rejectSuggestedLabel = ({ title }) => {
           />
         </template>
       </ContactDetailsItem>
+      <div
+        v-if="assignmentLocked"
+        class="flex flex-col gap-1 px-1 py-1.5 text-sm"
+        data-testid="assignment-locked"
+      >
+        <span class="text-n-slate-12">{{ assignedAgent.name }}</span>
+        <span class="text-xs text-n-slate-11">
+          {{ $t('CONVERSATION_SIDEBAR.ASSIGNMENT_LOCKED') }}
+        </span>
+      </div>
       <MultiselectDropdown
+        v-else
         :options="agentsList"
         :selected-item="assignedAgent"
         :multiselector-title="$t('AGENT_MGMT.MULTI_SELECTOR.TITLE.AGENT')"

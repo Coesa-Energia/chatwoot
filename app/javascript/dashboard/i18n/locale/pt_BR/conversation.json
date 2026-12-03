@@ -592,7 +592,8 @@
         "PARTIALLY_FULFILLED": "Parcialmente concluído",
         "UNFULFILLED": "Não concluído"
       }
-    }
+    },
+    "ASSIGNMENT_LOCKED": "Só você responde esta conversa. Para passar adiante, finalize a conversa ou peça a um supervisor."
   },
   "CONVERSATION_CUSTOM_ATTRIBUTES": {
     "ADD_BUTTON_TEXT": "Criar atributo",

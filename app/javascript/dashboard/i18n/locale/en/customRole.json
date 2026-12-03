@@ -75,7 +75,8 @@
       "CANNED_RESPONSE_MANAGE": "Edit and delete canned responses",
       "CONTACT_MERGE_DELETE": "Merge and delete contacts",
       "TEMPLATE_SEND": "Send WhatsApp templates",
-      "SIMPLE_UI": "Use the simplified interface (seller mode)"
+      "SIMPLE_UI": "Use the simplified interface (seller mode)",
+      "CONVERSATION_REASSIGN": "Take conversations away from their assignee"
     },
     "FORM": {
       "NAME": {

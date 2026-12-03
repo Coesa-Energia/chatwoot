@@ -1,6 +1,6 @@
 {
   "WHATSAPP_TEMPLATE_MGMT": {
-    "TITLE": "Modelos",
+    "TITLE": "Templates do WhatsApp",
     "DESCRIPTION": "Visualize os modelos de mensagens sincronizados das suas caixas de entrada do WhatsApp. Para criar ou editar um modelo, gerencie-o com seu provedor.",
     "COUNT": "{n} modelo | {n} modelos",
     "LEARN_MORE": "Saiba mais sobre os modelos do WhatsApp",

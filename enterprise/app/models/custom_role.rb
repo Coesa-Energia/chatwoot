@@ -29,6 +29,7 @@
 # - 'contact_merge_delete': Can merge and delete contacts.
 # - 'template_send': Can send WhatsApp templates (custom roles without it cannot).
 # - 'simple_ui': Gets the simplified dashboard (Modo Vendedor).
+# - 'conversation_reassign': Can take a conversation away from its assignee (others only resolve).
 
 class CustomRole < ApplicationRecord
   belongs_to :account
@@ -50,6 +51,7 @@ class CustomRole < ApplicationRecord
     contact_merge_delete
     template_send
     simple_ui
+    conversation_reassign
   ].freeze
 
   validates :name, presence: true

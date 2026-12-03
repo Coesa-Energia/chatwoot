@@ -75,7 +75,8 @@
       "CANNED_RESPONSE_MANAGE": "Editar e excluir respostas prontas",
       "CONTACT_MERGE_DELETE": "Mesclar e excluir contatos",
       "TEMPLATE_SEND": "Enviar templates do WhatsApp",
-      "SIMPLE_UI": "Usar a interface simplificada (Modo Vendedor)"
+      "SIMPLE_UI": "Usar a interface simplificada (Modo Vendedor)",
+      "CONVERSATION_REASSIGN": "Transferir conversas de outras pessoas (tirar o responsável)"
     },
     "FORM": {
       "NAME": {

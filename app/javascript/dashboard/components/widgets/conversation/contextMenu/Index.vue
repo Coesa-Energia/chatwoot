@@ -92,6 +92,10 @@ export default {
       type: Array,
       default: () => [],
     },
+    assignmentLocked: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: [
     'updateConversation',
@@ -278,9 +282,13 @@ export default {
   },
   methods: {
     isAllowed(keys) {
-      const visibleKeys = this.isSellerMode
+      let visibleKeys = this.isSellerMode
         ? keys.filter(key => !SELLER_MODE_HIDDEN_MENU.includes(key))
         : keys;
+      // Coesa: o responsável não troca o agente da própria conversa (só finalizando).
+      if (this.assignmentLocked) {
+        visibleKeys = visibleKeys.filter(key => key !== MENU.AGENT);
+      }
       if (!this.allowedOptions.length) return visibleKeys.length > 0;
       return visibleKeys.some(key => this.allowedOptions.includes(key));
     },

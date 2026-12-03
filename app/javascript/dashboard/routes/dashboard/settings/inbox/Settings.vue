@@ -111,6 +111,7 @@ export default {
       senderNameType: 'friendly',
       businessName: '',
       locktoSingleConversation: false,
+      templatesEnabled: true,
       allowMessagesAfterResolved: true,
       continuityViaEmail: true,
       selectedInboxName: '',
@@ -581,6 +582,7 @@ export default {
       this.selectedFeatureFlags = this.inbox.selected_feature_flags || [];
       this.replyTime = this.inbox.reply_time;
       this.locktoSingleConversation = this.inbox.lock_to_single_conversation;
+      this.templatesEnabled = this.inbox.templates_enabled !== false;
       this.selectedPortalSlug = this.inbox.help_center
         ? this.inbox.help_center.slug
         : '';
@@ -712,6 +714,7 @@ export default {
               )?.id || null
             : null,
           lock_to_single_conversation: this.locktoSingleConversation,
+          templates_enabled: this.templatesEnabled,
           sender_name_type: this.senderNameType,
           business_name: this.businessName || null,
           channel: {
@@ -1395,6 +1398,15 @@ export default {
                   $t(
                     'INBOX_MGMT.SETTINGS_POPUP.ALLOW_MESSAGES_AFTER_RESOLVED_SUB_TEXT'
                   )
+                "
+              />
+
+              <SettingsToggleSection
+                v-if="isAWhatsAppChannel"
+                v-model="templatesEnabled"
+                :header="$t('INBOX_MGMT.SETTINGS_POPUP.TEMPLATES_ENABLED')"
+                :description="
+                  $t('INBOX_MGMT.SETTINGS_POPUP.TEMPLATES_ENABLED_SUB_TEXT')
                 "
               />
 

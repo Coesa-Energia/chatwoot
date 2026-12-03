@@ -1451,7 +1451,9 @@
         "LABEL": "Enable voice calling",
         "DESCRIPTION": "Allow agents to start and receive WhatsApp voice calls on this inbox. Available only on embedded-signup WhatsApp Cloud channels with calling permission granted by Meta."
       },
-      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Update Pre Chat Form Settings"
+      "UPDATE_PRE_CHAT_FORM_SETTINGS": "Update Pre Chat Form Settings",
+      "TEMPLATES_ENABLED": "Allow sending templates",
+      "TEMPLATES_ENABLED_SUB_TEXT": "When off, nobody sends WhatsApp templates from this inbox (not even through the API). Replies within 24h keep working."
     },
     "HELP_CENTER": {
       "LABEL": "Help Center",

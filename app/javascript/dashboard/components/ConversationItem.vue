@@ -11,6 +11,8 @@ import {
   isConversationArchived,
   isConversationPinned,
 } from 'dashboard/helper/conversationUserState';
+import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
+import { isAssignmentLocked } from 'dashboard/helper/assignmentLock';
 
 const props = defineProps({
   source: { type: Object, required: true },
@@ -40,6 +42,17 @@ const toggleConversationPin = inject('toggleConversationPin');
 const toggleConversationArchive = inject('toggleConversationArchive');
 const isConversationSelected = inject('isConversationSelected');
 const deleteConversation = inject('deleteConversation');
+
+// Coesa: o responsável não tira a conversa de si pelo menu (só finalizando).
+const currentUser = useMapGetter('getCurrentUser');
+const currentAccountId = useMapGetter('getCurrentAccountId');
+const assignmentLocked = computed(() =>
+  isAssignmentLocked(
+    props.source,
+    currentUser.value?.id,
+    getUserPermissions(currentUser.value, currentAccountId.value)
+  )
+);
 
 // --- Context menu state (shared by both layouts) ---
 const showContextMenu = ref(false);
@@ -253,6 +266,7 @@ const onDeleteConversation = () => {
       :is-archived="isConversationArchived(source)"
       :conversation-labels="source.labels"
       :conversation-url="conversationPath"
+      :assignment-locked="assignmentLocked"
       @update-conversation="onUpdateConversation"
       @assign-agent="onAssignAgent"
       @assign-label="onAssignLabel"
