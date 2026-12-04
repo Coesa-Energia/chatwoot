@@ -499,3 +499,15 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- Conferir depois do deploy:
 -- SELECT version FROM schema_migrations WHERE version = '20261203120000';
 -- SELECT id, name, templates_enabled FROM inboxes WHERE account_id = 1 ORDER BY id;
+
+-- =====================================================================================
+-- 04/12/2026 - PASSAR A CONVERSA ADIANTE + AUTOMACAO ANTIGA APAGADA
+--              Branch coesa/transferir-conversa
+-- =====================================================================================
+-- Sem migration. Nova permissao em custom_roles.permissions: conversation_transfer (o responsavel passa a
+--   propria conversa para outra pessoa; nao pode deixa-la sem responsavel). Modelos Suporte e Cobranca a trazem.
+-- Depois do deploy, dar a permissao ao perfil Mandala (id 1):
+--   UPDATE custom_roles SET permissions = array_append(permissions, 'conversation_transfer')
+--    WHERE id = 1 AND NOT ('conversation_transfer' = ANY(permissions));
+-- Dados (04/12, a pedido): apagada a automation_rules id 1 "Atribuicao Caixa de Cobrancas" (apontava para a
+--   caixa 14, que nao existe mais).

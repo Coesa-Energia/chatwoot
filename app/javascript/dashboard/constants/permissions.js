@@ -11,6 +11,7 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
   'template_send',
   'simple_ui',
   'conversation_reassign',
+  'conversation_transfer',
 ];
 
 export const LABEL_MANAGE_PERMISSION = 'label_manage';
@@ -54,6 +55,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'conversation_participating_manage',
       'contact_manage',
       'template_send',
+      'conversation_transfer',
     ],
   },
   {
@@ -65,6 +67,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'contact_manage',
       'template_send',
       'knowledge_base_manage',
+      'conversation_transfer',
     ],
   },
   {

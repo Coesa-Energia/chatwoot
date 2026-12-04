@@ -12,7 +12,7 @@ import {
   isConversationPinned,
 } from 'dashboard/helper/conversationUserState';
 import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
-import { isAssignmentLocked } from 'dashboard/helper/assignmentLock';
+import { assignmentMode } from 'dashboard/helper/assignmentLock';
 
 const props = defineProps({
   source: { type: Object, required: true },
@@ -43,15 +43,17 @@ const toggleConversationArchive = inject('toggleConversationArchive');
 const isConversationSelected = inject('isConversationSelected');
 const deleteConversation = inject('deleteConversation');
 
-// Coesa: o responsável não tira a conversa de si pelo menu (só finalizando).
+// Coesa: o responsável não troca o agente da própria conversa pelo menu; quem pode passar adiante
+// faz isso pela barra lateral da conversa, que avisa se ele vai perder o acesso.
 const currentUser = useMapGetter('getCurrentUser');
 const currentAccountId = useMapGetter('getCurrentAccountId');
-const assignmentLocked = computed(() =>
-  isAssignmentLocked(
-    props.source,
-    currentUser.value?.id,
-    getUserPermissions(currentUser.value, currentAccountId.value)
-  )
+const assignmentLocked = computed(
+  () =>
+    assignmentMode(
+      props.source,
+      currentUser.value?.id,
+      getUserPermissions(currentUser.value, currentAccountId.value)
+    ) !== 'free'
 );
 
 // --- Context menu state (shared by both layouts) ---

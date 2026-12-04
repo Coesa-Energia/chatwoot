@@ -508,7 +508,15 @@
       "HOLD_FAILED": "Couldn't update the hold. Please try again.",
       "VIEW_CHAT_HISTORY": "View chat history",
       "GO_TO_CONVERSATION": "Go to conversation thread"
-    }
+    },
+    "TRANSFER_CONFIRM": {
+      "TITLE": "Hand off this conversation?",
+      "DESCRIPTION": "The conversation goes to {name} and you will not be able to open it anymore, because you only see conversations assigned to you. It leaves your list now.",
+      "CONFIRM": "Hand it off",
+      "CANCEL": "Cancel"
+    },
+    "TRANSFER_DONE": "Conversation handed to {name}.",
+    "TRANSFER_ERROR": "Could not hand off the conversation. Please try again."
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Send conversation transcript",

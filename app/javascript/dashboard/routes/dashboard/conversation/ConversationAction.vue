@@ -8,8 +8,14 @@ import { useAgentsList } from 'dashboard/composables/useAgentsList';
 import { useConversationLabels } from 'dashboard/composables/useConversationLabels';
 import { useConversationSuggestions } from 'dashboard/composables/useConversationSuggestions';
 import { useSellerMode } from 'dashboard/composables/useSellerMode';
+import { useRoute, useRouter } from 'vue-router';
 import { getUserPermissions } from 'dashboard/helper/permissionsHelper';
-import { isAssignmentLocked } from 'dashboard/helper/assignmentLock';
+import {
+  assignmentMode,
+  losesAccessAfterTransfer,
+} from 'dashboard/helper/assignmentLock';
+import { conversationListUrlForRoute } from 'dashboard/helper/conversationEscape';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import { CONVERSATION_PRIORITY } from 'shared/constants/messages';
 import {
   CAPTAIN_EVENTS,
@@ -41,16 +47,58 @@ const currentChat = useMapGetter('getSelectedChat');
 const currentUser = useMapGetter('getCurrentUser');
 const currentAccountId = useMapGetter('getCurrentAccountId');
 const teams = useMapGetter('teams/getTeams');
-// Coesa: o responsável não tira a conversa de si; só finalizando (ou um supervisor transfere).
-const assignmentLocked = computed(() =>
-  isAssignmentLocked(
+// Coesa: o responsável não tira a conversa de si ('locked'); com conversation_transfer ele passa para
+// outra pessoa ('transfer'), sem deixar a conversa sem responsável. Ver helper/assignmentLock.js.
+const userPermissions = computed(() =>
+  getUserPermissions(currentUser.value, currentAccountId.value)
+);
+const mode = computed(() =>
+  assignmentMode(
     currentChat.value,
     currentUser.value?.id,
-    getUserPermissions(currentUser.value, currentAccountId.value)
+    userPermissions.value
   )
 );
+const assignmentLocked = computed(() => mode.value === 'locked');
 
-const { agentsList } = useAgentsList(true, { includeAIAssignees: true });
+const { agentsList: allAgentsList } = useAgentsList(true, {
+  includeAIAssignees: true,
+});
+const agentsList = computed(() =>
+  mode.value === 'transfer'
+    ? allAgentsList.value.filter(agent => agent.id !== 0)
+    : allAgentsList.value
+);
+
+// Passar adiante uma conversa que o usuário deixa de ver: confirmar, sair dela e tirá-la da lista.
+const router = useRouter();
+const route = useRoute();
+const transferDialogRef = ref(null);
+const pendingTransfer = ref(null);
+const losesAccess = computed(() =>
+  losesAccessAfterTransfer(
+    store.getters['inboxes/getInbox'](currentChat.value?.inbox_id),
+    userPermissions.value
+  )
+);
+const confirmTransfer = async () => {
+  const agent = pendingTransfer.value;
+  const conversationId = currentChat.value.id;
+  transferDialogRef.value?.close();
+  pendingTransfer.value = null;
+  try {
+    await store.dispatch('assignAgent', {
+      conversationId,
+      agentId: agent.id,
+      assigneeType: agent.assignee_type || 'User',
+    });
+    useAlert(t('CONVERSATION.TRANSFER_DONE', { name: agent.name }));
+    store.commit('DELETE_CONVERSATION', conversationId);
+    router.push(conversationListUrlForRoute(route, currentAccountId.value));
+  } catch {
+    useAlert(t('CONVERSATION.TRANSFER_ERROR'));
+  }
+};
 const { accountLabels, savedLabels, onUpdateLabels } = useConversationLabels();
 
 const {
@@ -257,7 +305,17 @@ const onClickAssignAgent = selectedItem => {
     assignedAgent.value?.id === selectedItem.id &&
     (assignedAgent.value?.assignee_type || 'User') ===
       (selectedItem.assignee_type || 'User');
-  assignedAgent.value = isSameAgent ? null : selectedItem;
+  const next = isSameAgent ? null : selectedItem;
+  if (mode.value === 'transfer') {
+    // Quem só pode passar adiante não deixa a conversa sem responsável.
+    if (!next || next.id === 0) return;
+    if (losesAccess.value) {
+      pendingTransfer.value = next;
+      transferDialogRef.value?.open();
+      return;
+    }
+  }
+  assignedAgent.value = next;
 };
 
 const onClickAssignTeam = selectedItemTeam => {
@@ -354,6 +412,20 @@ const rejectSuggestedLabel = ({ title }) => {
           $t('AGENT_MGMT.MULTI_SELECTOR.SEARCH.PLACEHOLDER.AGENT')
         "
         @select="onClickAssignAgent"
+      />
+      <Dialog
+        ref="transferDialogRef"
+        type="alert"
+        :title="$t('CONVERSATION.TRANSFER_CONFIRM.TITLE')"
+        :description="
+          $t('CONVERSATION.TRANSFER_CONFIRM.DESCRIPTION', {
+            name: pendingTransfer?.name,
+          })
+        "
+        :confirm-button-label="$t('CONVERSATION.TRANSFER_CONFIRM.CONFIRM')"
+        :cancel-button-label="$t('CONVERSATION.TRANSFER_CONFIRM.CANCEL')"
+        @confirm="confirmTransfer"
+        @close="pendingTransfer = null"
       />
     </div>
     <div v-if="!isSellerMode">

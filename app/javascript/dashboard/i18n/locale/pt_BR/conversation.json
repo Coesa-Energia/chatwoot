@@ -494,7 +494,15 @@
       "UNMUTE": "Desilenciar microfone",
       "VIEW_CHAT_HISTORY": "Ver histórico da conversa",
       "GO_TO_CONVERSATION": "Ir para a conversa"
-    }
+    },
+    "TRANSFER_CONFIRM": {
+      "TITLE": "Passar a conversa adiante?",
+      "DESCRIPTION": "A conversa vai para {name} e você não vai mais conseguir abri-la, porque só vê as conversas atribuídas a você. Ela sai da sua lista agora.",
+      "CONFIRM": "Passar para a pessoa",
+      "CANCEL": "Cancelar"
+    },
+    "TRANSFER_DONE": "Conversa passada para {name}.",
+    "TRANSFER_ERROR": "Não foi possível passar a conversa. Tente de novo."
   },
   "EMAIL_TRANSCRIPT": {
     "TITLE": "Enviar transcrição de conversa",

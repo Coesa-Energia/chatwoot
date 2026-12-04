@@ -76,7 +76,8 @@
       "CONTACT_MERGE_DELETE": "Merge and delete contacts",
       "TEMPLATE_SEND": "Send WhatsApp templates",
       "SIMPLE_UI": "Use the simplified interface (seller mode)",
-      "CONVERSATION_REASSIGN": "Take conversations away from their assignee"
+      "CONVERSATION_REASSIGN": "Take conversations away from their assignee",
+      "CONVERSATION_TRANSFER": "Hand their own conversation to someone else"
     },
     "FORM": {
       "NAME": {
