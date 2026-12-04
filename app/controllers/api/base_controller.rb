@@ -29,10 +29,33 @@ class Api::BaseController < ApplicationController
   # não estiver finalizada. Podem transferir: administradores e perfis com conversation_reassign.
   # Integrações por token de API (ex.: a Sofia passando o lead para o vendedor) seguem livres.
   # Com conversation_transfer o responsável passa a conversa para outra pessoa (mas não a deixa sem responsável).
+  # Quem só vê as próprias conversas da caixa também não pega a conversa de outra pessoa.
   def ensure_owner_keeps_conversation!(conversations, new_assignee_id)
-    return if authenticate_by_access_token? || can_reassign_conversations? || allowed_handoff?(new_assignee_id)
+    return if authenticate_by_access_token? || can_reassign_conversations?
 
-    raise Pundit::NotAuthorizedError if Array(conversations).any? { |c| c.assignee_id == Current.user.id && !c.resolved? }
+    open_conversations = Array(conversations).reject(&:resolved?)
+    raise Pundit::NotAuthorizedError if keeps_own?(open_conversations, new_assignee_id) || takes_others?(open_conversations)
+  end
+
+  def keeps_own?(conversations, new_assignee_id)
+    !allowed_handoff?(new_assignee_id) && conversations.any? { |c| c.assignee_id == Current.user.id }
+  end
+
+  def takes_others?(conversations)
+    conversations.any? { |c| taken_by_someone_else?(c) && sees_only_own_conversations?(c.inbox_id) }
+  end
+
+  def taken_by_someone_else?(conversation)
+    conversation.assignee_id.present? && conversation.assignee_id != Current.user.id
+  end
+
+  # Perfil "só as minhas" ou "ver todas as conversas" desligado nesta caixa.
+  def sees_only_own_conversations?(inbox_id)
+    permissions = Current.account_user&.permissions || []
+    return false if permissions.empty? || permissions.include?('administrator')
+    return true if permissions.include?('custom_role') && permissions.exclude?('conversation_manage')
+
+    Inboxes::ConversationAccess.restricted_inbox_ids(user: Current.user, account: Current.account).include?(inbox_id)
   end
 
   # Manter a si mesmo é sempre permitido; passar para outra pessoa exige conversation_transfer.

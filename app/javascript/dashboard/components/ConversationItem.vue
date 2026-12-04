@@ -52,7 +52,8 @@ const assignmentLocked = computed(
     assignmentMode(
       props.source,
       currentUser.value?.id,
-      getUserPermissions(currentUser.value, currentAccountId.value)
+      getUserPermissions(currentUser.value, currentAccountId.value),
+      store.getters['inboxes/getInbox'](props.source.inbox_id)
     ) !== 'free'
 );
 

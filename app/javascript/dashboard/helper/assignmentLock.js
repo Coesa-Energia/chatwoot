@@ -2,21 +2,28 @@
 // - 'free': administrador ou conversation_reassign — troca à vontade;
 // - 'transfer': responsável com conversation_transfer — passa para outra pessoa, mas não deixa sem responsável;
 // - 'locked': responsável sem essas permissões — só finalizando a conversa.
-// Conversas que não são do usuário, de bot ou finalizadas ficam 'free' (regras normais do Chatwoot).
-export const assignmentMode = (conversation, userId, permissions = []) => {
+// - 'taken': conversa aberta de outra pessoa, para quem só vê as próprias conversas da caixa — não pega para si.
+// Conversas sem responsável, de bot ou finalizadas ficam 'free' (regras normais do Chatwoot).
+export const assignmentMode = (
+  conversation,
+  userId,
+  permissions = [],
+  inbox = null
+) => {
   const assignee = conversation?.meta?.assignee;
   const assigneeType = conversation?.meta?.assignee_type || 'User';
-  const ownsOpenConversation =
-    !!assignee &&
-    assigneeType === 'User' &&
-    assignee.id === userId &&
-    conversation.status !== 'resolved';
+  const heldByPerson =
+    !!assignee && assigneeType === 'User' && conversation.status !== 'resolved';
   if (
-    !ownsOpenConversation ||
+    !heldByPerson ||
     permissions.includes('administrator') ||
     permissions.includes('conversation_reassign')
   ) {
     return 'free';
+  }
+  if (assignee.id !== userId) {
+    // eslint-disable-next-line no-use-before-define
+    return losesAccessAfterTransfer(inbox, permissions) ? 'taken' : 'free';
   }
   return permissions.includes('conversation_transfer') ? 'transfer' : 'locked';
 };
