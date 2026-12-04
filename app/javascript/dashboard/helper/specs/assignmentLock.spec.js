@@ -35,6 +35,15 @@ describe('assignmentMode', () => {
     ).toBe('free');
   });
 
+  it('keeps who only sees own conversations from taking someone else conversation', () => {
+    expect(
+      assignmentMode(mine, 8, ['agent'], { see_all_conversations: false })
+    ).toBe('taken');
+    expect(
+      assignmentMode(mine, 8, ['agent'], { see_all_conversations: true })
+    ).toBe('free');
+  });
+
   it('does not lock conversations held by a bot', () => {
     const botHeld = {
       status: 'open',

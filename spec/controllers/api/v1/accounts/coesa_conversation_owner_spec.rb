@@ -54,6 +54,38 @@ RSpec.describe 'Coesa conversation owner rules', type: :request do
       expect(conversation.reload.assignee_id).to eq(colleague.id)
     end
 
+    context 'when the agent only sees their own conversations in the inbox' do
+      let(:role) { create(:custom_role, account: account, permissions: %w[conversation_manage conversation_transfer]) }
+
+      before do
+        account.account_users.find_by(user: agent).update!(custom_role: role)
+        InboxMember.find_by(inbox: inbox, user: agent).update!(see_all_conversations: false)
+        conversation.conversation_participants.find_or_create_by!(user_id: agent.id)
+      end
+
+      it 'drops their participation when they hand the conversation off, so they lose access' do
+        assign(agent, colleague.id)
+
+        expect(response).to have_http_status(:success)
+        expect(conversation.reload.conversation_participants.pluck(:user_id)).not_to include(agent.id)
+      end
+
+      it 'does not let them take the conversation back once it belongs to someone else' do
+        conversation.update!(assignee: colleague)
+        assign(agent, agent.id)
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(conversation.reload.assignee_id).to eq(colleague.id)
+      end
+    end
+
+    it 'still lets agents who see the whole inbox take conversations of others (e.g. sellers taking over Sofia)' do
+      conversation.update!(assignee: colleague)
+      assign(agent, agent.id)
+
+      expect(response).to have_http_status(:success)
+    end
+
     it 'keeps integrations using an API token free (e.g. Sofia handing a lead to a seller)' do
       assign(agent, colleague.id, headers: { api_access_token: agent.access_token.token })
 

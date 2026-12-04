@@ -615,7 +615,8 @@
         "UNFULFILLED": "Unfulfilled"
       }
     },
-    "ASSIGNMENT_LOCKED": "Only you answer this conversation. To hand it off, resolve it or ask a supervisor."
+    "ASSIGNMENT_LOCKED": "Only you answer this conversation. To hand it off, resolve it or ask a supervisor.",
+    "ASSIGNMENT_TAKEN": "This conversation belongs to someone else. To take it, ask a supervisor."
   },
   "CONVERSATION_CUSTOM_ATTRIBUTES": {
     "ADD_BUTTON_TEXT": "Create attribute",

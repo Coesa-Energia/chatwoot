@@ -52,14 +52,22 @@ const teams = useMapGetter('teams/getTeams');
 const userPermissions = computed(() =>
   getUserPermissions(currentUser.value, currentAccountId.value)
 );
+const currentInbox = computed(() =>
+  store.getters['inboxes/getInbox'](currentChat.value?.inbox_id)
+);
 const mode = computed(() =>
   assignmentMode(
     currentChat.value,
     currentUser.value?.id,
-    userPermissions.value
+    userPermissions.value,
+    currentInbox.value
   )
 );
-const assignmentLocked = computed(() => mode.value === 'locked');
+// 'locked': a própria conversa, sem poder passar adiante; 'taken': conversa de outra pessoa,
+// para quem só vê as próprias conversas — em ambos só mostra o responsável.
+const assignmentLocked = computed(() =>
+  ['locked', 'taken'].includes(mode.value)
+);
 
 const { agentsList: allAgentsList } = useAgentsList(true, {
   includeAIAssignees: true,
@@ -76,10 +84,7 @@ const route = useRoute();
 const transferDialogRef = ref(null);
 const pendingTransfer = ref(null);
 const losesAccess = computed(() =>
-  losesAccessAfterTransfer(
-    store.getters['inboxes/getInbox'](currentChat.value?.inbox_id),
-    userPermissions.value
-  )
+  losesAccessAfterTransfer(currentInbox.value, userPermissions.value)
 );
 const confirmTransfer = async () => {
   const agent = pendingTransfer.value;
@@ -227,6 +232,7 @@ const assignedPriority = computed({
 });
 
 const showSelfAssign = computed(() => {
+  if (mode.value === 'taken') return false;
   if (!assignedAgent.value) return true;
   return (
     assignedAgent.value.id !== currentUser.value.id ||
@@ -396,7 +402,11 @@ const rejectSuggestedLabel = ({ title }) => {
       >
         <span class="text-n-slate-12">{{ assignedAgent.name }}</span>
         <span class="text-xs text-n-slate-11">
-          {{ $t('CONVERSATION_SIDEBAR.ASSIGNMENT_LOCKED') }}
+          {{
+            mode === 'taken'
+              ? $t('CONVERSATION_SIDEBAR.ASSIGNMENT_TAKEN')
+              : $t('CONVERSATION_SIDEBAR.ASSIGNMENT_LOCKED')
+          }}
         </span>
       </div>
       <MultiselectDropdown
