@@ -42,6 +42,18 @@ RSpec.describe 'Coesa conversation owner rules', type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it 'lets conversation_transfer hand the conversation to someone else, but not leave it unassigned' do
+      role = create(:custom_role, account: account, permissions: %w[conversation_manage conversation_transfer])
+      account.account_users.find_by(user: agent).update!(custom_role: role)
+
+      assign(agent, nil)
+      expect(response).to have_http_status(:unauthorized)
+
+      assign(agent, colleague.id)
+      expect(response).to have_http_status(:success)
+      expect(conversation.reload.assignee_id).to eq(colleague.id)
+    end
+
     it 'keeps integrations using an API token free (e.g. Sofia handing a lead to a seller)' do
       assign(agent, colleague.id, headers: { api_access_token: agent.access_token.token })
 

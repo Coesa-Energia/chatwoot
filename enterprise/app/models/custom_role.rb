@@ -30,6 +30,7 @@
 # - 'template_send': Can send WhatsApp templates (custom roles without it cannot).
 # - 'simple_ui': Gets the simplified dashboard (Modo Vendedor).
 # - 'conversation_reassign': Can take a conversation away from its assignee (others only resolve).
+# - 'conversation_transfer': Can hand their own conversation to someone else (not leave it unassigned).
 
 class CustomRole < ApplicationRecord
   belongs_to :account
@@ -52,6 +53,7 @@ class CustomRole < ApplicationRecord
     template_send
     simple_ui
     conversation_reassign
+    conversation_transfer
   ].freeze
 
   validates :name, presence: true

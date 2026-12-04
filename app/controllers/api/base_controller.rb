@@ -28,11 +28,18 @@ class Api::BaseController < ApplicationController
   # Coesa: o responsável pela conversa não a tira de si (nem passa para outra pessoa) pela tela enquanto ela
   # não estiver finalizada. Podem transferir: administradores e perfis com conversation_reassign.
   # Integrações por token de API (ex.: a Sofia passando o lead para o vendedor) seguem livres.
+  # Com conversation_transfer o responsável passa a conversa para outra pessoa (mas não a deixa sem responsável).
   def ensure_owner_keeps_conversation!(conversations, new_assignee_id)
-    return if authenticate_by_access_token? || can_reassign_conversations?
-    return if new_assignee_id.to_s == Current.user.id.to_s
+    return if authenticate_by_access_token? || can_reassign_conversations? || allowed_handoff?(new_assignee_id)
 
     raise Pundit::NotAuthorizedError if Array(conversations).any? { |c| c.assignee_id == Current.user.id && !c.resolved? }
+  end
+
+  # Manter a si mesmo é sempre permitido; passar para outra pessoa exige conversation_transfer.
+  def allowed_handoff?(new_assignee_id)
+    return true if new_assignee_id.to_s == Current.user.id.to_s
+
+    new_assignee_id.present? && Current.account_user.permissions.include?('conversation_transfer')
   end
 
   def can_reassign_conversations?
