@@ -179,6 +179,35 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
   end
 
+  describe 'Coesa: cartão de contato' do
+    def contato_message(contato)
+      create(:message, message_type: :outgoing, content: 'Comercial COESA: +55 31 93618-5192', inbox: whatsapp_channel.inbox,
+                       content_attributes: { contato: contato })
+    end
+
+    it 'manda o cartão de contato' do
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: {
+          messaging_product: 'whatsapp', context: nil, to: '+123456789', type: 'contacts',
+          contacts: [{ name: { formatted_name: 'Comercial COESA', first_name: 'Comercial COESA' },
+                       phones: [{ phone: '+5531936185192', wa_id: '5531936185192', type: 'WORK' }] }]
+        }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      message = contato_message({ nome: 'Comercial COESA', telefone: '+55 (31) 93618-5192' })
+      expect(service.send_message('+123456789', message)).to eq 'message_id'
+    end
+
+    it 'sem telefone, vai como texto comum' do
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: { messaging_product: 'whatsapp', context: nil, to: '+123456789',
+                      text: { body: 'Comercial COESA: +55 31 93618-5192' }, type: 'text' }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      expect(service.send_message('+123456789', contato_message({ nome: 'Comercial COESA' }))).to eq 'message_id'
+    end
+  end
+
   describe '#send_interactive message' do
     context 'when called' do
       it 'calls message endpoints with button payload when number of items is less than or equal to 3' do
