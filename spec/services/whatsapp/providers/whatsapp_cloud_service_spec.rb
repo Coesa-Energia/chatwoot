@@ -179,6 +179,49 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
   end
 
+  describe 'Coesa: botão de link (cta_url)' do
+    let(:url) { 'https://play.google.com/store/apps/details?id=br.com.coesaenergia.area_cliente' }
+
+    def cta_message(cta)
+      create(:message, message_type: :outgoing, content: 'Baixe o app na Play Store.', inbox: whatsapp_channel.inbox,
+                       content_attributes: { cta_url: cta })
+    end
+
+    def stub_cta(display_text)
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: {
+          messaging_product: 'whatsapp', context: nil, to: '+123456789', type: 'interactive',
+          interactive: {
+            type: 'cta_url', body: { text: 'Baixe o app na Play Store.' },
+            action: { name: 'cta_url', parameters: { display_text: display_text, url: url } }
+          }
+        }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+    end
+
+    it 'manda a mensagem interativa cta_url com o botão' do
+      stub_cta('Abrir na Play Store')
+
+      expect(service.send_message('+123456789', cta_message({ texto: 'Abrir na Play Store', url: url }))).to eq 'message_id'
+    end
+
+    it 'corta o texto do botão em 20 caracteres' do
+      stub_cta('Abrir na Play Store ')
+
+      expect(service.send_message('+123456789', cta_message({ texto: 'Abrir na Play Store agora', url: url }))).to eq 'message_id'
+    end
+
+    it 'sem url https, vai como texto comum' do
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: { messaging_product: 'whatsapp', context: nil, to: '+123456789', text: { body: 'Baixe o app na Play Store.' },
+                      type: 'text' }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      message = cta_message({ texto: 'Abrir', url: 'http://exemplo.com' })
+      expect(service.send_message('+123456789', message)).to eq 'message_id'
+    end
+  end
+
   describe '#send_interactive message' do
     context 'when called' do
       it 'calls message endpoints with button payload when number of items is less than or equal to 3' do
