@@ -179,6 +179,44 @@ describe Whatsapp::Providers::WhatsappCloudService do
     end
   end
 
+  describe 'Coesa: PIX com o botão de copiar' do
+    let(:pix) do
+      { codigo: '00020101021226', centavos: 2547, recebedor: 'COESA', chave: '12345678000199', tipo_chave: 'CNPJ', referencia: 'V53138/-47303' }
+    end
+
+    it 'manda order_details com o pix_dynamic_code' do
+      message = create(:message, message_type: :outgoing, content: 'Seu PIX', inbox: whatsapp_channel.inbox,
+                                 content_attributes: { pix: pix })
+      valor = { value: 2547, offset: 100 }
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: {
+          messaging_product: 'whatsapp', to: '+123456789', type: 'interactive',
+          interactive: {
+            type: 'order_details', body: { text: 'Seu PIX' },
+            action: { name: 'review_and_pay', parameters: {
+              reference_id: 'V53138--47303', type: 'digital-goods', payment_type: 'br', currency: 'BRL', total_amount: valor,
+              order: { status: 'pending', items: [{ retailer_id: 'V53138--47303', name: 'Fatura', amount: valor, quantity: 1 }], subtotal: valor },
+              payment_settings: [{ type: 'pix_dynamic_code',
+                                   pix_dynamic_code: { code: '00020101021226', merchant_name: 'COESA', key: '12345678000199', key_type: 'CNPJ' } }]
+            } }
+          }
+        }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      expect(service.send_message('+123456789', message)).to eq 'message_id'
+    end
+
+    it 'sem a chave, vai como texto comum' do
+      message = create(:message, message_type: :outgoing, content: 'Seu PIX', inbox: whatsapp_channel.inbox,
+                                 content_attributes: { pix: pix.except(:chave) })
+      stub_request(:post, 'https://graph.facebook.com/v22.0/123456789/messages')
+        .with(body: { messaging_product: 'whatsapp', context: nil, to: '+123456789', text: { body: 'Seu PIX' }, type: 'text' }.to_json)
+        .to_return(status: 200, body: whatsapp_response.to_json, headers: response_headers)
+
+      expect(service.send_message('+123456789', message)).to eq 'message_id'
+    end
+  end
+
   describe '#send_interactive message' do
     context 'when called' do
       it 'calls message endpoints with button payload when number of items is less than or equal to 3' do
