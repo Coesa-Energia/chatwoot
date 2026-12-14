@@ -56,11 +56,7 @@ const DropdownMenuStub = {
   `,
 };
 
-const mountMoreActions = ({
-  autoTranslate,
-  setAutoTranslate = vi.fn(),
-  dashboardApps,
-}) => {
+const mountMoreActions = ({ autoTranslate, setAutoTranslate = vi.fn() }) => {
   const store = createStore({
     getters: {
       getSelectedChat: () => ({ id: 1, status: 'open', muted: false }),
@@ -75,7 +71,6 @@ const mountMoreActions = ({
   });
 
   return mount(MoreActions, {
-    props: { dashboardApps },
     global: {
       plugins: [store],
       mocks: { $t: key => key },
@@ -171,13 +166,8 @@ describe('MoreActions auto-translate switch', () => {
   });
 });
 
-// COESA: search and the Dashboard Apps left the header and the tab row for this menu.
+// COESA: search left the header for this menu. The Dashboard Apps sit in the header bar.
 describe('MoreActions grouped menu', () => {
-  const dashboardApps = [
-    { id: 7, title: 'Enviar Templates' },
-    { id: 9, title: 'Formulário Cadastro' },
-  ];
-
   const actionsBySection = wrapper =>
     wrapper
       .findAll('[data-section]')
@@ -189,31 +179,7 @@ describe('MoreActions grouped menu', () => {
     sellerMode.isOn = false;
   });
 
-  it('lists conversation actions, then the apps, then the existing items', async () => {
-    const wrapper = mountMoreActions({ dashboardApps });
-    await openMenu(wrapper);
-
-    expect(actionsBySection(wrapper)).toEqual([
-      ['search'],
-      ['open_dashboard_app', 'open_dashboard_app'],
-      ['mute', 'send_transcript', 'auto_translate'],
-    ]);
-  });
-
-  it('gives every item an icon and a text', async () => {
-    const wrapper = mountMoreActions({ dashboardApps });
-    await openMenu(wrapper);
-
-    const items = wrapper.findAll('[data-section] button');
-    items.forEach(item => {
-      expect(item.attributes('data-icon')).toMatch(/^i-lucide-/);
-      expect(item.text()).not.toBe('');
-    });
-    expect(items[1].text()).toBe('Enviar Templates');
-    expect(items[2].text()).toBe('Formulário Cadastro');
-  });
-
-  it('leaves no empty group when the inbox has no app', async () => {
+  it('lists the search, then the existing items, and no app', async () => {
     const wrapper = mountMoreActions({});
     await openMenu(wrapper);
 
@@ -223,8 +189,19 @@ describe('MoreActions grouped menu', () => {
     ]);
   });
 
+  it('gives every item an icon and a text', async () => {
+    const wrapper = mountMoreActions({});
+    await openMenu(wrapper);
+
+    const items = wrapper.findAll('[data-section] button');
+    items.forEach(item => {
+      expect(item.attributes('data-icon')).toMatch(/^i-lucide-/);
+      expect(item.text()).not.toBe('');
+    });
+  });
+
   it('asks for the search in the conversation and closes the menu', async () => {
-    const wrapper = mountMoreActions({ dashboardApps });
+    const wrapper = mountMoreActions({});
     await openMenu(wrapper);
 
     await wrapper.find('[data-action="search"]').trigger('click');
@@ -233,25 +210,13 @@ describe('MoreActions grouped menu', () => {
     expect(wrapper.find('[data-section]').exists()).toBe(false);
   });
 
-  it('asks to open the chosen app', async () => {
-    const wrapper = mountMoreActions({ dashboardApps });
-    await openMenu(wrapper);
-
-    await wrapper
-      .findAll('[data-action="open_dashboard_app"]')[1]
-      .trigger('click');
-
-    expect(wrapper.emitted('openDashboardApp')).toEqual([[9]]);
-  });
-
-  it('keeps the transcript hidden from sellers, who still get search and apps', async () => {
+  it('keeps the transcript hidden from sellers, who still get search', async () => {
     sellerMode.isOn = true;
-    const wrapper = mountMoreActions({ dashboardApps });
+    const wrapper = mountMoreActions({});
     await openMenu(wrapper);
 
     expect(actionsBySection(wrapper)).toEqual([
       ['search'],
-      ['open_dashboard_app', 'open_dashboard_app'],
       ['mute', 'auto_translate'],
     ]);
   });

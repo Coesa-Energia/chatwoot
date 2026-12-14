@@ -36,13 +36,15 @@ vi.mock('../ConversationCallButton.vue', () => ({
 vi.mock('../MoreActions.vue', () => ({
   default: {
     name: 'MoreActions',
-    props: { dashboardApps: { type: Array, default: () => [] } },
-    emits: ['toggleSearch', 'openDashboardApp'],
+    emits: ['toggleSearch'],
     template: '<div data-more />',
   },
 }));
 
-const dashboardApps = [{ id: 9, title: 'Formulário Cadastro' }];
+const dashboardApps = [
+  { id: 7, title: 'Enviar Templates' },
+  { id: 9, title: 'Formulário Cadastro' },
+];
 const chat = {
   id: 1,
   inbox_id: 3,
@@ -77,7 +79,7 @@ const mountHeader = () => {
 
 const moreActions = wrapper => wrapper.findComponent({ name: 'MoreActions' });
 
-// COESA: WhatsApp-like header. Search and the Dashboard Apps moved into the "⋮" menu.
+// COESA: WhatsApp-like header. Search is in the "⋮" menu; the Dashboard Apps sit in the bar.
 describe('ConversationHeader', () => {
   it('keeps the contact, the quick actions, the call button and the menu', () => {
     const wrapper = mountHeader();
@@ -98,15 +100,26 @@ describe('ConversationHeader', () => {
     ).toBe(false);
   });
 
-  it('hands the apps to the menu and passes its choices up', () => {
+  it('shows one button per app in the bar, not in the menu', () => {
+    const wrapper = mountHeader();
+    const appButtons = wrapper.findAll('[data-testid="dashboard-app-button"]');
+
+    expect(appButtons.map(button => button.attributes('label'))).toEqual([
+      'Enviar Templates',
+      'Formulário Cadastro',
+    ]);
+    expect(moreActions(wrapper).props()).not.toHaveProperty('dashboardApps');
+  });
+
+  it('opens the clicked app and passes the search up', async () => {
     const wrapper = mountHeader();
 
-    expect(moreActions(wrapper).props('dashboardApps')).toEqual(dashboardApps);
-
+    await wrapper
+      .findAll('[data-testid="dashboard-app-button"]')[1]
+      .trigger('click');
     moreActions(wrapper).vm.$emit('toggleSearch');
-    moreActions(wrapper).vm.$emit('openDashboardApp', 9);
 
-    expect(wrapper.emitted('toggleSearch')).toHaveLength(1);
     expect(wrapper.emitted('openDashboardApp')).toEqual([[9]]);
+    expect(wrapper.emitted('toggleSearch')).toHaveLength(1);
   });
 });
