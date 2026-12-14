@@ -51,7 +51,7 @@ export default {
       );
     },
     // COESA: the tab row is gone, so activeIndex (0 = messages, n = nth app) only moves through
-    // the header's "⋮" menu and the back bar. No app at that index means the messages show.
+    // the header's app buttons and the back bar. No app at that index means the messages show.
     activeDashboardApp() {
       return this.inboxDashboardApps[this.activeIndex - 1];
     },
@@ -88,7 +88,7 @@ export default {
       }
       this.$store.dispatch('conversationLabels/get', this.currentChat.id);
     },
-    // COESA: chosen in the header's "⋮" menu; an app that is no longer listed falls back to messages.
+    // COESA: chosen with the header's app buttons; an app that is no longer listed falls back to messages.
     openDashboardApp(appId) {
       const appIndex = this.inboxDashboardApps.findIndex(
         dashboardApp => dashboardApp.id === appId

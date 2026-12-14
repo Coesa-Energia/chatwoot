@@ -10,6 +10,7 @@ import Avatar from 'next/avatar/Avatar.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
 import ConversationCallButton from './ConversationCallButton.vue';
 import ConversationQuickActions from './ConversationQuickActions.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 import { useSellerMode } from 'dashboard/composables/useSellerMode';
 import wootConstants from 'dashboard/constants/globals';
 import { conversationListPageURL } from 'dashboard/helper/URLHelper';
@@ -29,7 +30,7 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  // COESA: handed to the "⋮" menu, which lists the apps now that the tab row is gone.
+  // COESA: one button per app in the header bar, now that the tab row is gone.
   dashboardApps: {
     type: Array,
     default: () => [],
@@ -221,8 +222,26 @@ const copyConversationId = async () => {
         </div>
       </div>
     </div>
+    <!-- COESA: the Dashboard Apps (Enviar Templates, Formulário Cadastro) sit in the bar, in view.
+         Own group, so a narrow header wraps whole groups instead of leaving "Finalizar" alone. -->
     <div
-      class="flex flex-row flex-wrap items-center justify-start flex-shrink-0 gap-2 max-w-full header-actions-wrap"
+      v-if="dashboardApps.length"
+      class="flex flex-row flex-wrap items-center flex-shrink-0 gap-2 max-w-full"
+    >
+      <NextButton
+        v-for="dashboardApp in dashboardApps"
+        :key="dashboardApp.id"
+        :label="dashboardApp.title"
+        icon="i-lucide-layout-grid"
+        size="sm"
+        variant="ghost"
+        color="slate"
+        data-testid="dashboard-app-button"
+        @click="emit('openDashboardApp', dashboardApp.id)"
+      />
+    </div>
+    <div
+      class="flex flex-row flex-wrap items-center justify-start flex-shrink-0 gap-2 max-w-full ms-auto header-actions-wrap"
     >
       <SLACardLabel
         v-if="hasSlaPolicyId"
@@ -233,12 +252,10 @@ const copyConversationId = async () => {
       />
       <ConversationQuickActions :chat="currentChat" />
       <ConversationCallButton :inbox="inbox" :chat="currentChat" />
-      <!-- COESA: search and the Dashboard Apps live inside the "⋮" menu (WhatsApp-like header). -->
+      <!-- COESA: search lives inside the "⋮" menu (WhatsApp-like header). -->
       <MoreActions
         :conversation-id="currentChat.id"
-        :dashboard-apps="dashboardApps"
         @toggle-search="emit('toggleSearch')"
-        @open-dashboard-app="appId => emit('openDashboardApp', appId)"
       />
     </div>
   </div>
