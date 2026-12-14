@@ -5,6 +5,7 @@
 
 @import 'shared/assets/fonts/InterDisplay/inter-display';
 @import 'shared/assets/fonts/inter';
+@import 'shared/assets/fonts/coesa';
 
 // Typography Utilities
 @import 'typography';
@@ -21,6 +22,7 @@
 html,
 body {
   font-family:
+    'Open Sans',
     'Inter',
     -apple-system,
     system-ui,
@@ -37,6 +39,34 @@ body {
   margin: 0;
   padding: 0;
   width: 100%;
+}
+
+// COESA: thin scrollbars instead of the wide native ones.
+::-webkit-scrollbar {
+  height: 5px;
+  width: 5px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--slate-6));
+  border-radius: 9999px;
+
+  &:hover {
+    background: rgb(var(--slate-8));
+  }
+}
+
+// Firefox has no ::-webkit-scrollbar; setting these in Chrome would switch the rules above off.
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-color: rgb(var(--slate-6)) transparent;
+    scrollbar-width: thin;
+  }
 }
 
 .tooltip {
@@ -67,5 +97,35 @@ body {
   .no-scrollbar {
     -ms-overflow-style: none; /* IE and Edge */
     scrollbar-width: none; /* Firefox */
+  }
+}
+
+// COESA: menus e popovers "materializam" a partir do botão que os abriu
+// (escala + opacidade + desfoque juntos), em vez de surgirem do nada.
+@media (prefers-reduced-motion: no-preference) {
+  .popover-materialize {
+    animation: popover-materialize 0.18s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+}
+
+@keyframes popover-materialize {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(2px);
+  }
+}
+
+// COESA: troca Claro/Escuro com um esmaecimento curto, sem salto de brilho.
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.22s;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
   }
 }

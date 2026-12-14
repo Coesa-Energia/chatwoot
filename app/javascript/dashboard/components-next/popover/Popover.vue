@@ -51,6 +51,14 @@ const { fixedPosition, updatePosition } = useDropdownPosition(
   { align: props.align }
 );
 
+// The menu grows out of the button that opened it, not from its own centre.
+const popoverOrigin = computed(() => {
+  const { style = {} } = fixedPosition.value || {};
+  const y = style.bottom ? 'bottom' : 'top';
+  const x = style.right ? 'right' : 'left';
+  return `${y} ${x}`;
+});
+
 const SCROLL_CLOSE_THRESHOLD = 24;
 const triggerTopAtOpen = ref(0);
 
@@ -169,8 +177,8 @@ defineExpose({ show, hide, toggle });
       v-on-click-outside="[handleClickOutside, { ignore: clickOutsideIgnore }]"
       data-popover-content
       :class="fixedPosition.class"
-      :style="fixedPosition.style"
-      class="flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
+      :style="[fixedPosition.style, { transformOrigin: popoverOrigin }]"
+      class="popover-materialize flex flex-col bg-n-alpha-3 backdrop-blur-[100px] shadow-xl rounded-xl"
     >
       <div
         class="flex-1 min-h-0 overflow-y-auto overscroll-contain rounded-xl"

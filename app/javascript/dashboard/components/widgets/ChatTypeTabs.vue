@@ -48,13 +48,13 @@ useKeyboardEvents(keyboardEvents);
 <template>
   <woot-tabs
     :index="activeTabIndex"
-    class="w-full px-3 -mt-1 py-0 [&_ul]:p-0 h-10"
+    class="w-full px-2 -mt-1 py-0 [&_ul]:p-0 [&_ul]:gap-2.5 [&_ul]:flex-1 [&_ul]:justify-between [&_li]:!mx-0 h-10"
     @change="onTabChange"
   >
     <woot-tabs-item
       v-for="(item, index) in items"
       :key="item.key"
-      class="text-sm [&_a]:font-medium"
+      class="[&_a]:!text-[13px] [&_a]:font-medium"
       :index="index"
       :name="item.name"
       :count="item.count"

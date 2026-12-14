@@ -1399,23 +1399,17 @@ export default {
 <template>
   <ReplyBoxBanner :message="message" :is-on-private-note="isOnPrivateNote" />
   <div class="reply-box" :class="replyBoxClass">
+    <!-- COESA: no tab row; the AI and expand actions moved to the "+" menu of ReplyBottomPanel -->
     <ReplyTopPanel
       :mode="replyType"
-      :conversation-id="conversationId"
       :is-reply-restricted="!canSendPublicReply"
       :disabled="
         (copilot.isActive.value && copilot.isButtonDisabled.value) ||
         showAudioRecorderEditor
       "
-      :is-editor-disabled="isEditorDisabled"
       :is-message-length-reaching-threshold="isMessageLengthReachingThreshold"
       :characters-remaining="charactersRemaining"
-      :editor-content="message"
-      :has-content="hasMeaningfulEditorContent"
       @set-reply-mode="setReplyMode"
-      @toggle-editor-size="toggleEditorSize"
-      @toggle-copilot="copilot.toggleEditor"
-      @execute-copilot-action="executeCopilotAction"
     />
     <ArticleSearchPopover
       v-if="showArticleSearchPopover && connectedPortalSlug"
@@ -1585,8 +1579,12 @@ export default {
         :toggle-audio-recorder="toggleAudioRecorder"
         :toggle-emoji-picker="toggleEmojiPicker"
         :message="message"
+        :has-content="hasMeaningfulEditorContent"
         :portal-slug="connectedPortalSlug"
         :new-conversation-modal-active="newConversationModalActive"
+        @set-reply-mode="setReplyMode"
+        @toggle-editor-size="toggleEditorSize"
+        @execute-copilot-action="executeCopilotAction"
         @select-whatsapp-template="openWhatsappTemplateModal"
         @open-canned-responses="messageEditor?.openCannedResponses()"
         @select-content-template="openContentTemplateModal"
@@ -1633,7 +1631,11 @@ export default {
 }
 
 .reply-box {
-  @apply relative mb-2 mx-2 border border-n-weak rounded-xl bg-n-solid-1;
+  @apply relative mb-2 mx-2 border border-n-weak rounded-2xl bg-n-solid-1 md:bg-n-panel transition-shadow duration-200;
+
+  &.is-focused:not(.is-private) {
+    @apply border-n-slate-8;
+  }
 
   &.is-private {
     @apply bg-n-solid-amber dark:border-n-amber-3/10 border-n-amber-12/5;
@@ -1644,8 +1646,9 @@ export default {
   @apply mb-0;
 }
 
+// COESA: the top padding replaces the room the tab row used to give the editor.
 .reply-box__top {
-  @apply relative py-0 px-3 -mt-px;
+  @apply relative pt-2 pb-0 px-3 -mt-px;
 }
 
 .emoji-dialog {

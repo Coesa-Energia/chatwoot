@@ -23,6 +23,7 @@ import ConversationResolveAttributesModal from 'dashboard/components-next/Conver
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useAlert } from 'dashboard/composables';
 import { useBulkActions } from 'dashboard/composables/chatlist/useBulkActions';
+import { useConversationStatsRefetch } from 'dashboard/composables/chatlist/useConversationStatsRefetch';
 import { useFilter } from 'shared/composables/useFilter';
 import { useTrack } from 'dashboard/composables';
 import { useI18n } from 'vue-i18n';
@@ -338,6 +339,10 @@ const quickFilters = computed(() => [
     active: awaitingReplyOnly.value,
   },
 ]);
+
+const activeQuickFilters = computed(() =>
+  quickFilters.value.filter(chip => chip.active)
+);
 
 const emptyStateText = computed(() => {
   if (archivedOnly.value) return t('CHAT_LIST.EMPTY_STATE.ARCHIVED');
@@ -1042,9 +1047,9 @@ function toggleSelectAll(check) {
   selectAllConversations(check, conversationList);
 }
 
-useEmitter('fetch_conversation_stats', () => {
-  if (hasAppliedFiltersOrActiveFolders.value) return;
-  store.dispatch('conversationStats/get', conversationFilters.value);
+useConversationStatsRefetch({
+  filters: conversationFilters,
+  isDisabled: hasAppliedFiltersOrActiveFolders,
 });
 useEmitter(CMD_SWITCH_TAB, updateAssigneeTab);
 useEmitter(CMD_MARK_UNREAD, markAsUnread);
@@ -1136,10 +1141,10 @@ watch(appliedFilters, () => resetBulkActions());
 
 <template>
   <div
-    class="flex flex-col flex-shrink-0 conversations-list-wrap bg-n-surface-1 relative"
+    class="flex flex-col flex-shrink-0 conversations-list-wrap bg-n-surface-1 md:bg-n-panel relative md:rounded-2xl md:outline md:outline-1 md:-outline-offset-1 md:outline-n-weak"
     :class="[
       { hidden: !showConversationList },
-      isOnExpandedLayout ? 'basis-full' : 'w-[340px] 2xl:w-[412px]',
+      isOnExpandedLayout ? 'basis-full' : 'w-[19.75rem] 2xl:w-[22rem]',
     ]"
   >
     <slot />
@@ -1174,6 +1179,8 @@ watch(appliedFilters, () => resetBulkActions());
       :conversation-stats="conversationStats"
       :is-list-loading="chatListLoading && !conversationList.length"
       :voice-inbox-id="voiceInboxId"
+      :quick-filters="quickFilters"
+      @toggle-quick-filter="toggleQuickFilter"
       @add-folders="onClickOpenAddFoldersModal"
       @delete-folders="onClickOpenDeleteFoldersModal"
       @filters-modal="onToggleAdvanceFiltersModal"
@@ -1214,27 +1221,28 @@ watch(appliedFilters, () => resetBulkActions());
       @chat-tab-change="updateAssigneeTab"
     />
 
+    <!-- COESA: quick filters are switched on in the "Filters" popover; this slim line only exists while one is on, so the agent sees why the list is narrowed and can remove it. -->
     <div
-      v-if="!hasAppliedFiltersOrActiveFolders && !archivedOnly"
-      class="px-3 pt-1 pb-2 flex gap-2"
+      v-if="
+        activeQuickFilters.length &&
+        !hasAppliedFiltersOrActiveFolders &&
+        !archivedOnly
+      "
+      class="flex flex-wrap gap-1.5 px-3 pt-1 pb-2"
       role="group"
       :aria-label="t('CHAT_LIST.QUICK_FILTERS')"
+      data-testid="active-quick-filters"
     >
       <button
-        v-for="chip in quickFilters"
+        v-for="chip in activeQuickFilters"
         :key="chip.key"
         type="button"
-        class="flex h-8 min-w-0 flex-1 basis-0 items-center justify-center gap-1.5 rounded-lg outline outline-1 -outline-offset-1 px-2 text-xs font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-n-brand"
-        :class="
-          chip.active
-            ? 'outline-n-brand/40 bg-n-brand/10 text-n-brand'
-            : 'outline-n-weak text-n-slate-11 hover:bg-n-alpha-1 hover:text-n-slate-12'
-        "
-        :aria-pressed="chip.active"
+        class="inline-flex h-6 min-w-0 items-center gap-1 rounded-full bg-n-alpha-2 ps-2.5 pe-1.5 text-xs font-medium text-n-slate-12 transition-colors duration-150 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+        :aria-label="t('CHAT_LIST.REMOVE_QUICK_FILTER', { filter: chip.label })"
         @click="toggleQuickFilter(chip.key)"
       >
-        <span :class="chip.icon" class="size-4 flex-shrink-0" />
         <span class="truncate">{{ chip.label }}</span>
+        <span class="i-lucide-x size-3 flex-shrink-0" />
       </button>
     </div>
 

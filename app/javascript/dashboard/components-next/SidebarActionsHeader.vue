@@ -41,6 +41,7 @@ const handleButtonClick = button => {
           :aria-label="$t('GENERAL.CLOSE')"
           icon="i-lucide-x"
           ghost
+          slate
           sm
           @click="$emit('close')"
         />

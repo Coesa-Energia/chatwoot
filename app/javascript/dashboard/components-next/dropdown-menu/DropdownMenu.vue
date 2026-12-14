@@ -59,6 +59,8 @@ const emit = defineEmits(['action', 'search', 'empty']);
 const { t } = useI18n();
 
 const searchInput = ref(null);
+const menuRoot = ref(null);
+const menuOrigin = ref('top right');
 const searchQuery = ref('');
 
 const hasSections = computed(() => props.menuSections.length > 0);
@@ -128,7 +130,21 @@ const shouldShowEmptyState = computed(() => {
   return filteredMenuItems.value.length === 0;
 });
 
+// The menu grows out of the button that opened it (the parent), not its centre.
+const setOrigin = () => {
+  const el = menuRoot.value;
+  const anchor = el?.parentElement;
+  if (!el || !anchor) return;
+  const m = el.getBoundingClientRect();
+  const a = anchor.getBoundingClientRect();
+  const y = m.top >= a.top + a.height / 2 ? 'top' : 'bottom';
+  const x =
+    Math.abs(m.left - a.left) <= Math.abs(m.right - a.right) ? 'left' : 'right';
+  menuOrigin.value = `${y} ${x}`;
+};
+
 onMounted(() => {
+  setOrigin();
   if (searchInput.value && props.showSearch) {
     searchInput.value.focus();
   }
@@ -137,7 +153,9 @@ onMounted(() => {
 
 <template>
   <div
-    class="bg-n-alpha-3 backdrop-blur-[100px] border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 flex flex-col min-w-[136px] shadow-lg pt-2 overflow-hidden"
+    ref="menuRoot"
+    :style="{ transformOrigin: menuOrigin }"
+    class="popover-materialize bg-n-alpha-3 backdrop-blur-[100px] border-0 outline outline-1 outline-n-container absolute rounded-xl z-50 flex flex-col min-w-[136px] shadow-lg pt-2 overflow-hidden"
   >
     <div v-if="showSearch" class="relative shrink-0 px-2 mb-2">
       <span

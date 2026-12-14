@@ -87,15 +87,65 @@ describe('ConversationCard', () => {
     });
   });
 
+  // COESA: only the contact panel list (compact) keeps the inbox/assignee line.
   it('uses the bot icon for a Captain assignee', () => {
     const wrapper = mountComponent(
       { meta: { assignee_type: 'Captain::Assistant' } },
       {},
-      { showAssignee: true, assignee: { name: 'Captain' } }
+      { compact: true, showAssignee: true, assignee: { name: 'Captain' } }
     );
 
     expect(wrapper.findComponent({ name: 'Icon' }).props('icon')).toBe(
       'i-lucide-bot'
     );
+  });
+
+  describe('two-line chat list row', () => {
+    it('leaves the inbox out and shows the seller by first name', () => {
+      const wrapper = mountComponent(
+        {},
+        {},
+        {
+          showInboxName: true,
+          showAssignee: true,
+          assignee: { name: 'Maria Souza' },
+        }
+      );
+
+      expect(wrapper.findComponent({ name: 'InboxName' }).exists()).toBe(false);
+      expect(wrapper.get('[data-testid="card-assignee"]').text()).toBe('Maria');
+    });
+
+    it('shows no seller tag when the conversation is unassigned', () => {
+      const wrapper = mountComponent();
+
+      expect(wrapper.find('[data-testid="card-assignee"]').exists()).toBe(
+        false
+      );
+    });
+
+    it('shows the labels as dots and keeps the unread badge and the priority', () => {
+      const wrapper = mountComponent({
+        labels: ['lead'],
+        unread_count: 2,
+        priority: 'urgent',
+      });
+
+      expect(wrapper.findComponent({ name: 'CardLabels' }).props('dots')).toBe(
+        true
+      );
+      expect(
+        wrapper.findComponent({ name: 'UnreadBadge' }).props('count')
+      ).toBe(2);
+      expect(
+        wrapper.findComponent({ name: 'CardPriorityIcon' }).props('priority')
+      ).toBe('urgent');
+    });
+
+    it('uses a 40px avatar', () => {
+      const wrapper = mountComponent();
+
+      expect(wrapper.findComponent({ name: 'Avatar' }).props('size')).toBe(40);
+    });
   });
 });

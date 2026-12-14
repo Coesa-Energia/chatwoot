@@ -200,11 +200,18 @@ const hasActiveChild = computed(() => {
 // Groups that only hold children link to their first accessible child
 const linkTo = computed(() => props.to ?? accessibleItems.value[0]?.to);
 
+// COESA: a group made only of sub-menus (More) is a container with no screen of
+// its own, so opening it must not jump into its first sub-menu.
+const hasOnlySubGroups = computed(
+  () => hasChildren.value && props.children.every(child => child.children)
+);
+
 const toggleTrigger = () => {
   if (!hasChildren.value && props.to) {
     router.push(props.to);
   } else if (
     hasAccessibleChildren.value &&
+    !hasOnlySubGroups.value &&
     !isExpanded.value &&
     !hasActiveChild.value
   ) {
@@ -238,6 +245,15 @@ watch(
   },
   { once: true }
 );
+
+// COESA: a lone active item under a closed "More" does not say which sub-menu
+// it belongs to, so a group of sub-menus re-opens every time a route inside it
+// becomes active (back button, shortcut or a link elsewhere).
+watch(hasActiveChild, hasNewActiveChild => {
+  if (hasOnlySubGroups.value && hasNewActiveChild && !isExpanded.value) {
+    setExpandedItem(props.name);
+  }
+});
 </script>
 
 <!-- eslint-disable-next-line vue/no-root-v-if -->
@@ -263,7 +279,7 @@ watch(
           type="button"
           class="flex items-center justify-center size-10 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
           :class="{
-            'text-n-slate-12 bg-n-brand/10': isActive || hasActiveChild,
+            'text-n-brand bg-n-alpha-2': isActive || hasActiveChild,
             'text-n-slate-11 hover:bg-n-alpha-2': !isActive && !hasActiveChild,
           }"
           :title="label"

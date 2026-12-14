@@ -194,6 +194,7 @@
       "REOPEN_ACTION": "Reabrir",
       "OPEN_ACTION": "Abrir",
       "MORE_ACTIONS": "Mais ações",
+      "BACK_TO_CONVERSATION": "Voltar para a conversa",
       "OPEN": "Mais",
       "CLOSE": "Fechar",
       "DETAILS": "detalhes",
@@ -381,7 +382,9 @@
       "START_AUDIO_RECORDING": "Iniciar gravação de áudio",
       "STOP_AUDIO_RECORDING": "Parar gravação de áudio",
       "COPILOT_THINKING": "O Copilot está pensando",
-      "EXPAND_EDITOR": "Expandir editor",
+      "EXPAND_EDITOR": "Ampliar editor",
+      "MORE_OPTIONS": "Mais opções",
+      "BACK_TO_REPLY": "Voltar para resposta",
       "EMAIL_HEAD": {
         "TO": "Para",
         "CC": {
@@ -568,7 +571,8 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Problemas do Linear vinculados",
       "SHOPIFY_ORDERS": "Pedidos do Shopify",
-      "SHARED_FILES": "Anexos"
+      "SHARED_FILES": "Anexos",
+      "MORE": "Mais"
     },
     "SHARED_FILES": {
       "EMPTY": "Nenhum anexo ainda",

@@ -231,6 +231,16 @@ const assignedPriority = computed({
   },
 });
 
+// COESA: assignee, team and priority start collapsed; the closed row sums up who has the conversation.
+const isAssignmentOpen = ref(false);
+
+const assignmentSummary = computed(() => {
+  const assigneeName =
+    assignedAgent.value?.name || t('CONTACT_PANEL.NO_ASSIGNEE');
+  const teamName = isSellerMode.value ? '' : assignedTeam.value?.name;
+  return [assigneeName, teamName].filter(Boolean).join(' · ');
+});
+
 const showSelfAssign = computed(() => {
   if (mode.value === 'taken') return false;
   if (!assignedAgent.value) return true;
@@ -378,7 +388,53 @@ const rejectSuggestedLabel = ({ title }) => {
 
 <template>
   <div>
-    <div>
+    <ContactDetailsItem
+      compact
+      :title="$t('CONVERSATION_SIDEBAR.ACCORDION.CONVERSATION_LABELS')"
+    >
+      <template #button>
+        <SuggestButton
+          v-if="isSuggestionsEnabled"
+          :is-active="isLabelSuggestionActive"
+          :is-loading="isSuggestingLabels"
+          @click="suggestLabels"
+        />
+      </template>
+    </ContactDetailsItem>
+    <ConversationLabels
+      :conversation-id="conversationId"
+      :suggested-labels="suggestedLabels"
+      :is-suggestion-active="isLabelSuggestionActive"
+      :is-suggesting="isSuggestingLabels"
+      @accept-suggestion="acceptSuggestedLabels([$event])"
+      @reject-suggestion="rejectSuggestedLabel"
+      @accept-all-suggestions="acceptSuggestedLabels(suggestedLabels)"
+    />
+    <!-- COESA: agents use labels all the time and almost never change assignee, team or priority,
+      so those three sit behind this row, which shows who has the conversation while closed. -->
+    <div class="pt-2 mt-3 border-t border-n-weak">
+      <button
+        type="button"
+        class="flex items-center w-full h-8 gap-2 p-0 text-sm rounded-lg text-n-slate-12 hover:text-n-slate-11 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
+        :aria-expanded="isAssignmentOpen"
+        data-testid="assignment-toggle"
+        @click="isAssignmentOpen = !isAssignmentOpen"
+      >
+        <Icon
+          icon="i-lucide-user-round"
+          class="flex-shrink-0 size-4 text-n-slate-11"
+        />
+        <span class="flex-1 min-w-0 truncate text-start">
+          {{ assignmentSummary }}
+        </span>
+        <Icon
+          icon="i-lucide-chevron-down"
+          class="flex-shrink-0 size-4 text-n-slate-11 transition-transform duration-150 motion-reduce:transition-none"
+          :class="{ 'rotate-180': isAssignmentOpen }"
+        />
+      </button>
+    </div>
+    <div v-if="isAssignmentOpen" class="mt-2">
       <ContactDetailsItem
         compact
         :title="$t('CONVERSATION_SIDEBAR.ASSIGNEE_LABEL')"
@@ -438,7 +494,7 @@ const rejectSuggestedLabel = ({ title }) => {
         @close="pendingTransfer = null"
       />
     </div>
-    <div v-if="!isSellerMode">
+    <div v-if="isAssignmentOpen && !isSellerMode">
       <ContactDetailsItem
         compact
         :title="$t('CONVERSATION_SIDEBAR.TEAM_LABEL')"
@@ -458,7 +514,7 @@ const rejectSuggestedLabel = ({ title }) => {
         @select="onClickAssignTeam"
       />
     </div>
-    <div v-if="!isSellerMode">
+    <div v-if="isAssignmentOpen && !isSellerMode">
       <ContactDetailsItem compact :title="$t('CONVERSATION.PRIORITY.TITLE')">
         <template #button>
           <SuggestButton
@@ -551,27 +607,5 @@ const rejectSuggestedLabel = ({ title }) => {
         {{ $t('CONVERSATION.SUGGESTIONS.EMPTY') }}
       </span>
     </div>
-    <ContactDetailsItem
-      compact
-      :title="$t('CONVERSATION_SIDEBAR.ACCORDION.CONVERSATION_LABELS')"
-    >
-      <template #button>
-        <SuggestButton
-          v-if="isSuggestionsEnabled"
-          :is-active="isLabelSuggestionActive"
-          :is-loading="isSuggestingLabels"
-          @click="suggestLabels"
-        />
-      </template>
-    </ContactDetailsItem>
-    <ConversationLabels
-      :conversation-id="conversationId"
-      :suggested-labels="suggestedLabels"
-      :is-suggestion-active="isLabelSuggestionActive"
-      :is-suggesting="isSuggestingLabels"
-      @accept-suggestion="acceptSuggestedLabels([$event])"
-      @reject-suggestion="rejectSuggestedLabel"
-      @accept-all-suggestions="acceptSuggestedLabels(suggestedLabels)"
-    />
   </div>
 </template>

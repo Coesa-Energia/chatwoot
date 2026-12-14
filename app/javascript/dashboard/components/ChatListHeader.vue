@@ -6,8 +6,8 @@ import wootConstants from 'dashboard/constants/globals';
 
 import ConversationBasicFilter from './widgets/conversation/ConversationBasicFilter.vue';
 import VoiceInboxDialer from './widgets/conversation/VoiceInboxDialer.vue';
-import SwitchLayout from 'dashboard/routes/dashboard/conversation/search/SwitchLayout.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import ComposeConversation from 'dashboard/components-next/NewConversation/ComposeConversation.vue';
 import { useSellerMode } from 'dashboard/composables/useSellerMode';
 
 const props = defineProps({
@@ -15,11 +15,14 @@ const props = defineProps({
   contactFilter: { type: Object, default: null },
   hasAppliedFilters: { type: Boolean, required: true },
   hasActiveFolders: { type: Boolean, required: true },
+  // eslint-disable-next-line vue/no-unused-properties
   activeStatus: { type: String, required: true },
   isOnExpandedLayout: { type: Boolean, required: true },
   conversationStats: { type: Object, required: true },
   isListLoading: { type: Boolean, required: true },
   voiceInboxId: { type: [Number, String], default: null },
+  // COESA: quick filters are shown inside the "Filters" popover, not as a chips row.
+  quickFilters: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits([
@@ -28,6 +31,7 @@ const emit = defineEmits([
   'resetFilters',
   'basicFilterChange',
   'filtersModal',
+  'toggleQuickFilter',
 ]);
 
 const { uiSettings, updateUISettings } = useUISettings();
@@ -106,7 +110,10 @@ const toggleConversationLayout = () => {
         <p v-if="isContactScoped" class="text-xs truncate text-n-slate-11">
           {{ $t('CHAT_LIST.CONTACT_SCOPE') }}
         </p>
-        <h1 class="text-lg font-medium truncate text-n-slate-12" :title="title">
+        <h1
+          class="text-base font-semibold truncate text-n-slate-12"
+          :title="title"
+        >
           {{ title }}
         </h1>
       </div>
@@ -119,14 +126,33 @@ const toggleConversationLayout = () => {
       >
         {{ formattedAllCount }}
       </span>
-      <span
-        v-if="!hasAppliedFiltersOrActiveFolders"
-        class="mx-2 text-sm text-n-slate-11 shrink-0"
-      >
-        {{ $t(`CHAT_LIST.CHAT_STATUS_FILTER_ITEMS.${activeStatus}.TEXT`) }}
-      </span>
+      <!-- COESA: the status ("Abertas") is set in Filters, which turns blue when it is not the default. -->
     </div>
     <div class="flex items-center gap-1">
+      <!-- COESA: search and new conversation moved here from the removed top bar. -->
+      <NextButton
+        v-tooltip.bottom="$t('COMBOBOX.SEARCH_PLACEHOLDER')"
+        :aria-label="$t('COMBOBOX.SEARCH_PLACEHOLDER')"
+        icon="i-lucide-search"
+        slate
+        ghost
+        sm
+        data-testid="chat-list-search"
+        @click="$router.push({ name: 'search' })"
+      />
+      <ComposeConversation align="end">
+        <template #trigger="{ isOpen }">
+          <NextButton
+            v-tooltip.bottom="$t('SIDEBAR.NEW_CONVERSATION')"
+            :aria-label="$t('SIDEBAR.NEW_CONVERSATION')"
+            icon="i-lucide-pen-line"
+            slate
+            ghost
+            sm
+            :class="{ '!bg-n-alpha-2': isOpen }"
+          />
+        </template>
+      </ComposeConversation>
       <VoiceInboxDialer v-if="voiceInboxId" :inbox-id="voiceInboxId" />
       <template
         v-if="hasAppliedFilters && !hasActiveFolders && !isContactScoped"
@@ -177,33 +203,25 @@ const toggleConversationLayout = () => {
           @click="emit('deleteFolders')"
         />
       </template>
-      <div v-else-if="!isContactScoped" class="relative">
-        <NextButton
-          v-if="!isSellerMode"
-          id="toggleConversationFilterButton"
-          v-tooltip.right="$t('FILTER.TOOLTIP_LABEL')"
-          icon="i-lucide-list-filter"
-          slate
-          xs
-          faded
-          @click="emit('filtersModal')"
+      <!-- COESA: the advanced filter and the layout toggle moved into the "Filters" popover (one button in the header). -->
+      <div v-if="!isContactScoped" class="relative">
+        <ConversationBasicFilter
+          :is-on-expanded-layout="isOnExpandedLayout"
+          :show-status-filter="!hasAppliedFiltersOrActiveFolders"
+          :quick-filters="quickFilters"
+          :show-advanced-filter="!hasActiveFolders && !isSellerMode"
+          @change-filter="onBasicFilterChange"
+          @toggle-quick-filter="key => emit('toggleQuickFilter', key)"
+          @open-advanced-filter="emit('filtersModal')"
+          @toggle-layout="toggleConversationLayout"
         />
         <div
+          v-if="!hasActiveFolders"
           id="conversationFilterTeleportTarget"
           class="absolute z-50 mt-2"
           :class="{ 'ltr:right-0 rtl:left-0': isOnExpandedLayout }"
         />
       </div>
-      <ConversationBasicFilter
-        v-if="!isContactScoped"
-        :is-on-expanded-layout="isOnExpandedLayout"
-        :show-status-filter="!hasAppliedFiltersOrActiveFolders"
-        @change-filter="onBasicFilterChange"
-      />
-      <SwitchLayout
-        :is-on-expanded-layout="isOnExpandedLayout"
-        @toggle="toggleConversationLayout"
-      />
     </div>
   </div>
 </template>

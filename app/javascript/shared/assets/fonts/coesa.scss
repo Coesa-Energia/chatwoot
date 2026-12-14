@@ -1,0 +1,17 @@
+// COESA: same fonts as coesaenergia.com.br (Open Sans for text, Montserrat for titles).
+// Both are SIL Open Font License, latin subset (covers pt-BR accents).
+@font-face {
+  font-family: 'Open Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('shared/assets/fonts/Coesa/open-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Montserrat';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url('shared/assets/fonts/Coesa/montserrat-latin.woff2') format('woff2');
+}

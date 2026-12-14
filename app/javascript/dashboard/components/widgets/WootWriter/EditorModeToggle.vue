@@ -1,16 +1,16 @@
 <script setup>
-import { computed } from 'vue';
-import { REPLY_EDITOR_MODES } from './constants';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 
-const props = defineProps({
-  mode: {
-    type: String,
-    default: REPLY_EDITOR_MODES.REPLY,
-  },
+// COESA: the Reply / Private note tabs gave way to the "+" menu of the
+// toolbar. This is the slim line that marks an open private note; the parent
+// renders it only in note mode.
+defineProps({
   disabled: {
     type: Boolean,
     default: false,
   },
+  // Replies are not allowed, so there is no reply mode to go back to.
   isReplyRestricted: {
     type: Boolean,
     default: false,
@@ -18,63 +18,29 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['toggleMode']);
-
-/**
- * Whether the editor is in private note mode.
- * When replies are restricted the editor is forced into a private note.
- */
-const isPrivate = computed(() => {
-  if (props.isReplyRestricted) return true;
-  return props.mode === REPLY_EDITOR_MODES.NOTE;
-});
-
-const isLocked = computed(() => props.disabled || props.isReplyRestricted);
-
-// Clicking the tab that is already active does nothing.
-const select = privateNote => {
-  if (isLocked.value || privateNote === isPrivate.value) return;
-  emit('toggleMode');
-};
 </script>
 
 <template>
-  <!-- Two underlined tabs, like the other tabs of the system (no pill) -->
   <div
-    role="tablist"
-    class="flex items-center gap-5 h-8"
-    :class="{ 'cursor-not-allowed': isLocked }"
+    class="flex items-center flex-1 min-w-0 h-8 gap-1.5 text-xs font-medium text-n-amber-11"
+    data-testid="editor-mode-note"
   >
-    <button
-      type="button"
-      role="tab"
-      :aria-selected="!isPrivate"
-      :aria-disabled="isLocked"
-      class="relative h-8 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-opacity after:duration-200"
-      :class="
-        !isPrivate
-          ? 'text-n-slate-12 after:bg-n-brand after:opacity-100'
-          : 'text-n-slate-11 hover:text-n-slate-12 after:bg-n-brand after:opacity-0'
-      "
-      data-testid="editor-mode-reply"
-      @click="select(false)"
-    >
-      {{ $t('CONVERSATION.REPLYBOX.REPLY') }}
-    </button>
-    <button
-      type="button"
-      role="tab"
-      :aria-selected="isPrivate"
-      :aria-disabled="isLocked"
-      class="relative h-8 text-sm font-medium transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:rounded-full after:transition-opacity after:duration-200"
-      :class="
-        isPrivate
-          ? 'text-n-amber-11 after:bg-n-amber-9 after:opacity-100'
-          : 'text-n-slate-11 hover:text-n-slate-12 after:bg-n-amber-9 after:opacity-0'
-      "
-      data-testid="editor-mode-note"
-      @click="select(true)"
-    >
+    <Icon icon="i-lucide-lock" class="flex-shrink-0 size-3.5" />
+    <span class="min-w-0 truncate">
       {{ $t('CONVERSATION.REPLYBOX.PRIVATE_NOTE') }}
-    </button>
+    </span>
+    <NextButton
+      v-if="!isReplyRestricted"
+      v-tooltip.top="$t('CONVERSATION.REPLYBOX.BACK_TO_REPLY')"
+      :aria-label="$t('CONVERSATION.REPLYBOX.BACK_TO_REPLY')"
+      icon="i-lucide-x"
+      ghost
+      slate
+      xs
+      :disabled="disabled"
+      class="flex-shrink-0 ms-auto"
+      data-testid="editor-mode-reply"
+      @click="emit('toggleMode')"
+    />
   </div>
 </template>

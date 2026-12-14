@@ -5,6 +5,7 @@ import DashboardAppFrame from '../DashboardApp/Frame.vue';
 import EmptyState from './EmptyState/EmptyState.vue';
 import MessagesView from './MessagesView.vue';
 import ConversationSearchBar from './ConversationSearchBar.vue';
+import NextButton from 'dashboard/components-next/button/Button.vue';
 
 export default {
   components: {
@@ -13,6 +14,7 @@ export default {
     DashboardAppFrame,
     EmptyState,
     MessagesView,
+    NextButton,
   },
   props: {
     inboxId: {
@@ -48,19 +50,10 @@ export default {
         app => !app.inbox_ids?.length || app.inbox_ids.includes(inboxId)
       );
     },
-    dashboardAppTabs() {
-      return [
-        {
-          key: 'messages',
-          index: 0,
-          name: this.$t('CONVERSATION.DASHBOARD_APP_TAB_MESSAGES'),
-        },
-        ...this.inboxDashboardApps.map((dashboardApp, index) => ({
-          key: `dashboard-${dashboardApp.id}`,
-          index: index + 1,
-          name: dashboardApp.title,
-        })),
-      ];
+    // COESA: the tab row is gone, so activeIndex (0 = messages, n = nth app) only moves through
+    // the header's "⋮" menu and the back bar. No app at that index means the messages show.
+    activeDashboardApp() {
+      return this.inboxDashboardApps[this.activeIndex - 1];
     },
     showContactPanel() {
       return this.isContactPanelOpen && this.currentChat.id;
@@ -95,8 +88,15 @@ export default {
       }
       this.$store.dispatch('conversationLabels/get', this.currentChat.id);
     },
-    onDashboardAppTabChange(index) {
-      this.activeIndex = index;
+    // COESA: chosen in the header's "⋮" menu; an app that is no longer listed falls back to messages.
+    openDashboardApp(appId) {
+      const appIndex = this.inboxDashboardApps.findIndex(
+        dashboardApp => dashboardApp.id === appId
+      );
+      this.activeIndex = appIndex + 1;
+    },
+    showMessages() {
+      this.activeIndex = 0;
     },
   },
 };
@@ -104,42 +104,43 @@ export default {
 
 <template>
   <div
-    class="conversation-details-wrap flex flex-col min-w-0 w-full bg-n-surface-1 relative"
-    :class="{
-      'border-l rtl:border-l-0 rtl:border-r border-n-weak': !isOnExpandedLayout,
-    }"
+    class="conversation-details-wrap flex flex-col min-w-0 w-full bg-n-surface-1 md:bg-n-panel relative md:rounded-2xl md:outline md:outline-1 md:-outline-offset-1 md:outline-n-weak"
   >
     <ConversationHeader
       v-if="currentChat.id"
       :chat="currentChat"
       :show-back-button="isOnExpandedLayout && !isInboxView"
-      :is-search-open="showMessageSearch"
-      :class="{
-        'border-b border-b-n-weak !pt-2': !inboxDashboardApps.length,
-      }"
+      :dashboard-apps="inboxDashboardApps"
+      class="border-b border-b-n-weak !pt-2"
       @toggle-search="showMessageSearch = !showMessageSearch"
+      @open-dashboard-app="openDashboardApp"
     />
     <ConversationSearchBar
       v-if="showMessageSearch && currentChat.id"
       :conversation-id="currentChat.id"
       @close="showMessageSearch = false"
     />
-    <woot-tabs
-      v-if="inboxDashboardApps.length && currentChat.id"
-      :index="activeIndex"
-      class="h-10"
-      @change="onDashboardAppTabChange"
+    <!-- COESA: replaces the Dashboard Apps tab row. One slim bar, only while an app is showing. -->
+    <div
+      v-if="activeDashboardApp && currentChat.id"
+      class="flex items-center flex-none h-10 gap-2 px-2 border-b border-b-n-weak"
+      data-testid="dashboard-app-bar"
     >
-      <woot-tabs-item
-        v-for="tab in dashboardAppTabs"
-        :key="tab.key"
-        :index="tab.index"
-        :name="tab.name"
-        :show-badge="false"
-        is-compact
+      <NextButton
+        :label="$t('CONVERSATION.HEADER.BACK_TO_CONVERSATION')"
+        icon="i-lucide-arrow-left"
+        size="sm"
+        variant="ghost"
+        color="slate"
+        class="flex-shrink-0"
+        data-testid="dashboard-app-back"
+        @click="showMessages"
       />
-    </woot-tabs>
-    <div v-show="!activeIndex" class="flex h-full min-h-0 m-0">
+      <span class="min-w-0 text-sm font-medium truncate text-n-slate-12">
+        {{ activeDashboardApp.title }}
+      </span>
+    </div>
+    <div v-show="!activeDashboardApp" class="flex h-full min-h-0 m-0">
       <MessagesView
         v-if="currentChat.id"
         :inbox-id="inboxId"

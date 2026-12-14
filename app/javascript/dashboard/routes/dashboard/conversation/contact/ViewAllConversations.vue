@@ -9,6 +9,7 @@ import { useConversationRoutePath } from 'dashboard/composables/useConversationR
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
+// COESA: rendered as a labelled item of the contact actions menu (ContactActionsMenu).
 const route = useRoute();
 const navigation = inject(CONTACT_CONVERSATION_NAVIGATION, null);
 const { buildConversationPath, buildConversationListPath, isOnFolderView } =
@@ -46,12 +47,13 @@ const viewAllConversations = () => {
 <template>
   <NextButton
     v-if="navigation?.hasHistory.value"
-    v-tooltip.top-end="$t('CONTACT_PANEL.CONVERSATIONS.VIEW_ALL')"
-    :aria-label="$t('CONTACT_PANEL.CONVERSATIONS.VIEW_ALL')"
+    :label="$t('CONTACT_PANEL.CONVERSATIONS.VIEW_ALL')"
     icon="i-ph-clock-counter-clockwise"
+    ghost
     slate
-    faded
     sm
+    start
+    class="w-full !rounded-lg"
     @click="viewAllConversations"
   />
 </template>

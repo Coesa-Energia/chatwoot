@@ -82,7 +82,7 @@ const varaintBaseMap = {
   [MESSAGE_VARIANTS.PRIVATE]:
     'bg-n-solid-amber text-n-amber-12 [&_.prosemirror-mention-node]:font-semibold',
   [MESSAGE_VARIANTS.USER]:
-    'bg-n-solid-1 dark:bg-n-solid-3 text-n-slate-12 shadow-[0_1px_2px_rgb(0_0_0/0.06)] outline outline-1 -outline-offset-1 outline-n-weak',
+    'bg-n-solid-1 text-n-slate-12 shadow-[0_1px_2px_rgb(0_0_0/0.06)] outline outline-1 -outline-offset-1 outline-n-weak',
   [MESSAGE_VARIANTS.ACTIVITY]: 'bg-n-alpha-1 text-n-slate-11 text-sm',
   [MESSAGE_VARIANTS.BOT]: 'bg-n-slate-4 text-n-slate-12',
   [MESSAGE_VARIANTS.TEMPLATE]: 'bg-n-slate-4 text-n-slate-12',

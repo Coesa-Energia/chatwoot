@@ -106,9 +106,9 @@ defineExpose({ conversationListRef });
       <div
         v-for="row in SKELETON_ROWS"
         :key="row"
-        class="flex items-center gap-2 px-3 py-3 border-b border-n-slate-3 animate-pulse motion-reduce:animate-none"
+        class="flex items-center gap-2 px-3 py-3.5 border-b border-n-slate-3 animate-pulse motion-reduce:animate-none"
       >
-        <div class="size-10 flex-shrink-0 rounded-full bg-n-alpha-2" />
+        <div class="size-[2.875rem] flex-shrink-0 rounded-full bg-n-alpha-2" />
         <div class="flex flex-col flex-1 min-w-0 gap-2 mx-2">
           <div class="h-3 w-1/2 rounded bg-n-alpha-2" />
           <div class="h-3 w-4/5 rounded bg-n-alpha-2" />

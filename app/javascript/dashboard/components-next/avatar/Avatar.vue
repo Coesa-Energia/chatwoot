@@ -24,9 +24,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // COESA Órbita: round avatars by default, like WhatsApp.
   roundedFull: {
     type: Boolean,
-    default: false,
+    default: true,
   },
   status: {
     type: String,

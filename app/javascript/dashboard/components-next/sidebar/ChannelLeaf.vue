@@ -33,6 +33,18 @@ const reauthorizationRequired = computed(() => {
 
 const channelIdentifier = computed(() => getInboxIdentifier(props.inbox));
 
+// COESA: "Comercial - Final 5192" reads as the name, with the "Final 5192" part muted.
+const SUFFIX_SEPARATOR = ' - ';
+const labelParts = computed(() => {
+  const at = props.label.lastIndexOf(SUFFIX_SEPARATOR);
+  return at > 0
+    ? [
+        props.label.slice(0, at),
+        props.label.slice(at + SUFFIX_SEPARATOR.length),
+      ]
+    : [props.label, ''];
+});
+
 const rowTitle = computed(() =>
   channelIdentifier.value
     ? `${props.label} ${IDENTIFIER_SEPARATOR} ${channelIdentifier.value}`
@@ -44,20 +56,16 @@ const rowTitle = computed(() =>
   <span class="size-4 grid place-content-center rounded-full">
     <ChannelIcon :inbox="inbox" class="size-4" />
   </span>
+  <!-- COESA: only the channel name on the row; the number shows in the hover card. -->
   <div
-    :title="rowTitle"
+    v-tooltip.right="rowTitle"
     class="flex-1 truncate min-w-0"
     data-test-id="channel-leaf-label"
   >
-    {{ label }}
-    <template v-if="channelIdentifier">
-      <span aria-hidden="true" class="text-n-slate-11 mx-0.5">
-        {{ IDENTIFIER_SEPARATOR }}
-      </span>
-      <bdi dir="auto" class="text-n-slate-11" data-test-id="channel-identifier">
-        {{ channelIdentifier }}
-      </bdi>
-    </template>
+    {{ labelParts[0]
+    }}<span v-if="labelParts[1]" class="text-n-slate-10 text-xs ms-1.5">{{
+      labelParts[1]
+    }}</span>
   </div>
   <SidebarUnreadBadge :count="badgeCount" />
   <div

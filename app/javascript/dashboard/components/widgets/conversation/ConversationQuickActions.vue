@@ -67,7 +67,8 @@ const toggleLabel = title => {
       :label="t('CONVERSATION.QUICK_ACTIONS.TAKE_OVER')"
       icon="i-lucide-user-check"
       size="sm"
-      color="blue"
+      variant="faded"
+      color="slate"
       data-testid="take-over-conversation"
       @click="takeOver"
     />

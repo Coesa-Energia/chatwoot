@@ -35,7 +35,7 @@ const onToggle = () => {
   <div class="text-sm">
     <button
       type="button"
-      class="flex items-center gap-2 select-none w-full h-10 rounded-lg bg-n-slate-2 outline outline-1 outline-n-weak m-0 cursor-grab justify-between px-4 drag-handle transition-colors hover:bg-n-slate-3 focus-visible:outline-2 focus-visible:outline-n-brand"
+      class="flex items-center gap-2 select-none w-full h-10 rounded-xl bg-n-panel outline outline-1 outline-n-strong m-0 cursor-pointer justify-between px-4 transition-colors hover:bg-n-alpha-2 focus-visible:outline-2 focus-visible:outline-n-brand"
       :class="{ 'rounded-b-none': isOpen }"
       :aria-expanded="isOpen"
       @click.stop="onToggle"
@@ -56,7 +56,7 @@ const onToggle = () => {
     </button>
     <div
       v-if="isOpen"
-      class="outline outline-1 outline-n-weak -mt-[-1px] border-t-0 rounded-b-lg"
+      class="outline outline-1 outline-n-strong -mt-[-1px] border-t-0 rounded-b-xl"
       :class="compact ? 'p-0' : 'px-2 py-4'"
     >
       <slot />

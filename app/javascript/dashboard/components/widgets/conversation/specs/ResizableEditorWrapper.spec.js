@@ -8,8 +8,8 @@ vi.mock('@vueuse/core', () => ({
 }));
 
 const CONTAINER_HEIGHT = 800;
-const DEFAULT_HEIGHT = 120;
-const MIN_HEIGHT = 80;
+const DEFAULT_HEIGHT = 64;
+const MIN_HEIGHT = 48;
 const COLLAPSE_DISTANCE = 48;
 const START_Y = 500;
 

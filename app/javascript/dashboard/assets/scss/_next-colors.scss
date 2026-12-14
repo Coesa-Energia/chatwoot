@@ -2,19 +2,20 @@
 @layer base {
   // NEXT COLORS START
   :root {
+    // COESA: same palette as AIOS (page #ecefec, card #fbfcfb, hair #e0e6e1, ink #13221a)
     // slate
-    --slate-1: 251 253 252;
-    --slate-2: 247 249 248;
-    --slate-3: 238 241 240;
-    --slate-4: 230 233 232;
-    --slate-5: 223 226 224;
-    --slate-6: 215 218 217;
-    --slate-7: 203 207 205;
-    --slate-8: 184 188 186;
-    --slate-9: 134 142 139;
-    --slate-10: 124 132 129;
-    --slate-11: 95 101 99;
-    --slate-12: 26 33 30;
+    --slate-1: 251 252 251;
+    --slate-2: 243 246 243;
+    --slate-3: 239 243 239;
+    --slate-4: 229 235 230;
+    --slate-5: 224 230 225;
+    --slate-6: 215 222 217;
+    --slate-7: 207 216 209;
+    --slate-8: 184 192 186;
+    --slate-9: 134 144 138;
+    --slate-10: 95 111 101;
+    --slate-11: 86 103 93;
+    --slate-12: 19 34 26;
 
     --iris-1: 253 253 255;
     --iris-2: 248 248 255;
@@ -29,19 +30,20 @@
     --iris-11: 87 83 198;
     --iris-12: 39 41 98;
 
-    --brand: 33 131 88;
-    --blue-1: 251 254 252;
-    --blue-2: 244 251 246;
-    --blue-3: 230 246 235;
-    --blue-4: 214 241 223;
-    --blue-5: 196 232 209;
-    --blue-6: 173 221 192;
-    --blue-7: 142 206 170;
-    --blue-8: 91 185 139;
-    --blue-9: 48 164 108;
-    --blue-10: 43 154 102;
-    --blue-11: 33 131 88;
-    --blue-12: 25 59 45;
+    // COESA Órbita: logo green, scale from Radix grass
+    --brand: 42 122 49;
+    --blue-1: 251 254 251;
+    --blue-2: 245 251 245;
+    --blue-3: 233 246 233;
+    --blue-4: 218 241 219;
+    --blue-5: 201 232 202;
+    --blue-6: 178 221 181;
+    --blue-7: 148 206 154;
+    --blue-8: 101 186 116;
+    --blue-9: 70 167 88;
+    --blue-10: 62 155 79;
+    --blue-11: 42 126 59;
+    --blue-12: 32 60 37;
 
     --ruby-1: 255 252 253;
     --ruby-2: 255 247 248;
@@ -108,25 +110,26 @@
     --violet-11: 101 85 183;
     --violet-12: 47 38 95;
 
-    --background-color: 244 247 245;
-    --surface-1: 253 254 253;
+    --background-color: 236 239 236;
+    --surface-1: 251 252 251;
     --surface-2: 255 255 255;
     --surface-active: 255 255 255;
     --background-input-box: 0, 0, 0, 0.03;
     --text-blue: 1 22 44;
     --text-purple: 2 4 49;
     --text-amber: 37 24 1;
-    --border-container: 230 234 232;
-    --border-strong: 219 224 221;
-    --border-weak: 231 235 233;
+    --border-container: 224 230 225;
+    --border-strong: 207 216 209;
+    --border-weak: 224 230 225;
     --border-blue-strong: 18 61 117;
     --solid-1: 255 255 255;
     --solid-2: 255 255 255;
     --solid-3: 255 255 255;
     --solid-active: 255 255 255;
     --solid-amber: 255 228 181;
-    --solid-blue: 214 241 223;
-    --solid-blue-2: 251 254 252;
+    --solid-blue: 229 235 230;
+    --solid-blue-2: 251 254 251;
+    --panel: 255, 255, 255, 0.84;
     --solid-iris: 230 231 255;
     --solid-purple: 230 231 255;
     --solid-red: 254 200 201;
@@ -136,7 +139,7 @@
     --overlay-avatar: 255, 255, 255, 0.67;
     --button-color: 255 255 255;
     --button-hover-color: 255, 255, 255, 0.2;
-    --label-background: 244 247 245;
+    --label-background: 239 243 239;
     --label-border: 0, 0, 0, 0.04;
 
     --alpha-1: 215, 215, 215, 0.22;
@@ -155,19 +158,20 @@
   }
 
   .dark {
-    // slate
-    --slate-1: 16 18 17;
-    --slate-2: 23 25 24;
-    --slate-3: 32 34 33;
-    --slate-4: 39 42 41;
-    --slate-5: 46 49 48;
-    --slate-6: 55 59 57;
-    --slate-7: 68 73 71;
-    --slate-8: 91 98 95;
-    --slate-9: 99 112 107;
-    --slate-10: 113 125 121;
-    --slate-11: 173 181 178;
-    --slate-12: 236 238 237;
+    // COESA: same palette as AIOS dark (page #191917, card #222220, hair #2c2c29, ink #fafaf9).
+    // Step 1 is the panel (card); step 2 sits just below it for subtle fills.
+    --slate-1: 34 34 32;
+    --slate-2: 30 30 28;
+    --slate-3: 42 42 39;
+    --slate-4: 51 51 48;
+    --slate-5: 56 56 52;
+    --slate-6: 62 62 58;
+    --slate-7: 74 74 70;
+    --slate-8: 98 98 93;
+    --slate-9: 120 120 114;
+    --slate-10: 150 150 143;
+    --slate-11: 168 168 161;
+    --slate-12: 250 250 249;
 
     --iris-1: 19 19 30;
     --iris-2: 23 22 37;
@@ -182,19 +186,20 @@
     --iris-11: 158 177 255;
     --iris-12: 224 223 254;
 
-    --brand: 48 164 108;
-    --blue-1: 14 21 18;
-    --blue-2: 18 27 23;
-    --blue-3: 19 45 33;
-    --blue-4: 17 59 41;
-    --blue-5: 23 73 51;
-    --blue-6: 32 87 62;
-    --blue-7: 40 104 74;
-    --blue-8: 47 124 87;
-    --blue-9: 48 164 108;
-    --blue-10: 51 176 116;
-    --blue-11: 61 214 140;
-    --blue-12: 177 241 203;
+    // COESA Órbita: logo green, scale from Radix grass dark
+    --brand: 76 179 90;
+    --blue-1: 14 21 17;
+    --blue-2: 20 26 21;
+    --blue-3: 27 42 30;
+    --blue-4: 29 58 36;
+    --blue-5: 37 72 45;
+    --blue-6: 45 87 54;
+    --blue-7: 54 103 64;
+    --blue-8: 62 121 73;
+    --blue-9: 70 167 88;
+    --blue-10: 83 179 101;
+    --blue-11: 113 208 131;
+    --blue-12: 194 240 194;
 
     --ruby-1: 25 17 19;
     --ruby-2: 30 21 23;
@@ -261,39 +266,42 @@
     --violet-11: 169 153 236;
     --violet-12: 226 221 254;
 
-    --background-color: 22 25 24;
-    --surface-1: 17 19 18;
-    --surface-2: 20 22 21;
-    --surface-active: 46 51 49;
+    --background-color: 25 25 23;
+    --surface-1: 34 34 32;
+    --surface-2: 42 42 39;
+    --surface-active: 51 51 48;
     --background-input-box: 255, 255, 255, 0.02;
     --text-blue: 213 234 255;
     --text-purple: 232 233 254;
     --text-amber: 255 247 234;
-    --border-strong: 44 48 46;
-    --border-weak: 33 37 35;
+    --border-strong: 62 62 58;
+    --border-weak: 44 44 41;
     --border-blue-strong: 201 226 255;
-    --solid-1: 20 22 21;
-    --solid-2: 26 29 28;
-    --solid-3: 38 42 40;
-    --solid-active: 46 51 49;
+    --solid-1: 34 34 32;
+    --solid-2: 42 42 39;
+    --solid-3: 51 51 48;
+    --solid-active: 56 56 52;
     --solid-amber: 56 50 41;
-    --solid-blue: 17 59 41;
-    --solid-blue-2: 24 28 26;
+    // COESA: the agent's own bubble is neutral, green stays for small signals only
+    --solid-blue: 51 51 48;
+    --solid-blue-2: 42 42 39;
+    --panel: 34, 34, 32, 1;
     --solid-iris: 38 42 101;
     --solid-purple: 51 51 107;
     --solid-red: 90 33 34;
     --solid-amber-button: 255 221 141;
-    --card-color: 28 30 34;
+    --card-color: 34 34 32;
     --overlay: 0, 0, 0, 0.4;
     --overlay-avatar: 0, 0, 0, 0.05;
-    --button-color: 42 43 51;
+    --button-color: 42 42 39;
     --button-hover-color: 0, 0, 0, 0.15;
-    --label-background: 31 35 33;
+    --label-background: 42 42 39;
     --label-border: 255, 255, 255, 0.03;
 
-    --alpha-1: 35, 36, 42, 0.8;
-    --alpha-2: 147, 153, 176, 0.12;
-    --alpha-3: 33, 34, 38, 0.95;
+    --alpha-1: 51, 51, 48, 0.8;
+    --alpha-2: 255, 255, 255, 0.07;
+    // COESA: menus and popovers one step above the panels
+    --alpha-3: 42, 42, 39, 0.98;
     --black-alpha-1: 0, 0, 0, 0.3;
     --black-alpha-2: 0, 0, 0, 0.2;
     --border-blue: 39, 129, 246, 0.5;

@@ -199,6 +199,7 @@
       "REOPEN_ACTION": "Reopen",
       "OPEN_ACTION": "Open",
       "MORE_ACTIONS": "More actions",
+      "BACK_TO_CONVERSATION": "Back to conversation",
       "OPEN": "More",
       "CLOSE": "Close",
       "DETAILS": "details",
@@ -393,6 +394,8 @@
       "START_AUDIO_RECORDING": "Start audio recording",
       "STOP_AUDIO_RECORDING": "Stop audio recording",
       "EXPAND_EDITOR": "Expand editor",
+      "MORE_OPTIONS": "More options",
+      "BACK_TO_REPLY": "Back to reply",
       "COPILOT_THINKING": "Copilot is thinking",
       "EMAIL_HEAD": {
         "TO": "To",
@@ -582,7 +585,8 @@
       "MACROS": "Macros",
       "LINEAR_ISSUES": "Linked Linear Issues",
       "SHOPIFY_ORDERS": "Shopify Orders",
-      "SHARED_FILES": "Attachments"
+      "SHARED_FILES": "Attachments",
+      "MORE": "More"
     },
     "SHARED_FILES": {
       "EMPTY": "No attachments yet",

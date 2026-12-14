@@ -95,17 +95,27 @@ describe('Avatar', () => {
       ).toContain('font-size: 24px');
     });
 
+    // COESA Órbita: avatars are round unless roundedFull is turned off.
+    it.each([16, 24, 64])('is round by default at %ipx', size => {
+      expect(createAvatar({ size }).find(AVATAR_BOX).classes()).toContain(
+        'rounded-full'
+      );
+    });
+
     it.each([
       [16, 'rounded'],
       [24, 'rounded-md'],
       [32, 'rounded-lg'],
       [48, 'rounded-xl'],
       [64, 'rounded-2xl'],
-    ])('uses a %ipx-appropriate radius', (size, expected) => {
-      expect(createAvatar({ size }).find(AVATAR_BOX).classes()).toContain(
-        expected
-      );
-    });
+    ])(
+      'uses a %ipx-appropriate radius when roundedFull is off',
+      (size, expected) => {
+        expect(
+          createAvatar({ size, roundedFull: false }).find(AVATAR_BOX).classes()
+        ).toContain(expected);
+      }
+    );
 
     it('honours roundedFull regardless of size', () => {
       expect(

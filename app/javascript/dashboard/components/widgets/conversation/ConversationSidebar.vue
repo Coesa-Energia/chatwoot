@@ -1,10 +1,7 @@
 <script setup>
-import { computed } from 'vue';
 import ContactPanel from 'dashboard/routes/dashboard/conversation/ContactPanel.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
-import { useWindowSize } from '@vueuse/core';
-import { vOnClickOutside } from '@vueuse/components';
-import wootConstants from 'dashboard/constants/globals';
+import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 
 defineProps({
   currentChat: {
@@ -13,58 +10,77 @@ defineProps({
   },
 });
 
-const { uiSettings, updateUISettings } = useUISettings();
-const { width: windowWidth } = useWindowSize();
+const { updateUISettings } = useUISettings();
 
-const activeTab = computed(() => {
-  const { is_contact_sidebar_open: isContactSidebarOpen } = uiSettings.value;
-
-  if (isContactSidebarOpen) {
-    return 0;
-  }
-  return null;
-});
-
-const isSmallScreen = computed(
-  () => windowWidth.value < wootConstants.SMALL_SCREEN_BREAKPOINT
-);
-
+// O painel abre por cima da conversa (gaveta), não empurra o layout.
 const closeContactPanel = () => {
-  if (isSmallScreen.value && uiSettings.value?.is_contact_sidebar_open) {
-    updateUISettings({
-      is_contact_sidebar_open: false,
-      is_copilot_panel_open: false,
-    });
-  }
+  updateUISettings({
+    is_contact_sidebar_open: false,
+    is_copilot_panel_open: false,
+  });
 };
+
+useKeyboardEvents({ Escape: { action: closeContactPanel } });
 </script>
 
 <template>
-  <div
-    v-on-click-outside="[
-      () => closeContactPanel(),
-      {
-        ignore: [
-          'dialog.ProseMirror-prompt-backdrop',
-          '[data-popover-content]',
-          '[data-popover-backdrop]',
-        ],
-      },
-    ]"
-    class="bg-n-surface-2 h-full overflow-hidden flex flex-col fixed top-0 z-40 w-full max-w-sm transition-transform duration-300 ease-in-out ltr:right-0 rtl:left-0 md:static md:w-[320px] md:min-w-[320px] ltr:border-l rtl:border-r border-n-weak 2xl:min-w-[360px] 2xl:w-[360px] shadow-lg md:shadow-none"
-    :class="[
-      {
-        'md:flex': activeTab === 0,
-        'md:hidden': activeTab !== 0,
-      },
-    ]"
-  >
-    <div class="flex flex-1 overflow-auto">
-      <ContactPanel
-        v-show="activeTab === 0"
-        :conversation-id="currentChat.id"
-        :inbox-id="currentChat.inbox_id"
-      />
+  <div class="absolute inset-0 z-40 flex justify-end" data-escape-owner>
+    <div
+      class="contact-drawer-backdrop absolute inset-0 bg-black/20 backdrop-blur-[2px]"
+      @click="closeContactPanel"
+    />
+    <div
+      class="contact-drawer relative bg-n-slate-1 h-full overflow-hidden flex flex-col w-full max-w-sm md:w-[22rem] ltr:border-l rtl:border-r border-n-weak shadow-xl"
+    >
+      <div class="flex flex-1 overflow-auto">
+        <ContactPanel
+          :conversation-id="currentChat.id"
+          :inbox-id="currentChat.inbox_id"
+        />
+      </div>
     </div>
   </div>
 </template>
+
+<style>
+/* Gaveta do contato: entra e sai pelo mesmo lado (Transition nos pais, nome
+   "contact-drawer"). Transição CSS em vez de keyframes para poder inverter
+   no meio do caminho se o vendedor clicar de novo. */
+.contact-drawer-enter-active,
+.contact-drawer-leave-active {
+  transition: opacity 0.24s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.contact-drawer-enter-active .contact-drawer,
+.contact-drawer-leave-active .contact-drawer {
+  transition: transform 0.32s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.contact-drawer-leave-active,
+.contact-drawer-leave-active .contact-drawer {
+  transition-duration: 0.22s;
+}
+.contact-drawer-enter-from,
+.contact-drawer-leave-to {
+  opacity: 0;
+}
+.contact-drawer-enter-from .contact-drawer,
+.contact-drawer-leave-to .contact-drawer {
+  transform: translateX(100%);
+}
+[dir='rtl'] .contact-drawer-enter-from .contact-drawer,
+[dir='rtl'] .contact-drawer-leave-to .contact-drawer {
+  transform: translateX(-100%);
+}
+/* Menos movimento: só esmaece, sem deslizar. */
+@media (prefers-reduced-motion: reduce) {
+  .contact-drawer-enter-from .contact-drawer,
+  .contact-drawer-leave-to .contact-drawer {
+    transform: none;
+  }
+}
+/* Menos transparência: fundo sem desfoque. */
+@media (prefers-reduced-transparency: reduce) {
+  .contact-drawer-backdrop {
+    backdrop-filter: none;
+  }
+}
+</style>

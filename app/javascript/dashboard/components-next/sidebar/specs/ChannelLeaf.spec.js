@@ -18,6 +18,10 @@ vi.mock('../provider', () => ({
   }),
 }));
 
+const tipDirective = {
+  mounted: (el, { value }) => el.setAttribute('data-tip', value),
+};
+
 const mountChannelLeaf = props =>
   mount(ChannelLeaf, {
     props: {
@@ -29,6 +33,7 @@ const mountChannelLeaf = props =>
       mocks: {
         $t: key => key,
       },
+      directives: { tooltip: tipDirective },
       stubs: {
         ChannelIcon: true,
         Icon: true,
@@ -37,7 +42,8 @@ const mountChannelLeaf = props =>
   });
 
 describe('ChannelLeaf', () => {
-  it('renders the channel identifier beside the inbox name', () => {
+  // COESA: the row shows only the name; the identifier goes to the hover card.
+  it('shows only the inbox name and puts the identifier in the hover card', () => {
     const wrapper = mountChannelLeaf({
       inbox: {
         channel_type: 'Channel::Email',
@@ -46,28 +52,10 @@ describe('ChannelLeaf', () => {
       },
     });
 
-    expect(wrapper.text()).toContain('Website');
-    expect(wrapper.text()).toContain('support@example.com');
+    expect(wrapper.text()).toBe('Website');
     expect(
-      wrapper.get('[data-test-id="channel-identifier"]').attributes('dir')
-    ).toBe('auto');
-  });
-
-  it('exposes the name and identifier from the truncating container', () => {
-    const wrapper = mountChannelLeaf({
-      inbox: {
-        channel_type: 'Channel::Email',
-        email: 'support@example.com',
-        reauthorization_required: false,
-      },
-    });
-
-    expect(
-      wrapper.get('[data-test-id="channel-leaf-label"]').attributes('title')
+      wrapper.get('[data-test-id="channel-leaf-label"]').attributes('data-tip')
     ).toBe('Website \u00b7 support@example.com');
-    expect(
-      wrapper.get('[data-test-id="channel-identifier"]').attributes('title')
-    ).toBeUndefined();
   });
 
   it('falls back to the inbox name when there is no identifier', () => {
@@ -79,7 +67,7 @@ describe('ChannelLeaf', () => {
     });
 
     expect(
-      wrapper.get('[data-test-id="channel-leaf-label"]').attributes('title')
+      wrapper.get('[data-test-id="channel-leaf-label"]').attributes('data-tip')
     ).toBe('Website');
   });
 
@@ -146,6 +134,7 @@ describe('ChannelLeaf', () => {
         mocks: {
           $t: key => key,
         },
+        directives: { tooltip: tipDirective },
         stubs: {
           ChannelIcon: true,
           Icon: true,
@@ -159,6 +148,6 @@ describe('ChannelLeaf', () => {
     await wrapper.get('button').trigger('click');
 
     expect(wrapper.text()).toContain('Website');
-    expect(wrapper.text()).toContain('support@example.com');
+    expect(wrapper.text()).not.toContain('support@example.com');
   });
 });
