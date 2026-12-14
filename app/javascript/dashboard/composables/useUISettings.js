@@ -22,6 +22,12 @@ export const DEFAULT_CONTACT_SIDEBAR_ITEMS_ORDER = Object.freeze([
   { name: 'previous_conversation' },
 ]);
 
+// COESA: the contact panel starts closed for everyone, so its open state is stored under a new
+// key and whatever was saved under the upstream key is ignored. Callers keep reading and writing
+// the upstream name (is_contact_sidebar_open); it is mapped here so upstream files stay untouched.
+const CONTACT_PANEL_OPEN_KEY = 'is_contact_panel_open';
+const UPSTREAM_CONTACT_PANEL_OPEN_KEY = 'is_contact_sidebar_open';
+
 /**
  * Slugifies the channel name.
  * Replaces spaces, hyphens, and double colons with underscores.
@@ -141,15 +147,22 @@ const isEditorHotKeyEnabled = (key, uiSettings) => {
 export function useUISettings() {
   const getters = useStoreGetters();
   const store = useStore();
-  const uiSettings = computed(() => getters.getUISettings.value);
+  const uiSettings = computed(() => {
+    const storedSettings = getters.getUISettings.value;
+    return {
+      ...storedSettings,
+      [UPSTREAM_CONTACT_PANEL_OPEN_KEY]: storedSettings[CONTACT_PANEL_OPEN_KEY],
+    };
+  });
 
   const updateUISettings = (settings = {}) => {
-    store.dispatch('updateUISettings', {
-      uiSettings: {
-        ...uiSettings.value,
-        ...settings,
-      },
-    });
+    const nextSettings = { ...uiSettings.value, ...settings };
+    if (UPSTREAM_CONTACT_PANEL_OPEN_KEY in settings) {
+      nextSettings[CONTACT_PANEL_OPEN_KEY] =
+        settings[UPSTREAM_CONTACT_PANEL_OPEN_KEY];
+    }
+    delete nextSettings[UPSTREAM_CONTACT_PANEL_OPEN_KEY];
+    store.dispatch('updateUISettings', { uiSettings: nextSettings });
   };
 
   const isOnExpandedLayout = computed(() => {

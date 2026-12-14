@@ -47,7 +47,7 @@ const TREE_CONNECTOR =
       class="flex h-8 items-center gap-2 px-2 py-1 rounded-lg group min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
       :class="
         active
-          ? 'text-n-slate-12 font-medium bg-n-brand/10 active'
+          ? 'text-n-slate-12 font-medium bg-n-alpha-2 active'
           : 'hover:bg-n-alpha-2 hover:text-n-slate-12'
       "
     >

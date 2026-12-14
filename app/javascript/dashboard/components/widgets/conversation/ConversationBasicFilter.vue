@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useToggle } from '@vueuse/core';
 import { vOnClickOutside } from '@vueuse/components';
@@ -13,13 +14,14 @@ import { useMapGetter, useStore } from 'dashboard/composables/store.js';
 import wootConstants from 'dashboard/constants/globals';
 import SelectMenu from 'dashboard/components-next/selectmenu/SelectMenu.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import Switch from 'dashboard/components-next/switch/Switch.vue';
 import {
   useSellerMode,
   SELLER_MODE_STATUS_FILTERS,
   SELLER_MODE_SORT_OPTIONS,
 } from 'dashboard/composables/useSellerMode';
 
-defineProps({
+const props = defineProps({
   isOnExpandedLayout: {
     type: Boolean,
     required: true,
@@ -28,11 +30,27 @@ defineProps({
     type: Boolean,
     default: true,
   },
+  // COESA: the chat list's quick filters ({ key, icon, label, active }) live in this popover.
+  quickFilters: {
+    type: Array,
+    default: () => [],
+  },
+  showAdvancedFilter: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['changeFilter']);
+const emit = defineEmits([
+  'changeFilter',
+  'toggleQuickFilter',
+  'openAdvancedFilter',
+  'toggleLayout',
+]);
 
 const store = useStore();
+const route = useRoute();
+const router = useRouter();
 const { t } = useI18n();
 const { isSellerMode } = useSellerMode();
 
@@ -42,6 +60,19 @@ const chatStatusFilter = useMapGetter('getChatStatusFilter');
 const chatSortFilter = useMapGetter('getChatSortFilter');
 
 const [showActionsDropdown, toggleDropdown] = useToggle();
+
+// COESA: labels left the side menu; they are picked here. Picking the active one again clears it.
+const labels = useMapGetter('labels/getLabelsOnSidebar');
+const activeLabel = computed(() => route.params.label || '');
+const pickLabel = title => {
+  toggleDropdown(false);
+  const { accountId } = route.params;
+  router.push(
+    title === activeLabel.value
+      ? { name: 'home', params: { accountId } }
+      : { name: 'label_conversations', params: { accountId, label: title } }
+  );
+};
 
 const currentStatusFilter = computed(() => {
   return chatStatusFilter.value || wootConstants.STATUS_TYPE.OPEN;
@@ -170,26 +201,46 @@ const handleSortChange = value => {
 
 useEmitter(CMD_SWITCH_STATUS, handleStatusChange);
 useEmitter(CMD_SWITCH_SORT, handleSortChange);
+
+// COESA: the "Filters" button takes the brand colour while the list is not the default one.
+const hasNonDefaultFilters = computed(() => {
+  // The status control is hidden while an advanced filter or a folder narrows the list.
+  if (!props.showStatusFilter) return true;
+  return (
+    !!activeLabel.value ||
+    currentStatusFilter.value !== wootConstants.STATUS_TYPE.OPEN ||
+    currentSortBy.value !== wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC ||
+    props.quickFilters.some(filter => filter.active)
+  );
+});
+
+const openAdvancedFilter = () => {
+  toggleDropdown(false);
+  emit('openAdvancedFilter');
+};
+
+const toggleLayout = () => {
+  toggleDropdown(false);
+  emit('toggleLayout');
+};
 </script>
 
 <template>
-  <div class="relative flex">
+  <!-- COESA: one labelled "Filters" button opens everything that filters or lays out the list. -->
+  <div v-on-click-outside="() => toggleDropdown(false)" class="relative flex">
     <NextButton
-      v-tooltip.right="$t('CHAT_LIST.SORT_TOOLTIP_LABEL')"
-      icon="i-lucide-arrow-up-down"
-      slate
+      :label="$t('CHAT_LIST.FILTERS_BUTTON')"
+      icon="i-lucide-list-filter"
+      :color="hasNonDefaultFilters ? 'blue' : 'slate'"
       faded
-      xs
+      sm
+      :aria-expanded="showActionsDropdown"
+      data-testid="chat-list-filters"
       @click="toggleDropdown()"
     />
     <div
       v-if="showActionsDropdown"
-      v-on-click-outside="() => toggleDropdown()"
-      class="mt-1 bg-n-alpha-3 backdrop-blur-[100px] border border-n-weak w-72 rounded-xl p-4 absolute z-40 top-full"
-      :class="{
-        'ltr:left-0 rtl:right-0': !isOnExpandedLayout,
-        'ltr:right-0 rtl:left-0': isOnExpandedLayout,
-      }"
+      class="mt-1 bg-n-alpha-3 backdrop-blur-[100px] border border-n-weak w-72 rounded-xl p-4 absolute z-40 top-full end-0"
     >
       <div
         v-if="showStatusFilter"
@@ -219,6 +270,86 @@ useEmitter(CMD_SWITCH_SORT, handleSortChange);
           :label="activeChatSortLabel"
           :sub-menu-position="isOnExpandedLayout ? 'left' : 'right'"
           @update:model-value="handleSortChange"
+        />
+      </div>
+      <template v-if="showStatusFilter">
+        <label
+          v-for="filter in quickFilters"
+          :key="filter.key"
+          class="flex items-center justify-between gap-2 mt-4 cursor-pointer"
+        >
+          <span class="flex items-center min-w-0 gap-2 text-sm text-n-slate-12">
+            <span
+              :class="filter.icon"
+              class="flex-shrink-0 size-4 text-n-slate-11"
+            />
+            <span class="truncate">{{ filter.label }}</span>
+          </span>
+          <Switch
+            :model-value="filter.active"
+            :aria-label="filter.label"
+            :data-testid="`quick-filter-${filter.key}`"
+            @change="emit('toggleQuickFilter', filter.key)"
+          />
+        </label>
+      </template>
+      <div v-if="labels.length" class="mt-4">
+        <span class="text-sm text-n-slate-12">{{ $t('SIDEBAR.LABELS') }}</span>
+        <div class="flex flex-wrap gap-1.5 mt-2" data-testid="chat-list-labels">
+          <button
+            v-for="label in labels"
+            :key="label.id"
+            type="button"
+            class="flex items-center gap-1.5 h-6 px-2 text-xs rounded-md outline outline-1 -outline-offset-1 transition-colors duration-150 ease-out"
+            :class="
+              label.title === activeLabel
+                ? 'outline-n-brand bg-n-brand/10 text-n-slate-12'
+                : 'outline-n-weak text-n-slate-11 hover:bg-n-alpha-2'
+            "
+            :aria-pressed="label.title === activeLabel"
+            @click="pickLabel(label.title)"
+          >
+            <span
+              class="size-2 rounded-sm shrink-0"
+              :style="{ backgroundColor: label.color }"
+            />
+            {{ label.title }}
+          </button>
+        </div>
+      </div>
+      <!-- The layout toggle only exists from md up, so without the advanced filter the block is empty below it. -->
+      <div
+        class="flex-col gap-1 pt-3 mt-4 -mx-2 border-t border-n-weak"
+        :class="showAdvancedFilter ? 'flex' : 'hidden md:flex'"
+      >
+        <NextButton
+          v-if="showAdvancedFilter"
+          :label="$t('CHAT_LIST.ADVANCED_FILTER')"
+          icon="i-lucide-sliders-horizontal"
+          slate
+          ghost
+          sm
+          start
+          class="w-full !px-2"
+          data-testid="chat-list-advanced-filter"
+          @click="openAdvancedFilter"
+        />
+        <NextButton
+          :label="
+            isOnExpandedLayout
+              ? $t('CHAT_LIST.COMPACT_LIST')
+              : $t('CHAT_LIST.EXPAND_LIST')
+          "
+          :icon="
+            isOnExpandedLayout ? 'i-lucide-minimize-2' : 'i-lucide-maximize-2'
+          "
+          slate
+          ghost
+          sm
+          start
+          class="hidden w-full !px-2 md:inline-flex"
+          data-testid="chat-list-layout"
+          @click="toggleLayout"
         />
       </div>
     </div>

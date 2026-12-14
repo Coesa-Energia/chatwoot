@@ -17,7 +17,17 @@ import {
   CMD_UNMUTE_CONVERSATION,
 } from 'dashboard/helper/commandbar/events';
 
-// No props needed as we're getting currentChat from the store directly
+const props = defineProps({
+  // COESA: the Dashboard Apps of this inbox open from this menu instead of a tab row.
+  dashboardApps: {
+    type: Array,
+    default: () => [],
+  },
+});
+
+const emit = defineEmits(['toggleSearch', 'openDashboardApp']);
+
+// currentChat needs no prop: it comes from the store directly
 const store = useStore();
 const { t } = useI18n();
 const { isSellerMode } = useSellerMode();
@@ -73,6 +83,30 @@ const actionMenuItems = computed(() => {
   return items;
 });
 
+// COESA: WhatsApp-like header. Search and the Dashboard Apps moved in here, so the menu is
+// grouped (the dropdown draws a thin separator between sections): conversation, apps, the rest.
+const actionMenuSections = computed(() => {
+  const conversationItems = [
+    {
+      icon: 'i-lucide-search',
+      label: t('CONVERSATION.CHAT_SEARCH.OPEN'),
+      action: 'search',
+      value: 'search',
+    },
+  ];
+
+  const dashboardAppItems = props.dashboardApps.map(dashboardApp => ({
+    icon: 'i-lucide-layout-grid',
+    label: dashboardApp.title,
+    action: 'open_dashboard_app',
+    value: dashboardApp.id,
+  }));
+
+  return [conversationItems, dashboardAppItems, actionMenuItems.value]
+    .filter(items => items.length)
+    .map(items => ({ items }));
+});
+
 const toggleAutoTranslate = async () => {
   const disabled = !autoTranslate.value.disabledInConversation;
   try {
@@ -90,10 +124,14 @@ const toggleAutoTranslate = async () => {
   }
 };
 
-const handleActionClick = ({ action }) => {
+const handleActionClick = ({ action, value }) => {
   toggleDropdown(false);
 
-  if (action === 'mute') {
+  if (action === 'search') {
+    emit('toggleSearch');
+  } else if (action === 'open_dashboard_app') {
+    emit('openDashboardApp', value);
+  } else if (action === 'mute') {
     store.dispatch('muteConversation', currentChat.value.id);
     useAlert(t('CONTACT_PANEL.MUTED_SUCCESS'));
   } else if (action === 'unmute') {
@@ -153,7 +191,7 @@ onUnmounted(() => {
       />
       <DropdownMenu
         v-if="showActionsDropdown"
-        :menu-items="actionMenuItems"
+        :menu-sections="actionMenuSections"
         class="mt-1 ltr:right-0 rtl:left-0 top-full"
         @action="handleActionClick"
       >

@@ -135,4 +135,42 @@ describe('useUISettings', () => {
     );
     expect(isEditorHotKeyEnabled('non_existent_key')).toBe(false);
   });
+
+  // COESA: the contact panel is closed by default; see the key mapping in useUISettings.
+  describe('contact panel open state', () => {
+    it('is closed even when the upstream key was saved as open', () => {
+      getUISettingsMock.value = { is_contact_sidebar_open: true };
+      const { uiSettings } = useUISettings();
+      expect(uiSettings.value.is_contact_sidebar_open).toBeFalsy();
+    });
+
+    it('saves the choice under the new key and reads it back', () => {
+      getUISettingsMock.value = { is_contact_sidebar_open: true };
+      const { uiSettings, updateUISettings } = useUISettings();
+      updateUISettings({
+        is_contact_sidebar_open: true,
+        is_copilot_panel_open: false,
+      });
+
+      const [, payload] = mockDispatch.mock.calls[0];
+      expect(payload.uiSettings).toEqual({
+        is_contact_panel_open: true,
+        is_copilot_panel_open: false,
+      });
+      expect(payload.uiSettings).not.toHaveProperty('is_contact_sidebar_open');
+
+      getUISettingsMock.value = payload.uiSettings;
+      expect(uiSettings.value.is_contact_sidebar_open).toBe(true);
+    });
+
+    it('keeps the panel closed when an unrelated setting is saved', () => {
+      getUISettingsMock.value = { is_contact_sidebar_open: true };
+      const { updateUISettings } = useUISettings();
+      updateUISettings({ enter_to_send_enabled: true });
+
+      const [, payload] = mockDispatch.mock.calls[0];
+      expect(payload.uiSettings).toEqual({ enter_to_send_enabled: true });
+      expect(payload.uiSettings).not.toHaveProperty('is_contact_sidebar_open');
+    });
+  });
 });

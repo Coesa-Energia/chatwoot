@@ -62,9 +62,9 @@ const tailwindConfig = {
         },
       },
       fontFamily: {
-        sans: defaultSansFonts,
-        inter: ['Inter', ...defaultSansFonts],
-        interDisplay: ['InterDisplay', ...defaultSansFonts],
+        sans: ['Open Sans', ...defaultSansFonts],
+        inter: ['Open Sans', 'Inter', ...defaultSansFonts],
+        interDisplay: ['Montserrat', 'InterDisplay', ...defaultSansFonts],
       },
       fontWeight: {
         420: '420',

@@ -7,7 +7,14 @@ const props = defineProps({
     type: Array,
     required: true,
   },
+  // COESA: the chat list row shows labels as small colour dots (title on hover) to stay at two lines.
+  dots: {
+    type: Boolean,
+    default: false,
+  },
 });
+
+const MAX_LABEL_DOTS = 3;
 
 const slots = useSlots();
 const accountLabels = useMapGetter('labels/getLabels');
@@ -17,6 +24,14 @@ const activeLabels = computed(() => {
     props.conversationLabels.includes(title)
   );
 });
+
+const dotLabels = computed(() => activeLabels.value.slice(0, MAX_LABEL_DOTS));
+const hiddenDotLabels = computed(() =>
+  activeLabels.value.slice(MAX_LABEL_DOTS)
+);
+const hiddenDotLabelTitles = computed(() =>
+  hiddenDotLabels.value.map(label => label.title).join(', ')
+);
 
 const showAllLabels = ref(false);
 const showExpandLabelButton = ref(false);
@@ -59,7 +74,32 @@ const onShowLabels = e => {
 </script>
 
 <template>
-  <div ref="labelContainer" v-resize="computeVisibleLabelPosition">
+  <div
+    v-if="dots"
+    class="flex items-center flex-shrink-0 gap-1 empty:hidden"
+    data-testid="label-dots"
+  >
+    <slot name="before" />
+    <span
+      v-for="label in dotLabels"
+      :key="label.id"
+      v-tooltip.top="label.title"
+      role="img"
+      :aria-label="label.title"
+      class="flex-shrink-0 rounded-full size-2"
+      :style="{ backgroundColor: label.color }"
+      data-testid="label-dot"
+    />
+    <span
+      v-if="hiddenDotLabels.length"
+      v-tooltip.top="hiddenDotLabelTitles"
+      class="text-xs leading-4 text-n-slate-11 tabular-nums"
+      data-testid="label-dots-more"
+    >
+      {{ $t('CHAT_LIST.LABELS_OVERFLOW', { count: hiddenDotLabels.length }) }}
+    </span>
+  </div>
+  <div v-else ref="labelContainer" v-resize="computeVisibleLabelPosition">
     <div
       v-if="activeLabels.length || $slots.before"
       class="flex items-end flex-shrink min-w-0 gap-y-1"

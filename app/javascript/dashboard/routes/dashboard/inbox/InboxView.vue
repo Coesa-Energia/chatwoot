@@ -210,7 +210,7 @@ onMounted(async () => {
       >
         <Spinner class="text-n-brand" />
       </div>
-      <div v-else class="flex h-[calc(100%-48px)] min-w-0">
+      <div v-else class="relative flex h-[calc(100%-48px)] min-w-0">
         <ConversationBox
           class="flex-1 [&.conversation-details-wrap]:!border-0"
           is-inbox-view
@@ -219,10 +219,12 @@ onMounted(async () => {
         >
           <SidepanelSwitch v-if="currentChat.id" />
         </ConversationBox>
-        <ConversationSidebar
-          v-if="isContactPanelOpen"
-          :current-chat="currentChat"
-        />
+        <Transition name="contact-drawer">
+          <ConversationSidebar
+            v-if="isContactPanelOpen"
+            :current-chat="currentChat"
+          />
+        </Transition>
       </div>
     </div>
   </div>

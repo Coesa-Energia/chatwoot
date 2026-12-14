@@ -11,15 +11,18 @@ import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 import { useWindowSize, useEventListener } from '@vueuse/core';
 import { useSellerMode } from 'dashboard/composables/useSellerMode';
+import { groupRarelyUsedSections } from './moreGroup';
 
 import SidebarGroup from './SidebarGroup.vue';
 import SidebarProfileMenu from './SidebarProfileMenu.vue';
 import SidebarChangelogCard from './SidebarChangelogCard.vue';
+import SidebarThemeToggle from './SidebarThemeToggle.vue';
 import SidebarChangelogButton from './SidebarChangelogButton.vue';
 import ChannelLeaf from './ChannelLeaf.vue';
 import ChannelIcon from 'next/icon/ChannelIcon.vue';
 import EmojiIcon from 'next/emoji-icon-picker/EmojiIcon.vue';
 import SidebarAccountSwitcher from './SidebarAccountSwitcher.vue';
+import Button from 'dashboard/components-next/button/Button.vue';
 import {
   SIDEBAR_SORT_SECTIONS,
   getSidebarSortOptions,
@@ -175,6 +178,8 @@ const setExpandedItem = name => {
 const {
   sidebarWidth,
   isCollapsed,
+  isSidebarOpen,
+  toggleSidebar,
   setOpenWidth,
   saveOpenWidth,
   resetOpenWidth,
@@ -239,9 +244,6 @@ const allUnreadCount = useMapGetter(
 );
 const getInboxUnreadCount = useMapGetter(
   'conversationUnreadCounts/getInboxUnreadCount'
-);
-const getLabelUnreadCount = useMapGetter(
-  'conversationUnreadCounts/getLabelUnreadCount'
 );
 const getTeamUnreadCount = useMapGetter(
   'conversationUnreadCounts/getTeamUnreadCount'
@@ -334,14 +336,6 @@ const sortedInboxes = computed(() =>
     sortBy: getSortForSection(SIDEBAR_SORT_SECTIONS.CHANNELS),
     labelKey: inbox => inbox.name,
     unreadCountKey: inbox => getInboxUnreadCount.value(inbox.id),
-  })
-);
-
-const sortedLabels = computed(() =>
-  sortSidebarItems(labels.value, {
-    sortBy: getSortForSection(SIDEBAR_SORT_SECTIONS.LABELS),
-    labelKey: label => label.title,
-    unreadCountKey: label => getLabelUnreadCount.value(label.id),
   })
 );
 
@@ -485,27 +479,7 @@ const allMenuItems = computed(() => {
               }),
           })),
         },
-        {
-          name: 'Labels',
-          label: t('SIDEBAR.LABELS'),
-          icon: 'i-lucide-tag',
-          activeOn: ['conversations_through_label'],
-          ...buildSortConfig(SIDEBAR_SORT_SECTIONS.LABELS),
-          collapsible: true,
-          showTreeLine: true,
-          children: sortedLabels.value.map(label => ({
-            name: `${label.title}-${label.id}`,
-            label: label.title,
-            badgeCount: getLabelUnreadCount.value(label.id),
-            icon: h('span', {
-              class: `size-[8px] rounded-sm`,
-              style: { backgroundColor: label.color },
-            }),
-            to: accountScopedRoute('label_conversations', {
-              label: label.title,
-            }),
-          })),
-        },
+        // COESA: labels are picked in the chat list's Filters popover, not in the menu.
       ],
     },
     ...(isCallsAvailable.value
@@ -975,10 +949,20 @@ const allMenuItems = computed(() => {
   ];
 });
 
-const menuItems = computed(() =>
+const visibleMenuItems = computed(() =>
   isSellerMode.value
     ? hideSellerModeItems(allMenuItems.value)
     : allMenuItems.value
+);
+
+// COESA: seller mode filters by the original names first, then the rarely used
+// sections are grouped under "More" to keep the menu short.
+const menuItems = computed(() =>
+  groupRarelyUsedSections(visibleMenuItems.value, {
+    name: 'More',
+    label: t('SIDEBAR.MORE'),
+    icon: 'i-lucide-layout-grid',
+  })
 );
 </script>
 
@@ -994,7 +978,7 @@ const menuItems = computed(() =>
         ],
       },
     ]"
-    class="bg-n-background flex flex-col text-sm pb-px fixed top-0 ltr:left-0 rtl:right-0 h-full z-40 w-[200px] md:w-auto md:relative md:flex-shrink-0 md:ltr:translate-x-0 md:rtl:translate-x-0 ltr:border-r rtl:border-l border-n-weak transition-transform duration-200 ease-out md:transition-[width]"
+    class="bg-n-surface-1 md:bg-n-panel flex flex-col text-sm pb-px fixed top-0 ltr:left-0 rtl:right-0 h-full z-40 w-[200px] md:w-auto md:relative md:flex-shrink-0 md:ltr:translate-x-0 md:rtl:translate-x-0 ltr:border-r rtl:border-l md:ltr:border-r-0 md:rtl:border-l-0 border-n-weak md:rounded-2xl md:outline md:outline-1 md:-outline-offset-1 md:outline-n-weak transition-transform duration-200 ease-out md:transition-[width]"
     :class="[
       {
         'shadow-lg md:shadow-none': isMobileSidebarOpen,
@@ -1028,6 +1012,24 @@ const menuItems = computed(() =>
           />
         </template>
       </div>
+      <!-- COESA: the menu toggle lives here since the top bar was removed (desktop only). -->
+      <Button
+        v-tooltip.right="t('SIDEBAR.TOGGLE_MENU')"
+        :aria-label="t('SIDEBAR.TOGGLE_MENU')"
+        :aria-expanded="isSidebarOpen"
+        icon="i-lucide-panel-left"
+        color="slate"
+        variant="ghost"
+        size="sm"
+        data-testid="sidebar-toggle"
+        class="!hidden md:!inline-flex !text-n-slate-11"
+        :class="
+          isEffectivelyCollapsed
+            ? 'justify-self-center'
+            : 'absolute top-2 end-2'
+        "
+        @click="toggleSidebar"
+      />
     </section>
     <nav
       class="grid overflow-y-scroll flex-grow gap-2 pb-5 no-scrollbar min-w-0"
@@ -1048,7 +1050,7 @@ const menuItems = computed(() =>
       class="flex relative flex-col flex-shrink-0 gap-1 justify-between items-center"
     >
       <div
-        class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-background to-transparent"
+        class="pointer-events-none absolute inset-x-0 -top-[1.938rem] h-8 bg-gradient-to-t from-n-surface-1 to-transparent"
       />
       <SidebarChangelogCard
         v-if="
@@ -1064,6 +1066,12 @@ const menuItems = computed(() =>
           isEffectivelyCollapsed
         "
       />
+      <div
+        class="px-2 pt-1 flex-shrink-0 flex w-full"
+        :class="{ 'justify-center': isEffectivelyCollapsed }"
+      >
+        <SidebarThemeToggle :is-collapsed="isEffectivelyCollapsed" />
+      </div>
       <div
         class="px-1 py-1.5 flex-shrink-0 flex w-full z-50 gap-2 items-center"
         :class="isEffectivelyCollapsed ? 'justify-center' : 'justify-between'"

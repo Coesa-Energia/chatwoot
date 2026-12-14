@@ -89,10 +89,19 @@ describe('SidebarSubGroup', () => {
     window.localStorage.clear();
   });
 
-  it('keeps collapsible sections expanded by default', () => {
+  it('keeps collapsible sections minimized by default', () => {
     const wrapper = mountSubGroup();
 
-    expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+    expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
+    expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(false);
+    expect(
+      window.localStorage.getItem(LOCAL_STORAGE_KEYS.SIDEBAR_MINIMIZED_SECTIONS)
+    ).toBeNull();
+  });
+
+  it('keeps sections that are not collapsible expanded', () => {
+    const wrapper = mountSubGroup({ collapsible: false });
+
     expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(true);
   });
 
@@ -129,17 +138,26 @@ describe('SidebarSubGroup', () => {
     ).toBe('true');
   });
 
-  it('minimizes the section and stores it by account and section name', async () => {
+  it('expands and minimizes the section, storing each state by account and section name', async () => {
     const wrapper = mountSubGroup();
+    const getStoredSections = () =>
+      JSON.parse(
+        window.localStorage.getItem(
+          LOCAL_STORAGE_KEYS.SIDEBAR_MINIMIZED_SECTIONS
+        )
+      );
 
     await wrapper.find('button').trigger('click');
 
-    const storedSections = JSON.parse(
-      window.localStorage.getItem(LOCAL_STORAGE_KEYS.SIDEBAR_MINIMIZED_SECTIONS)
-    );
+    // Visibility is read only once, at the end: jsdom keeps the first computed style.
+    expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+    expect(getStoredSections()).toEqual({ '1:Conversation:Teams': false });
+
+    await wrapper.find('button').trigger('click');
+
     expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
     expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(false);
-    expect(storedSections).toEqual({ '1:Conversation:Teams': true });
+    expect(getStoredSections()).toEqual({ '1:Conversation:Teams': true });
   });
 
   it('uses the stored minimized state when mounted again', () => {
@@ -152,6 +170,28 @@ describe('SidebarSubGroup', () => {
 
     expect(wrapper.find('button').attributes('aria-expanded')).toBe('false');
     expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(false);
+  });
+
+  it('uses the stored expanded state when mounted again', () => {
+    window.localStorage.setItem(
+      LOCAL_STORAGE_KEYS.SIDEBAR_MINIMIZED_SECTIONS,
+      JSON.stringify({ '1:Conversation:Teams': false })
+    );
+
+    const wrapper = mountSubGroup();
+
+    expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+    expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(true);
+  });
+
+  it('expands a section with no stored state when one of its children is active', () => {
+    const wrapper = mountSubGroup({ activeChild: children[0] });
+
+    const storedSections = JSON.parse(
+      window.localStorage.getItem(LOCAL_STORAGE_KEYS.SIDEBAR_MINIMIZED_SECTIONS)
+    );
+    expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
+    expect(storedSections).toEqual({ '1:Conversation:Teams': false });
   });
 
   it('expands a stored minimized section when one of its children is active', () => {
@@ -167,6 +207,6 @@ describe('SidebarSubGroup', () => {
     );
     expect(wrapper.find('button').attributes('aria-expanded')).toBe('true');
     expect(wrapper.find('.sidebar-leaf').isVisible()).toBe(true);
-    expect(storedSections).toEqual({});
+    expect(storedSections).toEqual({ '1:Conversation:Teams': false });
   });
 });

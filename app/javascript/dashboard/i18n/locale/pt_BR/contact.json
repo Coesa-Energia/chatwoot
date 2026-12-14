@@ -50,6 +50,7 @@
     },
     "MERGE_CONTACT": "Mesclar contatos",
     "CONTACT_ACTIONS": "Ações de contatos",
+    "NO_ASSIGNEE": "Sem agente atribuído",
     "MUTE_CONTACT": "Silenciar conversa",
     "UNMUTE_CONTACT": "Reativar notificações",
     "MUTED_SUCCESS": "Conversa silenciada. Você não vai mais receber notificações dela.",

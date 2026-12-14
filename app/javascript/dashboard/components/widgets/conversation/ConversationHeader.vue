@@ -7,7 +7,6 @@ import BackButton from '../BackButton.vue';
 import InboxName from '../InboxName.vue';
 import MoreActions from './MoreActions.vue';
 import Avatar from 'next/avatar/Avatar.vue';
-import NextButton from 'dashboard/components-next/button/Button.vue';
 import SLACardLabel from './components/SLACardLabel.vue';
 import ConversationCallButton from './ConversationCallButton.vue';
 import ConversationQuickActions from './ConversationQuickActions.vue';
@@ -30,13 +29,14 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  isSearchOpen: {
-    type: Boolean,
-    default: false,
+  // COESA: handed to the "⋮" menu, which lists the apps now that the tab row is gone.
+  dashboardApps: {
+    type: Array,
+    default: () => [],
   },
 });
 
-const emit = defineEmits(['toggleSearch']);
+const emit = defineEmits(['toggleSearch', 'openDashboardApp']);
 
 const { t } = useI18n();
 const store = useStore();
@@ -143,10 +143,10 @@ const copyConversationId = async () => {
 <template>
   <div
     ref="conversationHeader"
-    class="flex flex-col gap-2 items-center justify-between flex-1 w-full min-w-0 xl:flex-row px-3 pt-3 pb-2 min-h-24 xl:min-h-12"
+    class="flex flex-row flex-wrap gap-x-3 gap-y-2 items-center flex-none w-full min-w-0 px-3 pt-3 pb-2 min-h-12"
   >
     <div
-      class="flex items-center justify-start w-full xl:w-auto max-w-full min-w-0 xl:flex-1"
+      class="flex items-center justify-start flex-1 min-w-[12rem] max-w-full"
     >
       <BackButton
         v-if="showBackButton"
@@ -222,7 +222,7 @@ const copyConversationId = async () => {
       </div>
     </div>
     <div
-      class="flex flex-row flex-wrap items-center justify-start xl:justify-end flex-shrink-0 gap-2 w-full xl:w-auto header-actions-wrap"
+      class="flex flex-row flex-wrap items-center justify-start flex-shrink-0 gap-2 max-w-full header-actions-wrap"
     >
       <SLACardLabel
         v-if="hasSlaPolicyId"
@@ -232,20 +232,14 @@ const copyConversationId = async () => {
         class="hidden md:flex"
       />
       <ConversationQuickActions :chat="currentChat" />
-      <NextButton
-        v-tooltip.bottom="t('CONVERSATION.CHAT_SEARCH.OPEN')"
-        icon="i-lucide-search"
-        size="sm"
-        variant="ghost"
-        color="slate"
-        :class="{ 'bg-n-alpha-2 text-n-slate-12': isSearchOpen }"
-        :aria-label="t('CONVERSATION.CHAT_SEARCH.OPEN')"
-        :aria-pressed="isSearchOpen"
-        data-testid="conversation-search-toggle"
-        @click="emit('toggleSearch')"
-      />
       <ConversationCallButton :inbox="inbox" :chat="currentChat" />
-      <MoreActions :conversation-id="currentChat.id" />
+      <!-- COESA: search and the Dashboard Apps live inside the "⋮" menu (WhatsApp-like header). -->
+      <MoreActions
+        :conversation-id="currentChat.id"
+        :dashboard-apps="dashboardApps"
+        @toggle-search="emit('toggleSearch')"
+        @open-dashboard-app="appId => emit('openDashboardApp', appId)"
+      />
     </div>
   </div>
 </template>

@@ -94,7 +94,7 @@ export default {
         ref="searchbar"
         v-model="search"
         type="text"
-        class="search-input"
+        class="search-input reset-base"
         autofocus="true"
         :placeholder="inputPlaceholder"
       />
@@ -190,7 +190,7 @@ export default {
 }
 
 .search-input {
-  @apply m-0 w-full border border-solid border-transparent h-8 text-sm text-n-slate-12 rounded-md focus:border-n-brand bg-n-background dark:bg-n-background;
+  @apply m-0 w-full h-8 px-3 border-0 text-sm text-n-slate-12 placeholder:text-n-slate-10 rounded-full bg-n-solid-1 outline outline-1 -outline-offset-1 outline-n-weak transition-colors duration-200 focus:outline-n-slate-8;
 }
 
 .multiselect-dropdown--item {

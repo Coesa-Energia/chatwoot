@@ -143,11 +143,11 @@ const selectedThumbnail = computed(
           'block visible': showSearchDropdown,
           'hidden invisible': !showSearchDropdown,
         }"
-        class="box-border top-[2.625rem] w-full border rounded-lg bg-n-alpha-3 backdrop-blur-[100px] absolute shadow-lg border-n-strong dark:border-n-strong p-2 z-[9999]"
+        class="box-border top-[2.625rem] w-full rounded-2xl bg-n-alpha-3 backdrop-blur-[100px] absolute shadow-lg outline outline-1 -outline-offset-1 outline-n-weak p-2 z-[9999]"
       >
-        <div class="flex items-center justify-between mb-1">
+        <div class="flex items-center justify-between mb-1 ps-1.5">
           <h4
-            class="m-0 overflow-hidden text-sm text-n-slate-11 whitespace-nowrap text-ellipsis"
+            class="m-0 overflow-hidden text-xs font-medium text-n-slate-11 whitespace-nowrap text-ellipsis"
           >
             {{ multiselectorTitle }}
           </h4>

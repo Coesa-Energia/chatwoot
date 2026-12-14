@@ -7,19 +7,12 @@ import {
   ExceptionWithMessage,
 } from 'shared/helpers/CustomErrors';
 import { useExactTimestamp } from 'shared/composables/useExactTimestamp';
-import { computed } from 'vue';
-import { usePolicy } from 'dashboard/composables/usePolicy';
-import { CONTACT_MERGE_DELETE_PERMISSION } from 'dashboard/constants/permissions';
 import ContactInfoRow from './ContactInfoRow.vue';
-import ViewAllConversations from './ViewAllConversations.vue';
+import ContactActionsMenu from './ContactActionsMenu.vue';
 import Avatar from 'next/avatar/Avatar.vue';
 import SocialProfileLinks from 'dashboard/components-next/social-profiles/SocialProfileLinks.vue';
 import EditContact from './EditContact.vue';
-import ContactMergeModal from 'dashboard/modules/contact/ContactMergeModal.vue';
-import ContactDeleteModal from 'dashboard/modules/contact/ContactDeleteModal.vue';
-import OpenConversationMenu from 'dashboard/components-next/Contacts/OpenConversationMenu.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import VoiceCallButton from 'dashboard/components-next/Contacts/VoiceCallButton.vue';
 import InlineInput from 'dashboard/components-next/inline-input/InlineInput.vue';
 import Flag from 'dashboard/components-next/flag/Flag.vue';
 
@@ -27,14 +20,10 @@ export default {
   components: {
     NextButton,
     ContactInfoRow,
-    ViewAllConversations,
+    ContactActionsMenu,
     EditContact,
     Avatar,
-    OpenConversationMenu,
     SocialProfileLinks,
-    ContactMergeModal,
-    ContactDeleteModal,
-    VoiceCallButton,
     InlineInput,
     Flag,
   },
@@ -50,12 +39,7 @@ export default {
   },
   emits: ['panelClose'],
   setup() {
-    const { checkPermissions } = usePolicy();
-    const canMergeOrDelete = computed(() =>
-      checkPermissions(['administrator', CONTACT_MERGE_DELETE_PERMISSION])
-    );
     return {
-      canMergeOrDelete,
       exactTimestamp: useExactTimestamp(),
     };
   },
@@ -68,8 +52,6 @@ export default {
   },
   computed: {
     ...mapGetters({
-      uiFlags: 'contacts/getUIFlags',
-      currentChat: 'getSelectedChat',
       isFeatureEnabledOnAccount: 'accounts/isFeatureEnabledonAccount',
     }),
     hasCompaniesFeature() {
@@ -200,7 +182,9 @@ export default {
 <template>
   <div class="relative items-center w-full p-4">
     <div class="flex flex-col w-full gap-2 text-left rtl:text-right">
-      <div class="flex flex-row justify-between">
+      <!-- COESA: compact contact block (WhatsApp-like): avatar beside the name, only rows that
+        have a value, and every action behind one menu. -->
+      <div class="flex items-center w-full min-w-0 gap-3">
         <Avatar
           v-if="showAvatar"
           :src="contact.thumbnail"
@@ -209,10 +193,7 @@ export default {
           :size="48"
           hide-offline-status
         />
-      </div>
-
-      <div class="flex flex-col items-start gap-1.5 min-w-0 w-full">
-        <div v-if="showAvatar" class="flex items-center w-full min-w-0 gap-2">
+        <div v-if="showAvatar" class="flex items-center flex-1 min-w-0 gap-2">
           <div class="group/name flex items-center min-w-0 gap-2">
             <InlineInput
               v-if="isEditingName"
@@ -267,22 +248,21 @@ export default {
             </a>
           </div>
         </div>
+        <ContactActionsMenu
+          class="ms-auto"
+          :contact="contact"
+          @edit="toggleEditModal"
+          @deleted="$emit('panelClose')"
+        />
+      </div>
 
+      <div class="flex flex-col items-start gap-1.5 min-w-0 w-full">
         <p v-if="additionalAttributes.description" class="break-words mb-0.5">
           {{ additionalAttributes.description }}
         </p>
         <div class="flex flex-col items-start w-full gap-2">
           <ContactInfoRow
-            :href="contact.email ? `mailto:${contact.email}` : ''"
-            :value="contact.email"
-            icon="mail"
-            emoji="✉️"
-            :title="$t('CONTACT_PANEL.EMAIL_ADDRESS')"
-            show-copy
-            editable
-            @update="value => onFieldUpdate('email', value)"
-          />
-          <ContactInfoRow
+            v-if="contact.phone_number"
             :value="contact.phone_number"
             icon="call"
             emoji="📞"
@@ -290,6 +270,17 @@ export default {
             show-copy
             editable
             @update="value => onFieldUpdate('phone_number', value)"
+          />
+          <ContactInfoRow
+            v-if="contact.email"
+            :href="`mailto:${contact.email}`"
+            :value="contact.email"
+            icon="mail"
+            emoji="✉️"
+            :title="$t('CONTACT_PANEL.EMAIL_ADDRESS')"
+            show-copy
+            editable
+            @update="value => onFieldUpdate('email', value)"
           />
           <ContactInfoRow
             v-if="formattedWhatsappUsername"
@@ -307,6 +298,7 @@ export default {
             :title="$t('CONTACT_PANEL.IDENTIFIER')"
           />
           <ContactInfoRow
+            v-if="additionalAttributes.company_name"
             :href="companyLink"
             :value="additionalAttributes.company_name"
             icon="building-bank"
@@ -338,71 +330,6 @@ export default {
           </ContactInfoRow>
           <SocialProfileLinks :profiles="socialProfiles" class="my-2" />
         </div>
-      </div>
-      <div class="flex items-center w-full mt-0.5 gap-2">
-        <OpenConversationMenu :contact-id="contact.id">
-          <template #trigger>
-            <NextButton
-              v-tooltip.top-end="$t('CONTACTS_LAYOUT.OPEN_CONVERSATION.BUTTON')"
-              :aria-label="$t('CONTACTS_LAYOUT.OPEN_CONVERSATION.BUTTON')"
-              icon="i-ph-chat-circle-dots"
-              slate
-              faded
-              sm
-            />
-          </template>
-        </OpenConversationMenu>
-        <ViewAllConversations />
-        <VoiceCallButton
-          :phone="contact.phone_number"
-          :contact-id="contact.id"
-          :conversation-id="currentChat?.id"
-          icon="i-ph-phone"
-          sm
-          faded
-          slate
-          :tooltip-label="$t('CONTACT_PANEL.CALL')"
-        />
-        <NextButton
-          v-tooltip.top-end="$t('EDIT_CONTACT.BUTTON_LABEL')"
-          :aria-label="$t('EDIT_CONTACT.BUTTON_LABEL')"
-          icon="i-ph-pencil-simple"
-          slate
-          faded
-          sm
-          @click="toggleEditModal"
-        />
-        <ContactMergeModal v-if="canMergeOrDelete" :primary-contact="contact">
-          <template #trigger>
-            <NextButton
-              v-tooltip.top-end="$t('CONTACT_PANEL.MERGE_CONTACT')"
-              :aria-label="$t('CONTACT_PANEL.MERGE_CONTACT')"
-              icon="i-ph-arrows-merge"
-              slate
-              faded
-              sm
-              :disabled="uiFlags.isMerging"
-            />
-          </template>
-        </ContactMergeModal>
-        <ContactDeleteModal
-          v-if="canMergeOrDelete"
-          :contact="contact"
-          @deleted="$emit('panelClose')"
-        >
-          <template #trigger>
-            <NextButton
-              v-tooltip.top-end="$t('DELETE_CONTACT.BUTTON_LABEL')"
-              :aria-label="$t('DELETE_CONTACT.BUTTON_LABEL')"
-              icon="i-ph-trash"
-              slate
-              faded
-              sm
-              ruby
-              :disabled="uiFlags.isDeleting"
-            />
-          </template>
-        </ContactDeleteModal>
       </div>
       <EditContact
         :show="showEditModal"

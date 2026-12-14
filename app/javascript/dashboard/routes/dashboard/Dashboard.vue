@@ -21,7 +21,6 @@ const FloatingCallWidget = defineAsyncComponent(
 );
 
 import MobileSidebarLauncher from 'dashboard/components-next/sidebar/MobileSidebarLauncher.vue';
-import DashboardTopBar from 'dashboard/components-next/sidebar/DashboardTopBar.vue';
 import CopilotLauncher from 'dashboard/components-next/copilot/CopilotLauncher.vue';
 import CopilotContainer from 'dashboard/components/copilot/CopilotContainer.vue';
 import { useCallsStore } from 'dashboard/stores/calls';
@@ -36,7 +35,6 @@ export default {
     CopilotContainer,
     FloatingCallWidget,
     MobileSidebarLauncher,
-    DashboardTopBar,
   },
   setup() {
     const { uiSettings, updateUISettings } = useUISettings();
@@ -118,7 +116,7 @@ export default {
 </script>
 
 <template>
-  <div class="flex flex-grow overflow-hidden text-n-slate-12">
+  <div class="flex flex-grow overflow-hidden text-n-slate-12 md:p-2 md:gap-2">
     <NextSidebar
       :is-mobile-sidebar-open="isMobileSidebarOpen"
       @toggle-account-modal="toggleAccountModal"
@@ -128,10 +126,10 @@ export default {
       @close-mobile-sidebar="closeMobileSidebar"
     />
 
-    <div class="flex flex-col flex-1 h-full min-w-0 min-h-0">
-      <DashboardTopBar />
+    <div class="flex flex-col flex-1 h-full min-w-0 min-h-0 md:gap-2">
+      <!-- Pages render on one floating panel; the conversations page (.floating-panels) floats its own panels. -->
       <main
-        class="flex flex-1 w-full min-h-0 px-0 overflow-hidden bg-n-surface-1"
+        class="flex flex-1 w-full min-h-0 px-0 overflow-hidden bg-n-surface-1 md:bg-n-panel md:rounded-2xl md:outline md:outline-1 md:-outline-offset-1 md:outline-n-weak has-[>.floating-panels]:bg-transparent md:has-[>.floating-panels]:outline-0 md:has-[>.floating-panels]:rounded-none"
       >
         <router-view />
         <CopilotLauncher />

@@ -2,16 +2,32 @@
 import { ref } from 'vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
+import { useCaptain } from 'dashboard/composables/useCaptain';
+import { useTrack } from 'dashboard/composables';
 import FileUpload from 'vue-upload-component';
 import * as ActiveStorage from 'activestorage';
 import inboxMixin from 'shared/mixins/inboxMixin';
+import { vOnClickOutside } from '@vueuse/components';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
+import { CAPTAIN_EVENTS } from 'dashboard/helper/AnalyticsHelper/events';
 import { getAllowedFileTypesByChannel } from '@chatwoot/utils';
 import VideoCallButton from '../VideoCallButton.vue';
 import RequestContactInfoButton from '../RequestContactInfoButton.vue';
 import { INBOX_TYPES } from 'dashboard/helper/inbox';
 import { mapGetters } from 'vuex';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
+import CopilotMenuBar from './CopilotMenuBar.vue';
+import { REPLY_EDITOR_MODES } from './constants';
+
+// COESA: actions of the "+" menu, the ones that left the top panel and the toolbar.
+const MORE_MENU_ACTIONS = {
+  PRIVATE_NOTE: 'private_note',
+  CANNED_RESPONSES: 'canned_responses',
+  SIGNATURE: 'signature',
+  COPILOT: 'copilot',
+  EXPAND_EDITOR: 'expand_editor',
+};
 
 export default {
   name: 'ReplyBottomPanel',
@@ -20,6 +36,13 @@ export default {
     FileUpload,
     VideoCallButton,
     RequestContactInfoButton,
+    DropdownMenu,
+    CopilotMenuBar,
+  },
+  directives: {
+    // Not v-on-clickaway: it checks the target after the clicked menu entry
+    // has left the DOM, so it would close the AI menu that entry just opened.
+    OnClickOutside: vOnClickOutside,
   },
   mixins: [inboxMixin],
   props: {
@@ -102,10 +125,14 @@ export default {
       type: Number,
       required: true,
     },
-    // eslint-disable-next-line vue/no-unused-properties
     message: {
       type: String,
       default: '',
+    },
+    // Signature-aware emptiness, computed by the parent for the AI menu.
+    hasContent: {
+      type: Boolean,
+      default: false,
     },
     newConversationModalActive: {
       type: Boolean,
@@ -130,10 +157,14 @@ export default {
     'selectContentTemplate',
     'requestContactInfoTemplate',
     'openCannedResponses',
+    'setReplyMode',
+    'toggleEditorSize',
+    'executeCopilotAction',
   ],
   setup(props) {
     const { setSignatureFlagForInbox, fetchSignatureFlagFromUISettings } =
       useUISettings();
+    const { captainTasksEnabled } = useCaptain();
 
     const uploadRef = ref(false);
 
@@ -161,7 +192,14 @@ export default {
     return {
       setSignatureFlagForInbox,
       fetchSignatureFlagFromUISettings,
+      captainTasksEnabled,
       uploadRef,
+    };
+  },
+  data() {
+    return {
+      showMoreMenu: false,
+      showCopilotMenu: false,
     };
   },
   computed: {
@@ -254,6 +292,70 @@ export default {
     isFetchingAppIntegrations() {
       return this.uiFlags.isFetching;
     },
+    // Mirrors the parent's showAudioRecorderEditor, which used to lock the
+    // mode tabs and the AI button of the top panel.
+    isAudioRecorderOpen() {
+      return this.showAudioRecorder && this.isRecordingAudio;
+    },
+    isMoreMenuOpen() {
+      return this.showMoreMenu || this.showCopilotMenu;
+    },
+    // The tooltip would sit on top of the menu the button has just opened.
+    moreMenuTooltip() {
+      return this.isMoreMenuOpen
+        ? ''
+        : this.$t('CONVERSATION.REPLYBOX.MORE_OPTIONS');
+    },
+    // COESA: what is not used on every message sits one click away, like the
+    // "+" of WhatsApp. Each entry keeps the condition its button had before.
+    moreMenuItems() {
+      const items = [];
+
+      if (!this.isNote) {
+        items.push({
+          action: MORE_MENU_ACTIONS.PRIVATE_NOTE,
+          icon: 'i-lucide-lock',
+          label: this.$t('CONVERSATION.REPLYBOX.PRIVATE_NOTE'),
+          disabled: this.isAudioRecorderOpen,
+        });
+      }
+
+      if (!this.isEditorDisabled && !this.isOnPrivateNote) {
+        items.push({
+          action: MORE_MENU_ACTIONS.CANNED_RESPONSES,
+          icon: 'i-lucide-message-square-quote',
+          label: this.$t('CONVERSATION.QUICK_ACTIONS.CANNED_RESPONSES'),
+        });
+      }
+
+      if (this.showMessageSignatureButton) {
+        items.push({
+          action: MORE_MENU_ACTIONS.SIGNATURE,
+          icon: 'i-ph-signature',
+          label: this.signatureToggleTooltip,
+        });
+      }
+
+      // The expand button was only rendered next to the AI button, so it
+      // keeps the same condition here.
+      if (this.captainTasksEnabled) {
+        items.push(
+          {
+            action: MORE_MENU_ACTIONS.COPILOT,
+            icon: 'i-ph-sparkle-fill',
+            label: this.$t('CONVERSATION.SIDEBAR.COPILOT'),
+            disabled: this.isAudioRecorderOpen || this.isEditorDisabled,
+          },
+          {
+            action: MORE_MENU_ACTIONS.EXPAND_EDITOR,
+            icon: 'i-lucide-maximize-2',
+            label: this.$t('CONVERSATION.REPLYBOX.EXPAND_EDITOR'),
+          }
+        );
+      }
+
+      return items;
+    },
   },
   mounted() {
     ActiveStorage.start();
@@ -265,13 +367,79 @@ export default {
     toggleInsertArticle() {
       this.$emit('toggleInsertArticle');
     },
+    closeMoreMenus() {
+      this.showMoreMenu = false;
+      this.showCopilotMenu = false;
+    },
+    toggleMoreMenu() {
+      const wasOpen = this.isMoreMenuOpen;
+      this.closeMoreMenus();
+      this.showMoreMenu = !wasOpen;
+    },
+    openCopilotMenu() {
+      // Same entry as before, so the event keeps its entry point.
+      useTrack(CAPTAIN_EVENTS.EDITOR_AI_MENU_OPENED, {
+        conversationId: this.conversationId,
+        entryPoint: 'top_panel',
+      });
+      this.showCopilotMenu = true;
+    },
+    onMoreMenuAction({ action }) {
+      this.closeMoreMenus();
+
+      const handlers = {
+        [MORE_MENU_ACTIONS.PRIVATE_NOTE]: () =>
+          this.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE),
+        [MORE_MENU_ACTIONS.CANNED_RESPONSES]: () =>
+          this.$emit('openCannedResponses'),
+        [MORE_MENU_ACTIONS.SIGNATURE]: () => this.toggleMessageSignature(),
+        [MORE_MENU_ACTIONS.COPILOT]: () => this.openCopilotMenu(),
+        [MORE_MENU_ACTIONS.EXPAND_EDITOR]: () => this.$emit('toggleEditorSize'),
+      };
+      handlers[action]();
+    },
+    onCopilotAction(actionKey, data) {
+      this.$emit('executeCopilotAction', actionKey, data || this.message);
+      this.closeMoreMenus();
+    },
   },
 };
 </script>
 
 <template>
-  <div class="flex justify-between p-3" :class="wrapClass">
+  <div class="flex justify-between px-3 py-2" :class="wrapClass">
     <div class="left-wrap">
+      <div
+        v-if="moreMenuItems.length"
+        v-on-click-outside="closeMoreMenus"
+        class="relative flex"
+      >
+        <NextButton
+          v-tooltip.top-end="moreMenuTooltip"
+          :aria-label="$t('CONVERSATION.REPLYBOX.MORE_OPTIONS')"
+          :aria-expanded="isMoreMenuOpen"
+          icon="i-lucide-plus"
+          slate
+          faded
+          sm
+          data-testid="reply-more-options"
+          @click="toggleMoreMenu"
+        />
+        <DropdownMenu
+          v-if="showMoreMenu"
+          :menu-items="moreMenuItems"
+          class="bottom-full mb-2 start-0 w-52 !rounded-2xl -outline-offset-1 !outline-n-weak"
+          @action="onMoreMenuAction"
+        />
+        <CopilotMenuBar
+          v-if="showCopilotMenu"
+          :has-selection="false"
+          :has-content="hasContent"
+          :conversation-id="conversationId"
+          class="bottom-full mb-2 start-0"
+          @execute-copilot-action="onCopilotAction"
+        />
+      </div>
       <NextButton
         v-if="!isEditorDisabled"
         v-tooltip.top-end="$t('CONVERSATION.REPLYBOX.TIP_EMOJI_ICON')"
@@ -308,45 +476,6 @@ export default {
           sm
         />
       </FileUpload>
-      <NextButton
-        v-if="!isEditorDisabled && !isOnPrivateNote"
-        v-tooltip.top-end="$t('CONVERSATION.QUICK_ACTIONS.CANNED_RESPONSES')"
-        :aria-label="$t('CONVERSATION.QUICK_ACTIONS.CANNED_RESPONSES')"
-        icon="i-lucide-message-square-quote"
-        slate
-        faded
-        sm
-        data-testid="open-canned-responses"
-        @click="$emit('openCannedResponses')"
-      />
-      <NextButton
-        v-if="showAudioRecorderButton"
-        v-tooltip.top-end="$t('CONVERSATION.REPLYBOX.TIP_AUDIORECORDER_ICON')"
-        :aria-label="$t('CONVERSATION.REPLYBOX.TIP_AUDIORECORDER_ICON')"
-        :icon="!isRecordingAudio ? 'i-ph-microphone' : 'i-ph-microphone-slash'"
-        slate
-        faded
-        sm
-        @click="toggleAudioRecorder"
-      />
-      <NextButton
-        v-if="showAudioPlayStopButton"
-        :icon="audioRecorderPlayStopIcon"
-        slate
-        faded
-        sm
-        :label="recordingAudioDurationText"
-        @click="toggleAudioRecorderPlayPause"
-      />
-      <NextButton
-        v-if="showMessageSignatureButton"
-        v-tooltip.top-end="signatureToggleTooltip"
-        icon="i-ph-signature"
-        slate
-        faded
-        sm
-        @click="toggleMessageSignature"
-      />
       <NextButton
         v-if="enableWhatsAppTemplates"
         v-tooltip.top-end="$t('CONVERSATION.FOOTER.WHATSAPP_TEMPLATES')"
@@ -401,7 +530,27 @@ export default {
         @click="toggleInsertArticle"
       />
     </div>
-    <div class="right-wrap">
+    <div class="right-wrap flex items-center gap-2">
+      <!-- COESA: microfone ao lado do Enviar, como no WhatsApp. -->
+      <NextButton
+        v-if="showAudioRecorderButton"
+        v-tooltip.top-end="$t('CONVERSATION.REPLYBOX.TIP_AUDIORECORDER_ICON')"
+        :aria-label="$t('CONVERSATION.REPLYBOX.TIP_AUDIORECORDER_ICON')"
+        :icon="!isRecordingAudio ? 'i-ph-microphone' : 'i-ph-microphone-slash'"
+        slate
+        faded
+        sm
+        @click="toggleAudioRecorder"
+      />
+      <NextButton
+        v-if="showAudioPlayStopButton"
+        :icon="audioRecorderPlayStopIcon"
+        slate
+        faded
+        sm
+        :label="recordingAudioDurationText"
+        @click="toggleAudioRecorderPlayPause"
+      />
       <NextButton
         :label="sendButtonText"
         type="submit"
