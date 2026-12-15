@@ -2,11 +2,13 @@
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import { REPLY_EDITOR_MODES, CHAR_LENGTH_WARNING } from './constants';
 import EditorModeToggle from './EditorModeToggle.vue';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 
 export default {
   name: 'ReplyTopPanel',
   components: {
     EditorModeToggle,
+    Icon,
   },
   props: {
     mode: {
@@ -64,6 +66,7 @@ export default {
 
     return {
       handleModeToggle,
+      handleNoteClick,
     };
   },
   computed: {
@@ -85,21 +88,32 @@ export default {
 
 <template>
   <!--
-    COESA: the composer has two rows only (editor + toolbar). This panel stays
-    mounted for the Alt+P / Alt+L shortcuts and takes space only for the
-    private-note line or the character counter. The AI and expand actions
-    moved to the "+" menu of ReplyBottomPanel.
+    COESA: the private note is used a lot, so it lives here, always in sight:
+    on a reply this row holds the "Nota interna" button, and on a note the
+    same spot shows the note line that leads back. Alt+P / Alt+L still work.
+    The AI and expand actions stay in the "+" menu of ReplyBottomPanel.
   -->
-  <div class="flex items-center gap-2 ltr:pl-3 ltr:pr-2 rtl:pr-3 rtl:pl-2">
+  <div class="flex items-center gap-2 pt-1 ltr:pl-3 ltr:pr-2 rtl:pr-3 rtl:pl-2">
     <EditorModeToggle
       v-if="isOnPrivateNote"
       :disabled="disabled"
       :is-reply-restricted="isReplyRestricted"
       @toggle-mode="handleModeToggle"
     />
+    <button
+      v-else
+      type="button"
+      class="flex items-center h-6 gap-1.5 text-xs font-medium rounded-md text-n-slate-11 transition-colors hover:text-n-amber-11 focus-visible:outline-none focus-visible:text-n-amber-11 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-n-slate-11"
+      :disabled="disabled"
+      data-testid="editor-mode-note-open"
+      @click="handleNoteClick"
+    >
+      <Icon icon="i-lucide-lock" class="flex-shrink-0 size-3.5" />
+      {{ $t('CONVERSATION.REPLYBOX.PRIVATE_NOTE') }}
+    </button>
     <span
       v-if="isMessageLengthReachingThreshold"
-      class="flex-shrink-0 text-xs leading-8 ms-auto"
+      class="flex-shrink-0 text-xs leading-6 ms-auto"
       :class="charLengthClass"
     >
       {{ characterLengthWarning }}

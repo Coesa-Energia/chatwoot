@@ -2,9 +2,9 @@
 import Icon from 'dashboard/components-next/icon/Icon.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 
-// COESA: the Reply / Private note tabs gave way to the "+" menu of the
-// toolbar. This is the slim line that marks an open private note; the parent
-// renders it only in note mode.
+// COESA: the Reply / Private note tabs gave way to the "Nota interna" button
+// of ReplyTopPanel. This is the slim line that marks an open private note, in
+// the same spot as that button; the parent renders it only in note mode.
 defineProps({
   disabled: {
     type: Boolean,
@@ -22,7 +22,7 @@ const emit = defineEmits(['toggleMode']);
 
 <template>
   <div
-    class="flex items-center flex-1 min-w-0 h-8 gap-1.5 text-xs font-medium text-n-amber-11"
+    class="flex items-center flex-1 min-w-0 h-6 gap-1.5 text-xs font-medium text-n-amber-11"
     data-testid="editor-mode-note"
   >
     <Icon icon="i-lucide-lock" class="flex-shrink-0 size-3.5" />

@@ -1582,7 +1582,6 @@ export default {
         :has-content="hasMeaningfulEditorContent"
         :portal-slug="connectedPortalSlug"
         :new-conversation-modal-active="newConversationModalActive"
-        @set-reply-mode="setReplyMode"
         @toggle-editor-size="toggleEditorSize"
         @execute-copilot-action="executeCopilotAction"
         @select-whatsapp-template="openWhatsappTemplateModal"
@@ -1648,7 +1647,8 @@ export default {
 
 // COESA: the top padding replaces the room the tab row used to give the editor.
 .reply-box__top {
-  @apply relative pt-2 pb-0 px-3 -mt-px;
+  // COESA: the top panel row is always there now, so no gap above the editor.
+  @apply relative pt-0 pb-0 px-3 -mt-px;
 }
 
 .emoji-dialog {

@@ -18,7 +18,8 @@ const props = defineProps({
 const emit = defineEmits(['collapse']);
 
 // COESA Órbita: a lower composer leaves more room for the conversation.
-const DEFAULT_HEIGHT = 64;
+// COESA: two lines by default, so the "Nota interna" row above it fits.
+const DEFAULT_HEIGHT = 48;
 const MIN_HEIGHT = 48;
 const MIN_MESSAGES_HEIGHT = 200;
 const EXPAND_RATIO = 0.5;

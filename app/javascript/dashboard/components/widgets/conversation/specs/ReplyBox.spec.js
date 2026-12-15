@@ -446,11 +446,11 @@ describe('ReplyBox', () => {
       expect(bottomPanel(wrapper).isOnPrivateNote).toBe(true);
     });
 
-    // COESA: the "+" menu of the toolbar took over the top panel actions.
-    it('switches to note mode from the "+" menu of the toolbar', async () => {
+    // COESA: the "Nota interna" button sits in the top panel, always in sight.
+    it('switches to note mode from the button of the top panel', async () => {
       const { wrapper } = await selectChat({});
       wrapper
-        .findComponent({ name: 'ReplyBottomPanel' })
+        .findComponent({ name: 'ReplyTopPanel' })
         .vm.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE);
       await nextTick();
 
