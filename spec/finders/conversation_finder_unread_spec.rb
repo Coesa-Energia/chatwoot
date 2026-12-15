@@ -38,8 +38,8 @@ describe ConversationFinder do
   it 'returns every conversation when unread is not set' do
     ids = ids_for(status: 'open', assignee_type: 'all')
 
-    expect(ids).to include(never_opened.id, read_up_to_date.id, new_message_after_seen.id, only_outgoing_after_seen.id, only_note_after_seen.id,
-                       no_messages.id)
+    expect(ids).to include(never_opened.id, read_up_to_date.id, new_message_after_seen.id, only_outgoing_after_seen.id,
+                           only_note_after_seen.id, no_messages.id)
   end
 
   it 'ignores unread=false' do

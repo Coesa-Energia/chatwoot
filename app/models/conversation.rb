@@ -253,14 +253,18 @@ class Conversation < ApplicationRecord
   def self.unread_messages_condition(messages, conversations)
     messages[:conversation_id].eq(conversations[:id])
                               .and(messages[:account_id].eq(conversations[:account_id]))
-                              .and(
-                                messages[:message_type].eq(Message.message_types[:incoming])
-                                  .or(messages[:message_type].eq(Message.message_types[:outgoing]).and(messages[:private].eq(true)))
-                              )
+                              .and(counts_as_unread_condition(messages))
                               .and(
                                 conversations[:agent_last_seen_at].eq(nil)
                                   .or(messages[:created_at].gt(conversations[:agent_last_seen_at]))
                               )
+  end
+
+  # COESA: Arel form of Message.counts_as_unread (customer messages and private notes).
+  def self.counts_as_unread_condition(messages)
+    types = Message.message_types
+    messages[:message_type].eq(types[:incoming])
+                           .or(messages[:message_type].eq(types[:outgoing]).and(messages[:private].eq(true)))
   end
 
   def recent_messages
