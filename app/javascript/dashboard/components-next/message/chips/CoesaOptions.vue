@@ -81,9 +81,13 @@ const choose = async option => {
 
 <!-- eslint-disable-next-line vue/no-root-v-if -->
 <template>
+  <!--
+    COESA: the options read as one grouped list (iOS style): one block with a hairline edge,
+    thin dividers, text that wraps instead of running past the bubble and a send arrow.
+  -->
   <div
     v-if="options.length"
-    class="flex flex-wrap gap-2"
+    class="flex flex-col overflow-hidden rounded-[0.875rem] bg-n-solid-1 ring-[0.5px] ring-n-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.04)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.2)]"
     role="group"
     :aria-label="t('CONVERSATION.COESA_OPTIONS.LABEL')"
     data-testid="coesa-options"
@@ -92,27 +96,29 @@ const choose = async option => {
       v-for="option in options"
       :key="option.resposta"
       type="button"
-      class="skip-context-menu inline-flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium rounded-lg outline outline-1 -outline-offset-1 transition-colors focus-visible:outline-2 focus-visible:outline-n-slate-10"
+      class="skip-context-menu flex items-center w-full gap-2.5 px-3 py-2.5 text-sm leading-snug text-start transition-colors [&:not(:first-child)]:shadow-[inset_0_0.5px_0_rgb(var(--border-strong))] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-slate-10"
       :class="
         chosen === option.resposta
-          ? 'bg-n-slate-12 outline-n-slate-12 text-n-slate-1'
+          ? 'text-n-brand font-medium'
           : isAnswered
-            ? 'bg-transparent outline-n-slate-6 text-n-slate-11 opacity-60 cursor-not-allowed'
-            : 'bg-n-solid-1 outline-n-slate-7 text-n-slate-12 hover:bg-n-slate-4 cursor-pointer'
+            ? 'text-n-slate-11 opacity-60 cursor-not-allowed'
+            : 'text-n-slate-12 hover:bg-n-alpha-1 active:bg-n-alpha-2 cursor-pointer'
       "
       :disabled="isAnswered"
       :aria-pressed="chosen === option.resposta"
-      :title="
-        chosen === option.resposta ? t('CONVERSATION.COESA_OPTIONS.CHOSEN') : ''
-      "
       data-testid="coesa-option"
       @click="choose(option)"
     >
+      <span class="flex-1 min-w-0 break-words">{{ option.titulo }}</span>
       <span
         v-if="chosen === option.resposta"
+        v-tooltip.top="t('CONVERSATION.COESA_OPTIONS.CHOSEN')"
         class="i-lucide-check size-4 shrink-0"
       />
-      <span class="truncate">{{ option.titulo }}</span>
+      <span
+        v-else-if="!isAnswered"
+        class="i-lucide-send size-4 shrink-0 text-n-slate-10"
+      />
     </button>
   </div>
 </template>

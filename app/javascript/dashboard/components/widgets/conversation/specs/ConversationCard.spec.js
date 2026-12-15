@@ -142,6 +142,39 @@ describe('ConversationCard', () => {
       ).toBe('urgent');
     });
 
+    it('turns the row amber when the unread message is a private note', () => {
+      const note = {
+        id: 9,
+        content: 'Qual PIX?',
+        private: true,
+        message_type: 1,
+        created_at: 1700000000,
+      };
+      const wrapper = mountComponent({ unread_count: 1, messages: [note] });
+
+      expect(wrapper.findComponent({ name: 'UnreadBadge' }).props('note')).toBe(
+        true
+      );
+      expect(
+        wrapper.find('[data-testid="card-timestamp"]').classes()
+      ).toContain('text-n-amber-11');
+    });
+
+    it('keeps the brand badge for an unread customer message', () => {
+      const incoming = {
+        id: 9,
+        content: 'Oi',
+        private: false,
+        message_type: 0,
+        created_at: 1700000000,
+      };
+      const wrapper = mountComponent({ unread_count: 1, messages: [incoming] });
+
+      expect(wrapper.findComponent({ name: 'UnreadBadge' }).props('note')).toBe(
+        false
+      );
+    });
+
     it('uses a 40px avatar', () => {
       const wrapper = mountComponent();
 

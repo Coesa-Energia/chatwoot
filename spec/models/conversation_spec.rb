@@ -704,6 +704,13 @@ RSpec.describe Conversation do
 
       expect(unread_incoming_messages).to contain_exactly(message)
     end
+
+    # COESA: a private note (agent, bot or automation) leaves the conversation unread too.
+    it 'counts an unread private note' do
+      note = create(:message, message_type: :outgoing, private: true, **message_params)
+
+      expect(unread_incoming_messages).to contain_exactly(message, note)
+    end
   end
 
   describe '#push_event_data' do

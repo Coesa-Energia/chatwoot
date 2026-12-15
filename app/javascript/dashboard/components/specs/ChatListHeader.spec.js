@@ -91,17 +91,12 @@ describe('ChatListHeader', () => {
     expect(filtersButton(wrapper).props('showAdvancedFilter')).toBe(false);
   });
 
-  it('hands the quick filters to the popover and relays what it asks for', () => {
-    const quickFilters = [{ key: 'unread', label: 'Unread', active: true }];
-    const wrapper = mountHeader({ quickFilters });
+  it('relays the advanced filter the popover asks for', () => {
+    const wrapper = mountHeader();
     const filters = filtersButton(wrapper);
 
-    expect(filters.props('quickFilters')).toEqual(quickFilters);
-
-    filters.vm.$emit('toggleQuickFilter', 'unread');
     filters.vm.$emit('openAdvancedFilter');
 
-    expect(wrapper.emitted('toggleQuickFilter')).toEqual([['unread']]);
     expect(wrapper.emitted('filtersModal')).toHaveLength(1);
   });
 });

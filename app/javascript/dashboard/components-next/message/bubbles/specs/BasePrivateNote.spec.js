@@ -76,11 +76,13 @@ describe('Base bubble private note', () => {
     });
     expect(received.classes()).toContain('bg-n-slate-3');
     expect(received.classes()).not.toContain('bg-n-solid-amber');
-    expect(received.classes()).toContain('border-n-slate-10');
+    // Hairline ring instead of the old side bar.
+    expect(received.classes()).toContain('ring-n-strong');
+    expect(received.classes()).not.toContain('border-s-4');
     expect(
       received.find('[data-testid="private-note-header"]').classes()
     ).toContain('text-n-slate-11');
-    expect(received.find(badge).classes()).toContain('bg-n-slate-9');
+    expect(received.find(badge).classes()).toContain('bg-n-alpha-2');
   });
 
   it('shows no note header on a normal message', () => {

@@ -66,7 +66,7 @@ export default {
       <fluent-icon
         v-if="isMessagePrivate"
         size="16"
-        class="-mt-0.5 align-middle text-n-slate-11 inline-block"
+        class="-mt-0.5 align-middle inline-block"
         icon="lock-closed"
       />
       <fluent-icon

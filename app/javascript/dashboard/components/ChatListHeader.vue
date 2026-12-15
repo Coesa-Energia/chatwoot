@@ -22,7 +22,6 @@ const props = defineProps({
   isListLoading: { type: Boolean, required: true },
   voiceInboxId: { type: [Number, String], default: null },
   // COESA: quick filters are shown inside the "Filters" popover, not as a chips row.
-  quickFilters: { type: Array, default: () => [] },
 });
 
 const emit = defineEmits([
@@ -31,7 +30,6 @@ const emit = defineEmits([
   'resetFilters',
   'basicFilterChange',
   'filtersModal',
-  'toggleQuickFilter',
 ]);
 
 const { uiSettings, updateUISettings } = useUISettings();
@@ -208,10 +206,8 @@ const toggleConversationLayout = () => {
         <ConversationBasicFilter
           :is-on-expanded-layout="isOnExpandedLayout"
           :show-status-filter="!hasAppliedFiltersOrActiveFolders"
-          :quick-filters="quickFilters"
           :show-advanced-filter="!hasActiveFolders && !isSellerMode"
           @change-filter="onBasicFilterChange"
-          @toggle-quick-filter="key => emit('toggleQuickFilter', key)"
           @open-advanced-filter="emit('filtersModal')"
           @toggle-layout="toggleConversationLayout"
         />

@@ -340,10 +340,6 @@ const quickFilters = computed(() => [
   },
 ]);
 
-const activeQuickFilters = computed(() =>
-  quickFilters.value.filter(chip => chip.active)
-);
-
 const emptyStateText = computed(() => {
   if (archivedOnly.value) return t('CHAT_LIST.EMPTY_STATE.ARCHIVED');
   if (unreadOnly.value && awaitingReplyOnly.value) {
@@ -1221,28 +1217,30 @@ watch(appliedFilters, () => resetBulkActions());
       @chat-tab-change="updateAssigneeTab"
     />
 
-    <!-- COESA: quick filters are switched on in the "Filters" popover; this slim line only exists while one is on, so the agent sees why the list is narrowed and can remove it. -->
+    <!-- COESA: the quick filters are used a lot, so they stay in sight under the tabs as one-click toggles (they can be combined); the "Filters" popover no longer repeats them. -->
     <div
-      v-if="
-        activeQuickFilters.length &&
-        !hasAppliedFiltersOrActiveFolders &&
-        !archivedOnly
-      "
+      v-if="!hasAppliedFiltersOrActiveFolders && !archivedOnly"
       class="flex flex-wrap gap-1.5 px-3 pt-1 pb-2"
       role="group"
       :aria-label="t('CHAT_LIST.QUICK_FILTERS')"
-      data-testid="active-quick-filters"
+      data-testid="quick-filters"
     >
       <button
-        v-for="chip in activeQuickFilters"
+        v-for="chip in quickFilters"
         :key="chip.key"
         type="button"
-        class="inline-flex h-6 min-w-0 items-center gap-1 rounded-full bg-n-alpha-2 ps-2.5 pe-1.5 text-xs font-medium text-n-slate-12 transition-colors duration-150 hover:bg-n-alpha-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-n-brand"
-        :aria-label="t('CHAT_LIST.REMOVE_QUICK_FILTER', { filter: chip.label })"
+        class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full ps-2.5 pe-3 text-xs font-semibold outline outline-1 -outline-offset-1 transition-colors duration-150 active:scale-[0.97] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-n-brand"
+        :class="
+          chip.active
+            ? 'bg-n-slate-12 text-n-slate-1 outline-n-slate-12'
+            : 'text-n-slate-11 outline-n-weak hover:text-n-slate-12 hover:outline-n-strong'
+        "
+        :aria-pressed="chip.active"
+        :data-testid="`quick-filter-${chip.key}`"
         @click="toggleQuickFilter(chip.key)"
       >
+        <span :class="chip.icon" class="size-3.5 flex-shrink-0" />
         <span class="truncate">{{ chip.label }}</span>
-        <span class="i-lucide-x size-3 flex-shrink-0" />
       </button>
     </div>
 
