@@ -2,9 +2,11 @@ import { flushPromises, mount } from '@vue/test-utils';
 import ReplyTopPanel from './ReplyTopPanel.vue';
 import { REPLY_EDITOR_MODES } from './constants';
 
-// COESA: the tab row is gone; the panel only draws the private-note line and
-// the character counter, and still owns the Alt+P / Alt+L shortcuts.
+// COESA: the tab row is gone; the panel draws the "Nota interna" button on a
+// reply, the private-note line on a note and the character counter, and still
+// owns the Alt+P / Alt+L shortcuts.
 const NOTE_LINE = '[data-testid="editor-mode-note"]';
+const OPEN_NOTE = '[data-testid="editor-mode-note-open"]';
 const BACK_TO_REPLY = '[data-testid="editor-mode-reply"]';
 
 let wrapper = null;
@@ -32,16 +34,31 @@ describe('ReplyTopPanel', () => {
     wrapper = null;
   });
 
-  it('draws nothing on a public reply', () => {
+  it('offers the private note button on a public reply', async () => {
     mountPanel({ mode: REPLY_EDITOR_MODES.REPLY });
 
     expect(wrapper.find(NOTE_LINE).exists()).toBe(false);
-    expect(wrapper.text()).toBe('');
+    expect(wrapper.find(OPEN_NOTE).text()).toBe(
+      'CONVERSATION.REPLYBOX.PRIVATE_NOTE'
+    );
+
+    await wrapper.find(OPEN_NOTE).trigger('click');
+
+    expect(wrapper.emitted('setReplyMode')).toEqual([
+      [REPLY_EDITOR_MODES.NOTE],
+    ]);
+  });
+
+  it('locks the private note button while the panel is disabled', () => {
+    mountPanel({ mode: REPLY_EDITOR_MODES.REPLY, disabled: true });
+
+    expect(wrapper.find(OPEN_NOTE).attributes('disabled')).toBeDefined();
   });
 
   it('marks an open private note and goes back to reply from its close button', async () => {
     mountPanel({ mode: REPLY_EDITOR_MODES.NOTE });
 
+    expect(wrapper.find(OPEN_NOTE).exists()).toBe(false);
     expect(wrapper.find(NOTE_LINE).text()).toBe(
       'CONVERSATION.REPLYBOX.PRIVATE_NOTE'
     );
@@ -58,6 +75,7 @@ describe('ReplyTopPanel', () => {
 
     expect(wrapper.find(NOTE_LINE).exists()).toBe(true);
     expect(wrapper.find(BACK_TO_REPLY).exists()).toBe(false);
+    expect(wrapper.find(OPEN_NOTE).exists()).toBe(false);
   });
 
   it('locks the close button while the panel is disabled', () => {
@@ -72,7 +90,7 @@ describe('ReplyTopPanel', () => {
       charactersRemaining: 10,
     });
 
-    expect(wrapper.text()).toBe('10 characters remaining');
+    expect(wrapper.text()).toContain('10 characters remaining');
   });
 
   it('keeps the shortcuts that switch between reply and private note', async () => {

@@ -18,11 +18,9 @@ import { mapGetters } from 'vuex';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import DropdownMenu from 'dashboard/components-next/dropdown-menu/DropdownMenu.vue';
 import CopilotMenuBar from './CopilotMenuBar.vue';
-import { REPLY_EDITOR_MODES } from './constants';
 
 // COESA: actions of the "+" menu, the ones that left the top panel and the toolbar.
 const MORE_MENU_ACTIONS = {
-  PRIVATE_NOTE: 'private_note',
   CANNED_RESPONSES: 'canned_responses',
   SIGNATURE: 'signature',
   COPILOT: 'copilot',
@@ -157,7 +155,6 @@ export default {
     'selectContentTemplate',
     'requestContactInfoTemplate',
     'openCannedResponses',
-    'setReplyMode',
     'toggleEditorSize',
     'executeCopilotAction',
   ],
@@ -311,15 +308,6 @@ export default {
     moreMenuItems() {
       const items = [];
 
-      if (!this.isNote) {
-        items.push({
-          action: MORE_MENU_ACTIONS.PRIVATE_NOTE,
-          icon: 'i-lucide-lock',
-          label: this.$t('CONVERSATION.REPLYBOX.PRIVATE_NOTE'),
-          disabled: this.isAudioRecorderOpen,
-        });
-      }
-
       if (!this.isEditorDisabled && !this.isOnPrivateNote) {
         items.push({
           action: MORE_MENU_ACTIONS.CANNED_RESPONSES,
@@ -388,8 +376,6 @@ export default {
       this.closeMoreMenus();
 
       const handlers = {
-        [MORE_MENU_ACTIONS.PRIVATE_NOTE]: () =>
-          this.$emit('setReplyMode', REPLY_EDITOR_MODES.NOTE),
         [MORE_MENU_ACTIONS.CANNED_RESPONSES]: () =>
           this.$emit('openCannedResponses'),
         [MORE_MENU_ACTIONS.SIGNATURE]: () => this.toggleMessageSignature(),

@@ -2,7 +2,6 @@ import { shallowMount } from '@vue/test-utils';
 import { createStore } from 'vuex';
 import { useCaptain } from 'dashboard/composables/useCaptain';
 import ReplyBottomPanel from './ReplyBottomPanel.vue';
-import { REPLY_EDITOR_MODES } from './constants';
 
 // COESA: specs for the "+" menu that took over the top panel actions.
 vi.mock('dashboard/composables/useCaptain', async () => {
@@ -107,14 +106,11 @@ describe('ReplyBottomPanel "+" menu', () => {
     expect(wrapper.find('[data-more-menu]').exists()).toBe(false);
   });
 
-  it('offers the private note and the canned responses on a reply', async () => {
+  it('offers the canned responses on a reply, not the private note', async () => {
     const wrapper = mountPanel();
     await openMenu(wrapper);
 
-    expect(entries(wrapper)).toEqual(['private_note', 'canned_responses']);
-    expect(entry(wrapper, 'private_note').text()).toBe(
-      'CONVERSATION.REPLYBOX.PRIVATE_NOTE'
-    );
+    expect(entries(wrapper)).toEqual(['canned_responses']);
     expect(entry(wrapper, 'canned_responses').text()).toBe(
       'CONVERSATION.QUICK_ACTIONS.CANNED_RESPONSES'
     );
@@ -126,23 +122,10 @@ describe('ReplyBottomPanel "+" menu', () => {
     await openMenu(wrapper);
 
     expect(entries(wrapper)).toEqual([
-      'private_note',
       'canned_responses',
       'copilot',
       'expand_editor',
     ]);
-  });
-
-  it('switches the editor to a private note', async () => {
-    const wrapper = mountPanel();
-    await openMenu(wrapper);
-
-    await entry(wrapper, 'private_note').trigger('click');
-
-    expect(wrapper.emitted('setReplyMode')).toEqual([
-      [REPLY_EDITOR_MODES.NOTE],
-    ]);
-    expect(wrapper.find('[data-more-menu]').exists()).toBe(false);
   });
 
   it('opens the canned responses', async () => {
@@ -186,7 +169,7 @@ describe('ReplyBottomPanel "+" menu', () => {
     expect(wrapper.findComponent(CopilotMenuBarStub).exists()).toBe(false);
   });
 
-  it('locks the private note and the AI entries while audio is recorded', async () => {
+  it('locks the AI entry while audio is recorded', async () => {
     useCaptain().captainTasksEnabled.value = true;
     const wrapper = mountPanel({
       showAudioRecorder: true,
@@ -194,30 +177,22 @@ describe('ReplyBottomPanel "+" menu', () => {
     });
     await openMenu(wrapper);
 
-    expect(entry(wrapper, 'private_note').attributes('disabled')).toBeDefined();
     expect(entry(wrapper, 'copilot').attributes('disabled')).toBeDefined();
     expect(
       entry(wrapper, 'expand_editor').attributes('disabled')
     ).toBeUndefined();
   });
 
-  it('keeps the private note reachable when the messaging window is closed', async () => {
+  it('keeps only the AI entries when the messaging window is closed', async () => {
     useCaptain().captainTasksEnabled.value = true;
     const wrapper = mountPanel({ isEditorDisabled: true });
     await openMenu(wrapper);
 
-    expect(entries(wrapper)).toEqual([
-      'private_note',
-      'copilot',
-      'expand_editor',
-    ]);
-    expect(
-      entry(wrapper, 'private_note').attributes('disabled')
-    ).toBeUndefined();
+    expect(entries(wrapper)).toEqual(['copilot', 'expand_editor']);
     expect(entry(wrapper, 'copilot').attributes('disabled')).toBeDefined();
   });
 
-  it('drops the note and canned entries on a private note', async () => {
+  it('drops the canned entry on a private note', async () => {
     useCaptain().captainTasksEnabled.value = true;
     const wrapper = mountPanel({ isNote: true, isOnPrivateNote: true });
     await openMenu(wrapper);
