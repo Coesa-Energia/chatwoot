@@ -79,6 +79,11 @@ const timestampTooltip = computed(
     `${t('CHAT_LIST.CHAT_TIME_STAMP.CREATED.OLDEST')} ${exactTimestamp(props.chat.created_at)}\n${t('CHAT_LIST.CHAT_TIME_STAMP.LAST_ACTIVITY.NOT_ACTIVE')} ${exactTimestamp(props.chat.timestamp)}`
 );
 const lastMessageInChat = computed(() => getLastMessage(props.chat));
+// COESA: a private note (agent, bot or automation) also leaves the conversation unread; when the
+// newest message is one, the row is amber (the note colour) so it is told apart from a customer message.
+const hasUnreadNote = computed(
+  () => hasUnread.value && !!lastMessageInChat.value?.private
+);
 
 const voiceCallData = computed(() => {
   const last = lastMessageInChat.value;
@@ -125,6 +130,7 @@ const showLabelsSection = computed(() => {
 });
 
 const messagePreviewClass = computed(() => {
+  if (hasUnreadNote.value) return 'font-medium text-n-amber-11';
   return hasUnread.value ? 'font-medium text-n-slate-12' : 'text-n-slate-11';
 });
 
@@ -160,7 +166,7 @@ watch(
 <template>
   <div
     tabindex="0"
-    class="relative flex items-center flex-grow-0 flex-shrink-0 w-auto max-w-full py-0 cursor-pointer conversation border-b border-n-slate-3 hover:border-n-surface-1 hover:bg-n-alpha-1 dark:hover:bg-n-alpha-3 group hover:z-[1] before:content-[none] before:absolute before:-top-px before:inset-x-0 before:h-px before:bg-n-surface-1 before:pointer-events-none hover:before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
+    class="relative flex items-center flex-grow-0 flex-shrink-0 w-auto max-w-full py-0 cursor-pointer conversation border-b border-n-slate-3 hover:border-n-surface-1 group hover:z-[1] before:content-[none] before:absolute before:-top-px before:inset-x-0 before:h-px before:bg-n-surface-1 before:pointer-events-none hover:before:content-[''] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-n-brand"
     :class="{
       'active animate-card-select rounded-xl bg-n-alpha-2 !border-transparent':
         isActiveChat,
@@ -169,6 +175,11 @@ watch(
       // COESA: the chat list row is a little taller than the stock 4rem
       'min-h-[4.3125rem]': !compact,
       'px-3': !compact && !isActiveChat,
+      // COESA: the hover highlight looks like the open conversation's (rounded, off the panel
+      // edges) instead of a full-width block; drawn behind the content by ::after
+      // (Tailwind gives every after: utility content: '').
+      'after:absolute after:inset-y-0 after:inset-x-1.5 after:rounded-xl after:-z-[1] after:pointer-events-none after:transition-colors hover:after:bg-n-alpha-2':
+        !isActiveChat,
       // COESA: the highlight of the open conversation does not touch the panel edges
       'mx-1.5 px-1.5': !compact && isActiveChat,
     }"
@@ -245,7 +256,11 @@ watch(
             }"
             class="text-xs tabular-nums"
             :class="
-              hasUnread ? 'text-n-slate-12 font-medium' : 'text-n-slate-11'
+              hasUnreadNote
+                ? 'text-n-amber-11 font-medium'
+                : hasUnread
+                  ? 'text-n-slate-12 font-medium'
+                  : 'text-n-slate-11'
             "
             data-testid="card-timestamp"
           >
@@ -306,7 +321,11 @@ watch(
             <SLACardLabel :chat="chat" />
           </template>
         </CardLabels>
-        <UnreadBadge v-if="hasUnread" :count="unreadCount" />
+        <UnreadBadge
+          v-if="hasUnread"
+          :count="unreadCount"
+          :note="hasUnreadNote"
+        />
       </div>
     </div>
   </div>

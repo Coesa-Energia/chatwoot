@@ -14,7 +14,6 @@ import { useMapGetter, useStore } from 'dashboard/composables/store.js';
 import wootConstants from 'dashboard/constants/globals';
 import SelectMenu from 'dashboard/components-next/selectmenu/SelectMenu.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
-import Switch from 'dashboard/components-next/switch/Switch.vue';
 import {
   useSellerMode,
   SELLER_MODE_STATUS_FILTERS,
@@ -30,11 +29,6 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
-  // COESA: the chat list's quick filters ({ key, icon, label, active }) live in this popover.
-  quickFilters: {
-    type: Array,
-    default: () => [],
-  },
   showAdvancedFilter: {
     type: Boolean,
     default: false,
@@ -43,7 +37,6 @@ const props = defineProps({
 
 const emit = defineEmits([
   'changeFilter',
-  'toggleQuickFilter',
   'openAdvancedFilter',
   'toggleLayout',
 ]);
@@ -209,8 +202,7 @@ const hasNonDefaultFilters = computed(() => {
   return (
     !!activeLabel.value ||
     currentStatusFilter.value !== wootConstants.STATUS_TYPE.OPEN ||
-    currentSortBy.value !== wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC ||
-    props.quickFilters.some(filter => filter.active)
+    currentSortBy.value !== wootConstants.SORT_BY_TYPE.LAST_ACTIVITY_AT_DESC
   );
 });
 
@@ -272,27 +264,6 @@ const toggleLayout = () => {
           @update:model-value="handleSortChange"
         />
       </div>
-      <template v-if="showStatusFilter">
-        <label
-          v-for="filter in quickFilters"
-          :key="filter.key"
-          class="flex items-center justify-between gap-2 mt-4 cursor-pointer"
-        >
-          <span class="flex items-center min-w-0 gap-2 text-sm text-n-slate-12">
-            <span
-              :class="filter.icon"
-              class="flex-shrink-0 size-4 text-n-slate-11"
-            />
-            <span class="truncate">{{ filter.label }}</span>
-          </span>
-          <Switch
-            :model-value="filter.active"
-            :aria-label="filter.label"
-            :data-testid="`quick-filter-${filter.key}`"
-            @change="emit('toggleQuickFilter', filter.key)"
-          />
-        </label>
-      </template>
       <div v-if="labels.length" class="mt-4">
         <span class="text-sm text-n-slate-12">{{ $t('SIDEBAR.LABELS') }}</span>
         <div class="flex flex-wrap gap-1.5 mt-2" data-testid="chat-list-labels">

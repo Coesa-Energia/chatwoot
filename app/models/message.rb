@@ -119,6 +119,10 @@ class Message < ApplicationRecord
   store :external_source_ids, accessors: [:slack], coder: JSON, prefix: :external_source_id
 
   scope :created_since, ->(datetime) { where('created_at > ?', datetime) }
+  # COESA: what leaves a conversation unread: a customer message or a private note (typed by an
+  # agent or posted by a bot or automation). Keep in step with #counts_as_unread? and
+  # Conversation.unread_messages_condition.
+  scope :counts_as_unread, -> { where(message_type: :incoming).or(where(message_type: :outgoing, private: true)) }
   scope :chat, -> { where.not(message_type: :activity).where(private: false) }
   scope :non_activity_messages, -> { where.not(message_type: :activity).reorder('created_at desc') }
   scope :today, -> { where("date_trunc('day', created_at) = ?", Date.current) }
@@ -298,6 +302,11 @@ class Message < ApplicationRecord
     return "[Voice Message] #{audio_transcription}" if audio_transcription.present?
 
     '[Attachment]' if attachments.any?
+  end
+
+  # COESA: see the counts_as_unread scope.
+  def counts_as_unread?
+    incoming? || (outgoing? && private?)
   end
 
   private

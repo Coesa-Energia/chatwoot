@@ -2,12 +2,10 @@ import { flushPromises, mount } from '@vue/test-utils';
 import ReplyTopPanel from './ReplyTopPanel.vue';
 import { REPLY_EDITOR_MODES } from './constants';
 
-// COESA: the tab row is gone; the panel draws the "Nota interna" button on a
-// reply, the private-note line on a note and the character counter, and still
-// owns the Alt+P / Alt+L shortcuts.
-const NOTE_LINE = '[data-testid="editor-mode-note"]';
-const OPEN_NOTE = '[data-testid="editor-mode-note-open"]';
-const BACK_TO_REPLY = '[data-testid="editor-mode-reply"]';
+// COESA: the tab row is gone; the panel draws one "Nota interna" button that
+// turns the private note on and off, the character counter, and still owns
+// the Alt+P / Alt+L shortcuts.
+const TOGGLE = '[data-testid="editor-mode-note-toggle"]';
 
 let wrapper = null;
 
@@ -34,54 +32,45 @@ describe('ReplyTopPanel', () => {
     wrapper = null;
   });
 
-  it('offers the private note button on a public reply', async () => {
+  it('turns the private note on from the button on a public reply', async () => {
     mountPanel({ mode: REPLY_EDITOR_MODES.REPLY });
 
-    expect(wrapper.find(NOTE_LINE).exists()).toBe(false);
-    expect(wrapper.find(OPEN_NOTE).text()).toBe(
-      'CONVERSATION.REPLYBOX.PRIVATE_NOTE'
-    );
+    const toggle = wrapper.find(TOGGLE);
+    expect(toggle.text()).toBe('CONVERSATION.REPLYBOX.PRIVATE_NOTE');
+    expect(toggle.attributes('aria-pressed')).toBe('false');
 
-    await wrapper.find(OPEN_NOTE).trigger('click');
+    await toggle.trigger('click');
 
     expect(wrapper.emitted('setReplyMode')).toEqual([
       [REPLY_EDITOR_MODES.NOTE],
     ]);
   });
 
-  it('locks the private note button while the panel is disabled', () => {
-    mountPanel({ mode: REPLY_EDITOR_MODES.REPLY, disabled: true });
-
-    expect(wrapper.find(OPEN_NOTE).attributes('disabled')).toBeDefined();
-  });
-
-  it('marks an open private note and goes back to reply from its close button', async () => {
+  it('turns the private note off from the same button', async () => {
     mountPanel({ mode: REPLY_EDITOR_MODES.NOTE });
 
-    expect(wrapper.find(OPEN_NOTE).exists()).toBe(false);
-    expect(wrapper.find(NOTE_LINE).text()).toBe(
-      'CONVERSATION.REPLYBOX.PRIVATE_NOTE'
-    );
+    const toggle = wrapper.find(TOGGLE);
+    expect(toggle.attributes('aria-pressed')).toBe('true');
 
-    await wrapper.find(BACK_TO_REPLY).trigger('click');
+    await toggle.trigger('click');
 
     expect(wrapper.emitted('setReplyMode')).toEqual([
       [REPLY_EDITOR_MODES.REPLY],
     ]);
   });
 
-  it('shows the note line with no way back when replies are restricted', () => {
-    mountPanel({ mode: REPLY_EDITOR_MODES.REPLY, isReplyRestricted: true });
-
-    expect(wrapper.find(NOTE_LINE).exists()).toBe(true);
-    expect(wrapper.find(BACK_TO_REPLY).exists()).toBe(false);
-    expect(wrapper.find(OPEN_NOTE).exists()).toBe(false);
-  });
-
-  it('locks the close button while the panel is disabled', () => {
+  it('locks the button while the panel is disabled', () => {
     mountPanel({ mode: REPLY_EDITOR_MODES.NOTE, disabled: true });
 
-    expect(wrapper.find(BACK_TO_REPLY).attributes('disabled')).toBeDefined();
+    expect(wrapper.find(TOGGLE).attributes('disabled')).toBeDefined();
+  });
+
+  it('keeps the note on with no way back when replies are restricted', () => {
+    mountPanel({ mode: REPLY_EDITOR_MODES.REPLY, isReplyRestricted: true });
+
+    const toggle = wrapper.find(TOGGLE);
+    expect(toggle.attributes('aria-pressed')).toBe('true');
+    expect(toggle.attributes('disabled')).toBeDefined();
   });
 
   it('keeps the character counter on a public reply', () => {

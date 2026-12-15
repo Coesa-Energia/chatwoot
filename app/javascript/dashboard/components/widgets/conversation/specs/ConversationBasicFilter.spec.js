@@ -41,16 +41,10 @@ vi.mock('dashboard/composables/useSellerMode', () => ({
   SELLER_MODE_SORT_OPTIONS: ['last_activity_at_desc', 'last_activity_at_asc'],
 }));
 
-const quickFilters = [
-  { key: 'unread', icon: 'i-lucide-message-square-dot', label: 'Unread' },
-  { key: 'awaitingReply', icon: 'i-lucide-hourglass', label: 'Awaiting reply' },
-];
-
 const mountFilter = ({ props = {}, status = 'open' } = {}) =>
   mount(ConversationBasicFilter, {
     props: {
       isOnExpandedLayout: false,
-      quickFilters: quickFilters.map(filter => ({ ...filter, active: false })),
       showAdvancedFilter: true,
       ...props,
     },
@@ -77,41 +71,18 @@ const openPopover = async props => {
   return wrapper;
 };
 
-// COESA: one "Filters" button holds the status, the sort, the quick filters, the advanced filter and the layout.
+// COESA: one "Filters" button holds the status, the sort, the advanced filter and the layout
+// (the quick filters sit in the chat list itself).
 describe('ConversationBasicFilter', () => {
   it('keeps everything closed until the Filters button is clicked', async () => {
     const wrapper = mountFilter();
 
-    expect(wrapper.find('[role="switch"]').exists()).toBe(false);
+    const advanced = '[data-testid="chat-list-advanced-filter"]';
+    expect(wrapper.find(advanced).exists()).toBe(false);
 
     await filtersButton(wrapper).trigger('click');
 
-    expect(wrapper.findAll('[role="switch"]')).toHaveLength(2);
-  });
-
-  it('shows each quick filter as a switch and asks the list to toggle it', async () => {
-    const wrapper = await openPopover({
-      quickFilters: [
-        { ...quickFilters[0], active: true },
-        { ...quickFilters[1], active: false },
-      ],
-    });
-    const unread = wrapper.find('[data-testid="quick-filter-unread"]');
-    const awaiting = wrapper.find('[data-testid="quick-filter-awaitingReply"]');
-
-    expect(unread.attributes('aria-checked')).toBe('true');
-    expect(unread.attributes('aria-label')).toBe('Unread');
-    expect(awaiting.attributes('aria-checked')).toBe('false');
-
-    await awaiting.trigger('click');
-
-    expect(wrapper.emitted('toggleQuickFilter')).toEqual([['awaitingReply']]);
-  });
-
-  it('hides the quick filters while an advanced filter or a folder is applied', async () => {
-    const wrapper = await openPopover({ showStatusFilter: false });
-
-    expect(wrapper.find('[role="switch"]').exists()).toBe(false);
+    expect(wrapper.find(advanced).exists()).toBe(true);
   });
 
   it('opens the advanced filter from its entry and closes the popover', async () => {
@@ -122,7 +93,9 @@ describe('ConversationBasicFilter', () => {
       .trigger('click');
 
     expect(wrapper.emitted('openAdvancedFilter')).toHaveLength(1);
-    expect(wrapper.find('[role="switch"]').exists()).toBe(false);
+    expect(
+      wrapper.find('[data-testid="chat-list-advanced-filter"]').exists()
+    ).toBe(false);
   });
 
   it('leaves the advanced filter out when it is not allowed', async () => {
@@ -147,14 +120,6 @@ describe('ConversationBasicFilter', () => {
   describe('active look of the Filters button', () => {
     it('stays neutral on the default list', () => {
       expect(filtersButton(mountFilter()).attributes('color')).toBe('slate');
-    });
-
-    it('takes the brand colour while a quick filter is on', () => {
-      const wrapper = mountFilter({
-        props: { quickFilters: [{ ...quickFilters[0], active: true }] },
-      });
-
-      expect(filtersButton(wrapper).attributes('color')).toBe('blue');
     });
 
     it('takes the brand colour for a status other than open', () => {

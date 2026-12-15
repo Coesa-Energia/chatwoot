@@ -32,16 +32,17 @@ module ConversationFinder::QuickFilters
     )
   end
 
-  # Same definition of "unread" as Conversation#unread_messages: incoming messages created after the
-  # agent last saw the conversation (every incoming message when the agent never opened it).
+  # Same definition of "unread" as Message.counts_as_unread: customer messages and private notes
+  # created after the agent last saw the conversation (all of them when the agent never opened it).
   def filter_by_unread
     return unless ActiveModel::Type::Boolean.new.cast(params[:unread])
 
     @conversations = @conversations.where(
       'EXISTS (SELECT 1 FROM messages WHERE messages.conversation_id = conversations.id ' \
-      'AND messages.account_id = conversations.account_id AND messages.message_type = :incoming ' \
+      'AND messages.account_id = conversations.account_id ' \
+      'AND (messages.message_type = :incoming OR (messages.message_type = :outgoing AND messages.private = TRUE)) ' \
       'AND (conversations.agent_last_seen_at IS NULL OR messages.created_at > conversations.agent_last_seen_at))',
-      incoming: Message.message_types[:incoming]
+      incoming: Message.message_types[:incoming], outgoing: Message.message_types[:outgoing]
     )
   end
 

@@ -69,8 +69,8 @@ const noteHeaderClass = computed(() =>
 
 const automationBadgeClass = computed(() =>
   isReceivedNote.value
-    ? 'bg-n-slate-9 text-white dark:text-n-slate-1'
-    : 'bg-n-amber-9 text-n-amber-12 dark:text-n-amber-3'
+    ? 'bg-n-alpha-2 text-n-slate-11'
+    : 'bg-n-amber-4 text-n-amber-11'
 );
 
 const emailMetaClass = computed(() =>
@@ -110,6 +110,9 @@ const flexOrientationClass = computed(() => {
   return map[orientation.value];
 });
 
+const PRIVATE_NOTE_EDGE_CLASS =
+  'ring-[0.5px] ring-n-strong shadow-[inset_0_1px_0_rgb(255_255_255/0.9),0_1px_2px_rgb(0_0_0/0.05),0_6px_20px_-6px_rgb(0_0_0/0.14)] dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_1px_2px_rgb(0_0_0/0.2),0_6px_20px_-6px_rgb(0_0_0/0.45)]';
+
 const RECEIVED_NOTE_CLASS =
   'bg-n-slate-3 text-n-slate-12 [&_.prosemirror-mention-node]:font-semibold';
 
@@ -118,20 +121,11 @@ const messageClass = computed(() => {
     isReceivedNote.value ? RECEIVED_NOTE_CLASS : varaintBaseMap[variant.value],
   ];
 
-  // Never confused with a message the customer receives: accent bar + outline, stronger for automations.
+  // Apple-style edge instead of the old side bar: a half-pixel translucent hairline, a thin
+  // light on the top edge and a soft two-layer shadow. The lock header keeps it apart from
+  // a message the customer receives.
   if (isPrivateNote.value) {
-    let accentClass = isAutomatedNote.value
-      ? 'border-n-amber-10 outline-n-amber-8'
-      : 'border-n-amber-9 outline-n-amber-6';
-    if (isReceivedNote.value) {
-      accentClass = isAutomatedNote.value
-        ? 'border-n-slate-10 outline-n-slate-7'
-        : 'border-n-slate-9 outline-n-slate-6';
-    }
-    classToApply.push(
-      'border-s-4 outline outline-1 -outline-offset-1',
-      accentClass
-    );
+    classToApply.push(PRIVATE_NOTE_EDGE_CLASS);
   }
 
   if (variant.value !== MESSAGE_VARIANTS.ACTIVITY) {
@@ -199,7 +193,7 @@ const replyToPreview = computed(() => {
       </span>
       <span
         v-if="isAutomatedNote"
-        class="inline-flex items-center gap-1 px-1.5 rounded-md font-semibold"
+        class="inline-flex items-center gap-1 px-1.5 rounded-md font-medium"
         :class="automationBadgeClass"
         data-testid="private-note-automation-badge"
       >

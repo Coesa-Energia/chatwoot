@@ -5,6 +5,8 @@ import { useI18n } from 'vue-i18n';
 const props = defineProps({
   count: { type: Number, required: true },
   alignBottom: { type: Boolean, default: false },
+  // COESA: amber when the unread message is a private note (agent, bot or automation).
+  note: { type: Boolean, default: false },
 });
 
 const { t } = useI18n();
@@ -18,9 +20,11 @@ const displayCount = computed(() =>
   <!-- Same look as the sidebar and "Archived" badges; dark text keeps AA on the lighter dark-mode green. -->
   <span
     v-if="count > 0"
-    class="bg-n-brand rounded-full h-5 min-w-5 px-1.5 w-fit font-semibold text-xs leading-3 text-white dark:text-n-slate-1 inline-grid place-items-center flex-shrink-0 tabular-nums"
+    class="rounded-full h-5 min-w-5 px-1.5 w-fit font-semibold text-xs leading-3 inline-grid place-items-center flex-shrink-0 tabular-nums"
     :class="{
       'mb-0.5': alignBottom,
+      'bg-n-brand text-white dark:text-n-slate-1': !note,
+      'bg-n-amber-9 text-n-amber-12 dark:text-n-amber-1': note,
     }"
   >
     {{ displayCount }}

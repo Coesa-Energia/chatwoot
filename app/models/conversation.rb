@@ -207,8 +207,9 @@ class Conversation < ApplicationRecord
     assignee_last_seen_at.present? ? messages.created_since(assignee_last_seen_at) : messages
   end
 
+  # COESA: besides customer messages, private notes (agents, bots) count as unread too.
   def unread_incoming_messages
-    unread_messages.where(account_id: account_id).incoming.last(10)
+    unread_messages.where(account_id: account_id).counts_as_unread.last(10)
   end
 
   def cached_label_list_array
@@ -252,7 +253,10 @@ class Conversation < ApplicationRecord
   def self.unread_messages_condition(messages, conversations)
     messages[:conversation_id].eq(conversations[:id])
                               .and(messages[:account_id].eq(conversations[:account_id]))
-                              .and(messages[:message_type].eq(Message.message_types[:incoming]))
+                              .and(
+                                messages[:message_type].eq(Message.message_types[:incoming])
+                                  .or(messages[:message_type].eq(Message.message_types[:outgoing]).and(messages[:private].eq(true)))
+                              )
                               .and(
                                 conversations[:agent_last_seen_at].eq(nil)
                                   .or(messages[:created_at].gt(conversations[:agent_last_seen_at]))
