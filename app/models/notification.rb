@@ -103,6 +103,8 @@ class Notification < ApplicationRecord
     i18n_key = notification_title_map[notification_type]
     return '' unless i18n_key
 
+    i18n_key = 'notifications.notification_title.private_note' if private_note?
+
     if notification_type == 'conversation_creation'
       I18n.t(i18n_key, display_id: conversation.display_id, inbox_name: primary_actor.inbox.name)
     elsif %w[conversation_assignment assigned_conversation_new_message participating_conversation_new_message
@@ -132,6 +134,11 @@ class Notification < ApplicationRecord
   end
 
   private
+
+  # COESA: nota interna avisa com título próprio; menção continua com o dela.
+  def private_note?
+    notification_type.end_with?('conversation_new_message') && secondary_actor.try(:private)
+  end
 
   def message_body(actor)
     sender_name = sender_name(actor)

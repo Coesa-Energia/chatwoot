@@ -159,7 +159,7 @@ describe NotificationListener do
       expect(first_agent.notifications.first.notification_type).to eq('conversation_mention')
     end
 
-    it 'will not create new message notifications for private messages without mentions' do
+    it 'notifies the assignee once about a private message without mentions' do
       create(:inbox_member, user: first_agent, inbox: inbox)
       conversation.update(assignee: first_agent)
       # participants is created by async job. so creating it directly for testcase
@@ -177,7 +177,7 @@ describe NotificationListener do
       listener.message_created(event)
 
       expect(conversation.conversation_participants.map(&:user)).to include(first_agent)
-      expect(first_agent.notifications.count).to eq(0)
+      expect(first_agent.notifications.pluck(:notification_type)).to eq(['assigned_conversation_new_message'])
     end
   end
 

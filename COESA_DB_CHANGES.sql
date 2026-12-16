@@ -525,3 +525,11 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- SELECT version FROM schema_migrations WHERE version = '20261216120000';
 -- SELECT id, name, internal, team_ids FROM portals;
 -- SELECT settings->'sidebar_sections' FROM accounts WHERE id = 1;
+
+
+-- =====================================================================================
+-- 16/12/2026 - NOTAS INTERNAS NAS NOTIFICACOES
+--              Branch coesa/nota-interna-notificacao
+-- =====================================================================================
+-- Sem migration e sem mudanca de dados. A partir do deploy, notas internas criam linhas em notifications
+--   (tipos 3 e 5) para o responsavel e os participantes da conversa, menos quem escreveu.

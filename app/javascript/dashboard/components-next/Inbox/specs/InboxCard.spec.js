@@ -49,6 +49,18 @@ describe('InboxCard', () => {
     expect(messageText(wrapper)).toBe('Hello there');
   });
 
+  it('shows an internal note in its own box with the author in the header', () => {
+    const wrapper = mountCard({ secondaryActor: { private: true } });
+    const note = wrapper.get('[data-testid="inbox-card-private-note"]');
+
+    expect(note.find('.i-lucide-lock').exists()).toBe(true);
+    expect(note.find('.bg-n-iris-10').exists()).toBe(true);
+    expect(messageText(wrapper)).toBe('Hello there');
+    expect(
+      mountCard().find('[data-testid="inbox-card-private-note"]').exists()
+    ).toBe(false);
+  });
+
   it('emphasises only the text before the first colon', () => {
     const wrapper = mountCard({ pushMessageBody: 'Jane Doe: Meet at 10:30' });
 
