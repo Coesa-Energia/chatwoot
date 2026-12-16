@@ -7,12 +7,6 @@ describe Messages::NewMessageNotificationService do
       expect(NotificationBuilder).not_to receive(:new)
       described_class.new(message: message).perform
     end
-
-    it 'will not create any notifications for private messages' do
-      message = build(:message, message_type: :outgoing, private: true)
-      expect(NotificationBuilder).not_to receive(:new)
-      described_class.new(message: message).perform
-    end
   end
 
   context 'when message is notifiable' do
@@ -54,6 +48,13 @@ describe Messages::NewMessageNotificationService do
                                                          account: account, primary_actor: message.conversation,
                                                          secondary_actor: message)).not_to exist
       end
+    end
+
+    it 'notifies the others about an internal note, but not who wrote it' do
+      message = create(:message, conversation: conversation, account: account, sender: participating_agent_1, message_type: :outgoing, private: true)
+      described_class.new(message: message).perform
+
+      expect(Notification.where(secondary_actor: message).map(&:user)).to contain_exactly(assignee, participating_agent_2)
     end
 
     context 'when message is created by a contact' do

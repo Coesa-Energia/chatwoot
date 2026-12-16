@@ -13,8 +13,9 @@ module MessageFilterHelpers
     incoming? || outgoing? || template?
   end
 
+  # COESA: notas internas também avisam o responsável e os participantes (menos quem escreveu).
   def notifiable?
-    (incoming? || outgoing?) && !private?
+    incoming? || outgoing?
   end
 
   def conversation_transcriptable?

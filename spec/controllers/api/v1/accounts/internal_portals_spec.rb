@@ -51,9 +51,11 @@ RSpec.describe 'Internal portals', type: :request do
   it 'is never served on the internet' do
     paths = ["/hc/#{support_wiki.slug}/en", "/hc/#{support_wiki.slug}/articles/#{article.slug}", "/hc/#{support_wiki.slug}/en/articles.json",
              "/hc/#{support_wiki.slug}/sitemap.xml"]
-    paths.each do |path|
-      get path
-      expect(response).to have_http_status(:not_found), path
+    with_modified_env(FRONTEND_URL: 'http://www.example.com') do
+      paths.each do |path|
+        get path
+        expect(response).to have_http_status(:not_found), path
+      end
     end
   end
 

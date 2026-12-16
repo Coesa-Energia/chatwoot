@@ -51,6 +51,14 @@ has been assigned to you"
       expect(notification.push_message_title).to eq "A new message is created in conversation (##{notification.primary_actor.display_id})"
     end
 
+    it 'names the internal note in the title' do
+      message = create(:message, sender: create(:user), private: true, message_type: :outgoing)
+      notification = create(:notification, notification_type: 'assigned_conversation_new_message', primary_actor: message.conversation,
+                                           secondary_actor: message)
+
+      expect(notification.push_message_title).to eq "New internal note in conversation (##{notification.primary_actor.display_id})"
+    end
+
     it 'returns appropriate title suited for the notification type participating_conversation_new_message' do
       message = create(:message, sender: create(:user), content: Faker::Lorem.paragraphs(number: 2))
       notification = create(:notification, notification_type: 'participating_conversation_new_message', primary_actor: message.conversation,

@@ -94,6 +94,17 @@ const messageParts = computed(() => {
   return { senderLabel, message: body.slice(senderLabel.length) };
 });
 
+// COESA: an internal note gets the same lock header and gray box it has in the conversation.
+const isPrivateNote = computed(() =>
+  Boolean(props.inboxItem?.secondaryActor?.private)
+);
+const noteTitle = computed(() => {
+  const author = messageParts.value.senderLabel.replace(/:$/, '');
+  return author
+    ? t('CONVERSATION.PRIVATE_NOTE_HEADER.TITLE_WITH_AUTHOR', { author })
+    : t('CONVERSATION.PRIVATE_NOTE_HEADER.TITLE');
+});
+
 const notificationDetails = computed(() => {
   const type = props.inboxItem?.notificationType?.toUpperCase() || '';
   const [icon = '', color = 'text-n-blue-11'] =
@@ -162,7 +173,26 @@ onBeforeMount(contextMenuActions.close);
         rounded-full
         class="mt-1"
       />
-      <p class="mb-0 line-clamp-2">
+      <div
+        v-if="isPrivateNote"
+        class="flex-1 min-w-0 px-3 py-2 rounded-2xl ltr:rounded-tl-md rtl:rounded-tr-md bg-n-slate-3 ring-[0.5px] ring-n-strong"
+        data-testid="inbox-card-private-note"
+      >
+        <div
+          class="flex items-center gap-1.5 mb-1 text-xs font-medium text-n-slate-11"
+        >
+          <span
+            v-if="isUnread"
+            class="flex-shrink-0 w-2 h-2 rounded-full bg-n-iris-10"
+          />
+          <span class="i-lucide-lock size-3.5 shrink-0" />
+          <span class="min-w-0 truncate">{{ noteTitle }}</span>
+        </div>
+        <p class="mb-0 line-clamp-2" :class="messageClasses.normal">
+          {{ messageParts.message }}
+        </p>
+      </div>
+      <p v-else class="mb-0 line-clamp-2">
         <template v-if="isUnread">
           <span
             class="inline-flex flex-shrink-0 w-2 h-2 mb-px rounded-full bg-n-iris-10 ltr:mr-1 rtl:ml-1"
