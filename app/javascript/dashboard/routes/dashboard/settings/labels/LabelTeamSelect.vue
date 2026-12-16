@@ -3,8 +3,10 @@ import { computed, onMounted, watch } from 'vue';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { useAdmin } from 'dashboard/composables/useAdmin';
 
-// Time dono da etiqueta. Administrador pode deixar global (null);
-// gerente com label_manage só escolhe entre os próprios times.
+defineProps({ help: { type: String, default: '' } });
+
+// Time dono da etiqueta ou da resposta pronta. Administrador pode deixar global (null);
+// os demais só escolhem entre os próprios times.
 const teamId = defineModel({ type: Number, default: null });
 
 const store = useStore();
@@ -49,7 +51,7 @@ onMounted(() => {
       </select>
     </label>
     <p class="mt-1 mb-3 text-body-small text-n-slate-11">
-      {{ $t('LABEL_MGMT.FORM.TEAM.HELP') }}
+      {{ help || $t('LABEL_MGMT.FORM.TEAM.HELP') }}
     </p>
   </div>
 </template>

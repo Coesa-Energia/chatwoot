@@ -52,7 +52,8 @@ const actions = {
   getCannedResponse: async function getCannedResponse({ commit }) {
     commit(types.default.SET_CANNED_UI_FLAG, { fetchingList: true });
     try {
-      const response = await CannedResponseAPI.get(true);
+      // Sem cache: a lista depende dos times do usuário, e a chave do cache é da conta inteira.
+      const response = await CannedResponseAPI.get();
       commit(types.default.SET_CANNED, response.data);
       commit(types.default.SET_CANNED_UI_FLAG, { fetchingList: false });
     } catch (error) {

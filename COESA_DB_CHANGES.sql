@@ -533,3 +533,18 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 -- =====================================================================================
 -- Sem migration e sem mudanca de dados. A partir do deploy, notas internas criam linhas em notifications
 --   (tipos 3 e 5) para o responsavel e os participantes da conversa, menos quem escreveu.
+
+-- =====================================================================================
+-- 16/12/2026 - RESPOSTAS PRONTAS POR TIME
+--              Branch coesa/respostas-por-time
+-- =====================================================================================
+-- Migration 20261216150000_add_team_id_to_canned_responses: coluna nova canned_responses.team_id (bigint, nula)
+--   + indice. Nula = todos veem (todas as atuais continuam assim, pois nao ha registro de quem as criou).
+--   Resposta nova entra no time de quem criou; apagar um time deixa as respostas dele visiveis para todos.
+--   O atalho passa a ser unico por time (dois times podem usar o mesmo).
+--   Rollback: a coluna pode ficar (a imagem antiga ignora).
+-- Conferir depois do deploy:
+-- SELECT c.id, c.short_code, COALESCE(t.name, '(todos)') AS time
+--   FROM canned_responses c LEFT JOIN teams t ON t.id = c.team_id WHERE c.account_id = 1 ORDER BY 3, 2;
+-- Passar respostas antigas para um time (ex.: vendas, id 1), depois de conferir a lista:
+-- UPDATE canned_responses SET team_id = 1, updated_at = now() WHERE account_id = 1 AND id IN (10, 11);

@@ -160,4 +160,87 @@ RSpec.describe 'Canned Responses API', type: :request do
       end
     end
   end
+
+  describe 'team visibility' do
+    let(:agent) { create(:user, account: account, role: :agent) }
+    let(:teamless_agent) { create(:user, account: account, role: :agent) }
+    let(:admin) { create(:user, account: account, role: :administrator) }
+    let(:sales) { create(:team, account: account, name: 'vendas') }
+    let(:support) { create(:team, account: account, name: 'suporte') }
+    let(:url) { "/api/v1/accounts/#{account.id}/canned_responses" }
+
+    before do
+      create(:team_member, team: sales, user: agent)
+      create(:canned_response, account: account, team: sales, short_code: 'venda')
+      create(:canned_response, account: account, team: support, short_code: 'ajuda')
+    end
+
+    def codes_for(user, params = {})
+      get url, params: params, headers: user.create_new_auth_token, as: :json
+      response.parsed_body.pluck('short_code')
+    end
+
+    def create_as(user, params)
+      post url, params: { canned_response: { short_code: 'nova', content: 'oi' }.merge(params) },
+                headers: user.create_new_auth_token, as: :json
+    end
+
+    it 'lists the responses without team plus the ones of the own teams' do
+      expect(codes_for(agent)).to contain_exactly('name-short-code', 'venda')
+      expect(codes_for(teamless_agent)).to contain_exactly('name-short-code')
+      expect(codes_for(admin)).to contain_exactly('name-short-code', 'venda', 'ajuda')
+    end
+
+    it 'does not find responses of other teams in the search' do
+      get url, params: { search: 'ajuda' }, headers: agent.create_new_auth_token
+
+      expect(response.parsed_body).to be_empty
+    end
+
+    it 'assigns the team of the creator' do
+      create_as(agent, team_id: nil)
+
+      expect(CannedResponse.find_by(short_code: 'nova').team).to eq(sales)
+    end
+
+    it 'keeps the response for everyone when the creator has no team' do
+      create_as(teamless_agent, {})
+
+      expect(response).to have_http_status(:success)
+      expect(CannedResponse.find_by(short_code: 'nova').team_id).to be_nil
+    end
+
+    it 'does not let an agent create for another team' do
+      create_as(agent, team_id: support.id)
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'lets an administrator with a team create for everyone' do
+      create(:team_member, team: sales, user: admin)
+      create_as(admin, team_id: nil)
+
+      expect(CannedResponse.find_by(short_code: 'nova').team_id).to be_nil
+    end
+
+    it 'lets an administrator move a response to a team' do
+      canned_response = account.canned_responses.find_by(short_code: 'name-short-code')
+      patch "#{url}/#{canned_response.id}", params: { canned_response: { team_id: support.id } },
+                                            headers: admin.create_new_auth_token, as: :json
+
+      expect(canned_response.reload.team).to eq(support)
+    end
+
+    it 'lets two teams use the same short code' do
+      create_as(agent, short_code: 'ajuda')
+
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'makes the responses visible to everyone when the team is deleted' do
+      support.destroy!
+
+      expect(codes_for(teamless_agent)).to contain_exactly('name-short-code', 'ajuda')
+    end
+  end
 end
