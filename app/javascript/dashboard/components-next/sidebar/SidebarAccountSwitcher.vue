@@ -112,7 +112,9 @@ const emitNewAccount = () => {
             :variant="brandDisplay === 'logo' ? 'main' : 'text'"
             :height="logoHeight"
             :max-width="
-              brandDisplay === 'logo_name_inline' ? 'max-w-[5rem]' : undefined
+              brandDisplay === 'logo_name_inline'
+                ? 'max-w-[5rem]'
+                : 'max-w-full'
             "
           />
           <span
