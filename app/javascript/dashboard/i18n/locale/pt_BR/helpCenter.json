@@ -341,8 +341,8 @@
       }
     },
     "TABLE": {
-      "LOADING_MESSAGE": "Carregando artigos...",
       "404": "Nenhum artigo corresponde à sua pesquisa 🔍",
+      "LOADING_MESSAGE": "Carregando artigos...",
       "NO_ARTICLES": "Não há artigos disponíveis",
       "HEADERS": {
         "TITLE": "Título",
@@ -1125,6 +1125,20 @@
       "FROM_DOCUMENT": "A partir do documento",
       "NO_CONTENT": "Nenhum conteúdo gerado disponível. Envie um documento PDF para começar.",
       "LOADING": "Carregando conteúdo gerado..."
+    },
+    "PORTAL_VISIBILITY": {
+      "TITLE": "Quem pode ver",
+      "INTERNAL": {
+        "LABEL": "Wiki interna",
+        "ON": "Só a equipe lê, dentro do painel. Não existe página na internet.",
+        "OFF": "Desligado: este portal é um site público, qualquer pessoa com o link pode ler."
+      },
+      "TEAMS": {
+        "LABEL": "Times que podem ler",
+        "EVERYONE": "Nenhum time marcado: toda a equipe pode ler.",
+        "SELECTED": "Só os times marcados leem. Administradores e quem edita a Central de Ajuda veem tudo."
+      },
+      "SAVE": "Salvar quem pode ver"
     }
   }
 }

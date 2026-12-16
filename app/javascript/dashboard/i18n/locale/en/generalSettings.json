@@ -205,6 +205,19 @@
       "FEATURES": {
         "INBOUND_EMAIL_ENABLED": "Conversation continuity with emails is enabled for your account.",
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "You can receive emails in your custom domain now."
+      },
+      "SIDEBAR_SECTIONS": {
+        "TITLE": "Side menu",
+        "NOTE": "Choose where each page shows up in the menu, for everyone on the account. If none is left in \"More\", it disappears. Hiding only removes it from the menu: nothing is deleted.",
+        "PLACEMENTS": {
+          "MENU": "In the main menu",
+          "MORE": "Inside \"More\"",
+          "HIDDEN": "Hidden"
+        },
+        "API": {
+          "SUCCESS": "Menu updated",
+          "ERROR": "Could not update the menu"
+        }
       }
     },
     "UPDATE_CHATWOOT": "An update {latestChatwootVersion} for Chatwoot is available. Please update your instance.",

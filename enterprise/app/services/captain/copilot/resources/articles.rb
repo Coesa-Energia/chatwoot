@@ -15,7 +15,7 @@ class Captain::Copilot::Resources::Articles < Captain::Copilot::Resources::BaseR
   def scope
     raise ArgumentError, 'You do not have permission to view help center articles' unless readable?
 
-    @account.articles
+    @account.articles.where(portal_id: Portal.readable_by(account: @account, user: @user).select(:id))
   end
 
   def filter(relation, filters)

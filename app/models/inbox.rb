@@ -62,6 +62,7 @@ class Inbox < ApplicationRecord
 
   belongs_to :account
   belongs_to :portal, optional: true
+  validate -> { errors.add(:portal_id, 'is an internal wiki') if portal&.internal? }, if: :will_save_change_to_portal_id?
 
   belongs_to :channel, polymorphic: true, dependent: :destroy
 

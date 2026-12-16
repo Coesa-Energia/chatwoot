@@ -1,4 +1,14 @@
 class PortalPolicy < ApplicationPolicy
+  # Quem edita a Central de Ajuda vê todos os portais; os demais, só os que podem ler.
+  class Scope < ApplicationPolicy::Scope
+    def resolve
+      return scope.none if account_user.nil?
+      return scope if ArticlePolicy.new(user_context, Article).update?
+
+      scope.readable_by_teams(user.teams.where(account_id: account.id).pluck(:id))
+    end
+  end
+
   def index?
     @account.users.include?(@user)
   end

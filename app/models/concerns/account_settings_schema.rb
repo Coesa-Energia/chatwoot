@@ -4,6 +4,10 @@ module AccountSettingsSchema
   CAPTAIN_MODEL_PROPERTIES = Llm::Models.model_feature_keys.index_with { { 'type': %w[string null] } }.freeze
   CAPTAIN_FEATURE_PROPERTIES = Llm::Models.feature_keys.index_with { { 'type': %w[boolean null] } }.freeze
 
+  # Páginas que o administrador põe no menu, no "Mais" ou esconde (ver components-next/sidebar/moreGroup.js).
+  SIDEBAR_SECTIONS = %w[Companies Reports Campaigns Captain Portals].freeze
+  SIDEBAR_SECTION_PROPERTIES = SIDEBAR_SECTIONS.index_with { { 'type': 'string', 'enum': %w[menu more hidden] } }.freeze
+
   SETTINGS_PARAMS_SCHEMA = {
     'type': 'object',
     'properties':
@@ -17,6 +21,7 @@ module AccountSettingsSchema
         'auto_resolve_label': { 'type': %w[string null] },
         'enforce_mfa': { 'type': %w[boolean null] },
         'seller_mode': { 'type': %w[boolean null] },
+        'sidebar_sections': { 'type': %w[object null], 'properties': SIDEBAR_SECTION_PROPERTIES, 'additionalProperties': false },
         'keep_pending_on_bot_failure': { 'type': %w[boolean null] },
         'captain_auto_resolve_mode': { 'type': %w[string null], 'enum': ['evaluated', 'legacy', 'disabled', nil] },
         'conversation_required_attributes': {

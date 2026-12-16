@@ -56,6 +56,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // An internal wiki has no public page to preview.
+  isInternal: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits(['goBack', 'previewArticle', 'showDiff']);
@@ -304,6 +309,7 @@ const onDraftFailed = error => {
       </span>
       <div class="relative flex items-center gap-2">
         <Button
+          v-if="!isInternal"
           :label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.PREVIEW')"
           color="slate"
           size="sm"

@@ -17,6 +17,7 @@ import BuildInfo from './components/BuildInfo.vue';
 import AccountDelete from './components/AccountDelete.vue';
 import AudioTranscription from './components/AudioTranscription.vue';
 import SellerModeSetting from './components/SellerModeSetting.vue';
+import SidebarSectionsSetting from './components/SidebarSectionsSetting.vue';
 import SectionLayout from './components/SectionLayout.vue';
 
 export default {
@@ -29,6 +30,7 @@ export default {
     AccountDelete,
     AudioTranscription,
     SellerModeSetting,
+    SidebarSectionsSetting,
     SectionLayout,
     WithLabel,
     NextInput,
@@ -255,6 +257,7 @@ export default {
     </div>
     <AccountBranding v-if="!uiFlags.isFetchingItem" />
     <SellerModeSetting v-if="!uiFlags.isFetchingItem" />
+    <SidebarSectionsSetting v-if="!uiFlags.isFetchingItem" />
     <AudioTranscription v-if="showAudioTranscriptionConfig" />
     <AccountId />
     <div v-if="!uiFlags.isFetchingItem && isOnChatwootCloud">

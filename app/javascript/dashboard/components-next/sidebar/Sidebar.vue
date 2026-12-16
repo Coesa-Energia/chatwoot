@@ -44,7 +44,7 @@ const emit = defineEmits([
   'closeMobileSidebar',
 ]);
 
-const { accountScopedRoute, isOnChatwootCloud } = useAccount();
+const { accountScopedRoute, isOnChatwootCloud, currentAccount } = useAccount();
 const { isEnterprise } = useConfig();
 const store = useStore();
 
@@ -958,11 +958,15 @@ const visibleMenuItems = computed(() =>
 // COESA: seller mode filters by the original names first, then the rarely used
 // sections are grouped under "More" to keep the menu short.
 const menuItems = computed(() =>
-  groupRarelyUsedSections(visibleMenuItems.value, {
-    name: 'More',
-    label: t('SIDEBAR.MORE'),
-    icon: 'i-lucide-layout-grid',
-  })
+  groupRarelyUsedSections(
+    visibleMenuItems.value,
+    {
+      name: 'More',
+      label: t('SIDEBAR.MORE'),
+      icon: 'i-lucide-layout-grid',
+    },
+    currentAccount.value?.settings?.sidebar_sections
+  )
 );
 </script>
 

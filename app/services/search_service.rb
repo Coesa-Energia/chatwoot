@@ -214,7 +214,8 @@ class SearchService
 
   def filter_articles
     can_manage = ArticlePolicy.new({ user: current_user, account: current_account, account_user: account_user }, Article).update?
-    articles_query = current_account.articles.visible_to(can_manage).text_search(search_query)
+    readable_portals = Portal.readable_by(account: current_account, user: current_user)
+    articles_query = current_account.articles.where(portal_id: readable_portals.select(:id)).visible_to(can_manage).text_search(search_query)
     articles_query = apply_time_filter(articles_query, 'updated_at') if current_account.feature_enabled?('advanced_search')
 
     @articles = articles_query.page(params[:page]).per(15)

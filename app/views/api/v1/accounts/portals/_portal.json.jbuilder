@@ -7,6 +7,8 @@ json.name portal.name
 json.page_title portal.page_title
 json.slug portal.slug
 json.archived portal.archived
+json.internal portal.internal
+json.team_ids portal.team_ids
 json.account_id portal.account_id
 
 json.config do

@@ -511,3 +511,17 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 --    WHERE id = 1 AND NOT ('conversation_transfer' = ANY(permissions));
 -- Dados (04/12, a pedido): apagada a automation_rules id 1 "Atribuicao Caixa de Cobrancas" (apontava para a
 --   caixa 14, que nao existe mais).
+
+-- =====================================================================================
+-- 16/12/2026 - WIKI INTERNA POR TIME + MENU LATERAL CONFIGURAVEL
+--              Branch coesa/wiki-e-menu
+-- =====================================================================================
+-- Migration 20261216120000_add_internal_access_to_portals: portals.internal (boolean, default false, not null) e
+--   portals.team_ids (bigint[], default {}, not null). Interno = fora da internet, lido so no painel;
+--   team_ids vazio = toda a equipe. Ao virar interno, o portal e desligado das caixas (inboxes.portal_id = NULL).
+-- accounts.settings ganha a chave opcional sidebar_sections ({"Campaigns": "menu" | "more" | "hidden", ...}).
+--   Sem a chave, o menu fica como antes. Sem mudanca de dados.
+-- Conferir depois do deploy:
+-- SELECT version FROM schema_migrations WHERE version = '20261216120000';
+-- SELECT id, name, internal, team_ids FROM portals;
+-- SELECT settings->'sidebar_sections' FROM accounts WHERE id = 1;

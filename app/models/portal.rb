@@ -9,10 +9,12 @@
 #  custom_domain         :string
 #  header_text           :text
 #  homepage_link         :string
+#  internal              :boolean          default(FALSE), not null
 #  name                  :string           not null
 #  page_title            :string
 #  slug                  :string           not null
 #  ssl_settings          :jsonb            not null
+#  team_ids              :bigint           default([]), not null, is an Array
 #  created_at            :datetime         not null
 #  updated_at            :datetime         not null
 #  account_id            :integer          not null
@@ -52,7 +54,23 @@ class Portal < ApplicationRecord
                  schema: PortalConfigSchema::CONFIG_PARAMS_SCHEMA,
                  attribute_resolver: ->(record) { record.config }
 
+  validate :teams_belong_to_account, if: :will_save_change_to_team_ids?
+  # Uma wiki interna não pode alimentar o widget nem os links enviados ao cliente.
+  after_save :disconnect_inboxes, if: -> { internal? && saved_change_to_internal? }
+
   scope :active, -> { where(archived: false) }
+  # Portais que existem na internet (/hc/...); os internos só abrem dentro do painel.
+  scope :public_site, -> { where(internal: false) }
+  # O que um agente sem permissão de edição lê: públicos, internos de toda a equipe e os dos times dele.
+  scope :readable_by_teams, lambda { |team_ids|
+    where(internal: false).or(where(team_ids: [])).or(where('portals.team_ids && ARRAY[?]::bigint[]', team_ids.presence || [0]))
+  }
+
+  # Portais que o usuário pode ler dentro do painel (busca, Copilot e API usam a mesma regra).
+  def self.readable_by(account:, user:)
+    user_context = { user: user, account: account, account_user: account.account_users.find_by(user_id: user.id) }
+    PortalPolicy::Scope.new(user_context, account.portals).resolve
+  end
 
   # Analytics id fields and the format each must match. Formats keep values safe to
   # interpolate into markup. Add a provider here and its snippet in _portal_analytics.html.erb.
@@ -167,6 +185,15 @@ class Portal < ApplicationRecord
   end
 
   private
+
+  def disconnect_inboxes
+    inboxes.find_each { |inbox| inbox.update!(portal: nil) }
+  end
+
+  def teams_belong_to_account
+    self.team_ids = team_ids.compact.uniq
+    errors.add(:team_ids, 'must belong to the account') if (team_ids - account.teams.pluck(:id)).any?
+  end
 
   def normalize_config
     self.config = persisted_config.merge((config || {}).deep_stringify_keys)

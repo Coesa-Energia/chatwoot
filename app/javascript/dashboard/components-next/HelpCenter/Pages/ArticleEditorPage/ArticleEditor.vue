@@ -5,13 +5,13 @@ import { onBeforeRouteLeave } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { ARTICLE_EDITOR_MENU_OPTIONS } from 'dashboard/constants/editor';
-import MessageFormatter from 'shared/helpers/MessageFormatter.js';
 
 import HelpCenterLayout from 'dashboard/components-next/HelpCenter/HelpCenterLayout.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import FullEditor from 'dashboard/components/widgets/WootWriter/FullEditor.vue';
 import ArticleEditorHeader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorHeader.vue';
 import ArticleEditorControls from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorControls.vue';
+import ArticleReader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleReader.vue';
 import ArticleDiffPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleDiffPanel.vue';
 
 const props = defineProps({
@@ -28,6 +28,10 @@ const props = defineProps({
     default: false,
   },
   readOnly: {
+    type: Boolean,
+    default: false,
+  },
+  isInternal: {
     type: Boolean,
     default: false,
   },
@@ -52,11 +56,6 @@ const effectiveTitle = () =>
   props.article?.draftTitle ?? props.article?.title ?? '';
 const effectiveContent = () =>
   props.article?.draftContent ?? props.article?.content ?? '';
-
-// Readers see the live version, never the staged draft.
-const readOnlyContent = computed(
-  () => new MessageFormatter(props.article?.content ?? '').formattedMessage
-);
 
 const hasPendingChanges = computed(
   () => props.article?.draftTitle != null || props.article?.draftContent != null
@@ -225,6 +224,7 @@ const handleCreateArticle = event => {
         :has-pending-uploads="hasPendingUploads"
         :ai-only="article.aiOnly"
         :read-only="readOnly"
+        :is-internal="isInternal"
         @go-back="onClickGoBack"
         @preview-article="previewArticle"
         @show-diff="diffPanelRef?.open()"
@@ -236,15 +236,8 @@ const handleCreateArticle = event => {
       />
     </template>
     <template v-if="readOnly" #content>
-      <div class="flex flex-col gap-6 px-4 pb-10">
-        <h1 class="text-[32px] leading-[48px] font-medium text-n-slate-12">
-          {{ article.title }}
-        </h1>
-        <div
-          v-dompurify-html="readOnlyContent"
-          class="prose prose-sm max-w-none break-words text-n-slate-12"
-        />
-      </div>
+      <!-- Readers see the live version, never the staged draft. -->
+      <ArticleReader :title="article.title" :content="article.content" />
     </template>
     <template v-else #content>
       <div class="flex flex-col gap-3 pl-4 mb-3 rtl:pr-3 rtl:pl-0">
