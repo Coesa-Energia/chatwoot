@@ -990,14 +990,17 @@ const menuItems = computed(() =>
   >
     <section
       class="grid"
-      :class="isEffectivelyCollapsed ? 'mt-3 mb-6 gap-4' : 'mt-1 mb-4 gap-2'"
+      :class="isEffectivelyCollapsed ? 'mt-3 mb-6' : 'mt-2 mb-4'"
     >
+      <!-- COESA: the menu toggle lives here since the top bar was removed (desktop only).
+           Open: the logo and the toggle share one row, so the toggle never sits over the logo. -->
       <div
         class="flex gap-2 items-center min-w-0"
-        :class="{
-          'justify-center px-1': isEffectivelyCollapsed,
-          'px-2': !isEffectivelyCollapsed,
-        }"
+        :class="
+          isEffectivelyCollapsed
+            ? 'flex-col justify-center gap-4 px-1'
+            : 'px-2 md:grid md:grid-cols-[minmax(0,1fr)_2rem] md:gap-1'
+        "
       >
         <template v-if="isEffectivelyCollapsed">
           <SidebarAccountSwitcher
@@ -1011,25 +1014,19 @@ const menuItems = computed(() =>
             @show-create-account-modal="emit('showCreateAccountModal')"
           />
         </template>
+        <Button
+          v-tooltip.right="t('SIDEBAR.TOGGLE_MENU')"
+          :aria-label="t('SIDEBAR.TOGGLE_MENU')"
+          :aria-expanded="isSidebarOpen"
+          icon="i-lucide-panel-left"
+          color="slate"
+          variant="ghost"
+          size="sm"
+          data-testid="sidebar-toggle"
+          class="!hidden md:!inline-flex justify-self-end !size-8 !rounded-lg !text-n-slate-10 hover:!text-n-slate-12 hover:!bg-n-alpha-2"
+          @click="toggleSidebar"
+        />
       </div>
-      <!-- COESA: the menu toggle lives here since the top bar was removed (desktop only). -->
-      <Button
-        v-tooltip.right="t('SIDEBAR.TOGGLE_MENU')"
-        :aria-label="t('SIDEBAR.TOGGLE_MENU')"
-        :aria-expanded="isSidebarOpen"
-        icon="i-lucide-panel-left"
-        color="slate"
-        variant="ghost"
-        size="sm"
-        data-testid="sidebar-toggle"
-        class="!hidden md:!inline-flex !text-n-slate-11"
-        :class="
-          isEffectivelyCollapsed
-            ? 'justify-self-center'
-            : 'absolute top-2 end-2'
-        "
-        @click="toggleSidebar"
-      />
     </section>
     <nav
       class="grid overflow-y-scroll flex-grow gap-2 pb-5 no-scrollbar min-w-0"
