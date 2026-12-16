@@ -1,8 +1,6 @@
 require 'rails_helper'
 
 RSpec.describe ApplicationJob, type: :job do
-  include ActiveJob::TestHelper
-
   let(:phone) { '5531999990000' }
   let(:output) { StringIO.new }
 
@@ -15,21 +13,21 @@ RSpec.describe ApplicationJob, type: :job do
 
   before do
     stub_const('LogProbeJob', Class.new(described_class) do
-      def perform(_phone, fail_run = false)
+      def perform(_phone, fail_run: false)
         raise 'falha ficticia' if fail_run
       end
     end)
   end
 
   it 'never writes arguments on success' do
-    perform_enqueued_jobs { LogProbeJob.perform_later(phone) }
+    LogProbeJob.perform_now(phone)
 
     expect(output.string).to include('LogProbeJob')
     expect(output.string).not_to include(phone)
   end
 
   it 'never writes arguments on failure' do
-    expect { perform_enqueued_jobs { LogProbeJob.perform_later(phone, true) } }.to raise_error(StandardError)
+    expect { LogProbeJob.perform_now(phone, fail_run: true) }.to raise_error(RuntimeError, 'falha ficticia')
 
     expect(output.string).to include('falha ficticia')
     expect(output.string).not_to include(phone)

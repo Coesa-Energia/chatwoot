@@ -1,9 +1,9 @@
 module CoesaLogRedactor
   RELAY_PATH = %r{(chatwoot-relay/)[^/?#\s"'\\]+}i
-  BR_PHONE = /(?<![\w-])\+?55\d{10,11}(?![\w-])/
+  PHONE = /(?<![\w-])(?:\+\d{10,15}|55\d{10,11})(?![\w-])/
 
   def self.scrub(text)
-    text.to_s.gsub(RELAY_PATH, '\1[redacted]').gsub(BR_PHONE) { |phone| "***#{phone[-4..]}" }
+    text.to_s.gsub(RELAY_PATH, '\1[redacted]').gsub(PHONE) { |phone| "***#{phone[-4..]}" }
   end
 
   def self.job_summary(context)
