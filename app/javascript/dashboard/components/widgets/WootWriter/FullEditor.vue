@@ -319,6 +319,11 @@ export default {
       this.removeSlashTriggerText();
       this.showVideoInput = true;
     },
+    // From a button outside the editor, so there is no "/" text to remove. The video goes where the caret is.
+    toggleVideoInput() {
+      this.videoInputPosition = { top: 0, left: 0 };
+      this.showVideoInput = !this.showVideoInput;
+    },
     closeVideoInput() {
       this.showVideoInput = false;
       this.videoInputPosition = null;

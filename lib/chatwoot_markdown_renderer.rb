@@ -1,4 +1,9 @@
 class ChatwootMarkdownRenderer
+  # Coesa: articles written as a whole HTML page instead of Markdown.
+  def self.html_page?(content)
+    content.to_s.lstrip.downcase.start_with?('<!doctype html>')
+  end
+
   def initialize(content)
     @content = content
   end
@@ -19,6 +24,8 @@ class ChatwootMarkdownRenderer
   end
 
   def render_markdown_to_plain_text
+    return html_page_to_plain_text if self.class.html_page?(@content)
+
     doc = CommonMarker.render_doc(@content, :DEFAULT, [:table])
     doc.walk.select { |node| node.type == :table }.each do |table|
       text = CommonMarker::Node.new(:text)
@@ -32,6 +39,12 @@ class ChatwootMarkdownRenderer
   end
 
   private
+
+  def html_page_to_plain_text
+    page = Nokogiri::HTML(@content)
+    page.css('style, script, title').remove
+    page.text.squish
+  end
 
   def render_as_html_safe(html)
     # rubocop:disable Rails/OutputSafety

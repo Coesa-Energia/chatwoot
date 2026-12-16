@@ -22,6 +22,8 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
   end
 
   def show
+    return render_html_page if @article.html_page?
+
     set_locale_switch_urls
     @og_image_url = helpers.set_og_image_url(@portal.name, @article.title)
     @parsed_content = render_article_content(@article.content.to_s)
@@ -100,6 +102,12 @@ class Public::Api::V1::Portals::ArticlesController < Public::Api::V1::Portals::B
 
   def permitted_params
     params.permit(:slug, :category_slug, :locale, :id, :article_slug)
+  end
+
+  # The article is the whole page. The policy keeps it from running scripts on our domain.
+  def render_html_page
+    response.headers['Content-Security-Policy'] = Article::HTML_PAGE_POLICY
+    render html: @article.content.html_safe, layout: false # rubocop:disable Rails/OutputSafety
   end
 
   def render_article_content(content)

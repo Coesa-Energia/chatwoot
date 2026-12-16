@@ -8,6 +8,8 @@ import {
   buildDiffBlocks,
 } from 'dashboard/helper/articleDiffHelper';
 
+import { isHtmlArticle } from 'dashboard/helper/articleHtml';
+import ArticleHtmlPage from './ArticleHtmlPage.vue';
 import SidePanel from 'dashboard/components-next/side-panel/SidePanel.vue';
 
 const props = defineProps({
@@ -37,6 +39,9 @@ const titleChanged = computed(() => liveTitle.value !== draftTitle.value);
 const titleDiff = computed(() =>
   renderInlineDiff(liveTitle.value, draftTitle.value)
 );
+
+// A page has no blocks to compare side by side, so the new version is shown whole.
+const isHtmlDraft = computed(() => isHtmlArticle(draftContent.value));
 
 const contentBlocks = computed(() =>
   buildDiffBlocks(liveContent.value, draftContent.value)
@@ -153,8 +158,13 @@ const blockClass = type => {
         />
       </div>
 
+      <ArticleHtmlPage
+        v-if="isHtmlDraft"
+        :content="draftContent"
+        :title="draftTitle"
+      />
       <div
-        v-if="contentChanged"
+        v-else-if="contentChanged"
         class="flex flex-col gap-1 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_td]:border [&_th]:border-n-weak [&_td]:border-n-weak [&_th]:p-2 [&_td]:p-2 [&_th]:bg-n-alpha-1 [&_th]:text-start [&_td]:align-top"
       >
         <div

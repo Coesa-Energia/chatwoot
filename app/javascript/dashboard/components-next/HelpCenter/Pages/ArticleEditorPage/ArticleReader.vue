@@ -1,17 +1,21 @@
 <script setup>
 import { computed } from 'vue';
 import { articleSegments } from 'dashboard/helper/articleSegments';
+import { isHtmlArticle } from 'dashboard/helper/articleHtml';
+import ArticleHtmlPage from './ArticleHtmlPage.vue';
 
 const props = defineProps({
   title: { type: String, default: '' },
   content: { type: String, default: '' },
 });
 
+const isHtml = computed(() => isHtmlArticle(props.content));
 const segments = computed(() => articleSegments(props.content));
 </script>
 
 <template>
-  <div class="flex flex-col gap-6 px-4 pb-10">
+  <ArticleHtmlPage v-if="isHtml" :content="content" :title="title" />
+  <div v-else class="flex flex-col gap-6 px-4 pb-10">
     <h1 class="text-[32px] leading-[48px] font-medium text-n-slate-12">
       {{ title }}
     </h1>

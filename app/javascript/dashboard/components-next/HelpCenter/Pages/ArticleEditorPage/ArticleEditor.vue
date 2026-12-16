@@ -6,11 +6,16 @@ import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { ARTICLE_EDITOR_MENU_OPTIONS } from 'dashboard/constants/editor';
 
+import { isHtmlArticle, pageFromText } from 'dashboard/helper/articleHtml';
+
+import Button from 'dashboard/components-next/button/Button.vue';
+import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import HelpCenterLayout from 'dashboard/components-next/HelpCenter/HelpCenterLayout.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import FullEditor from 'dashboard/components/widgets/WootWriter/FullEditor.vue';
 import ArticleEditorHeader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorHeader.vue';
 import ArticleEditorControls from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleEditorControls.vue';
+import ArticleHtmlEditor from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleHtmlEditor.vue';
 import ArticleReader from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleReader.vue';
 import ArticleDiffPanel from 'dashboard/components-next/HelpCenter/Pages/ArticleEditorPage/ArticleDiffPanel.vue';
 
@@ -63,6 +68,8 @@ const hasPendingChanges = computed(
 
 const localTitle = ref(effectiveTitle());
 const localContent = ref(effectiveContent());
+// Coesa: the article is either text, written in the visual editor, or a whole HTML page.
+const isHtml = ref(isHtmlArticle(localContent.value));
 
 const diffPanelRef = ref(null);
 const editorRef = useTemplateRef('editorRef');
@@ -110,6 +117,7 @@ const syncLocalState = () => {
   cancelSave();
   localTitle.value = effectiveTitle();
   localContent.value = effectiveContent();
+  isHtml.value = isHtmlArticle(localContent.value);
   editorResets.value += 1;
 };
 
@@ -180,6 +188,23 @@ const articleContent = computed({
     scheduleSave();
   },
 });
+
+const leaveHtmlDialogRef = useTemplateRef('leaveHtmlDialogRef');
+
+const switchToHtmlPage = () => {
+  if (hasPendingUploads()) {
+    useAlert(t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.UPLOAD_IN_PROGRESS'));
+    return;
+  }
+  articleContent.value = pageFromText(localContent.value, localTitle.value);
+  isHtml.value = true;
+};
+
+const leaveHtmlPage = () => {
+  leaveHtmlDialogRef.value?.close();
+  articleContent.value = '';
+  isHtml.value = false;
+};
 
 const onClickGoBack = () => {
   emit('goBack');
@@ -259,7 +284,49 @@ const handleCreateArticle = event => {
           @preview-article="previewArticle"
         />
       </div>
+      <ArticleHtmlEditor
+        v-if="isHtml"
+        ref="editorRef"
+        :key="editorSessionId"
+        v-model="articleContent"
+        :title="articleTitle"
+        :uploads-blocked-message="uploadsBlockedMessage"
+        @leave="leaveHtmlDialogRef.open()"
+      />
+      <div v-if="!isHtml" class="flex flex-wrap gap-2 mb-4 ps-4">
+        <!-- mousedown.prevent keeps the caret in the text, where the file goes. -->
+        <Button
+          type="button"
+          sm
+          slate
+          faded
+          icon="i-lucide-image"
+          :label="t('HELP_CENTER.ARTICLE_EDITOR.TOOLBAR.IMAGE')"
+          @mousedown.prevent
+          @click="editorRef.openFileBrowser()"
+        />
+        <Button
+          type="button"
+          sm
+          slate
+          faded
+          icon="i-lucide-video"
+          :label="t('HELP_CENTER.ARTICLE_EDITOR.TOOLBAR.VIDEO')"
+          @mousedown.prevent
+          @click="editorRef.toggleVideoInput()"
+        />
+        <Button
+          type="button"
+          sm
+          slate
+          ghost
+          icon="i-lucide-code-xml"
+          :label="t('HELP_CENTER.ARTICLE_EDITOR.TOOLBAR.HTML')"
+          @click="switchToHtmlPage"
+        />
+      </div>
       <FullEditor
+        v-if="!isHtml"
         ref="editorRef"
         v-model="articleContent"
         :editor-id="editorSessionId"
@@ -272,6 +339,14 @@ const handleCreateArticle = event => {
         :autofocus="!isNewArticle"
       />
     </template>
+    <Dialog
+      ref="leaveHtmlDialogRef"
+      type="alert"
+      :title="t('HELP_CENTER.ARTICLE_EDITOR.HTML.LEAVE_TITLE')"
+      :description="t('HELP_CENTER.ARTICLE_EDITOR.HTML.LEAVE_DESCRIPTION')"
+      :confirm-button-label="t('HELP_CENTER.ARTICLE_EDITOR.HTML.LEAVE_CONFIRM')"
+      @confirm="leaveHtmlPage"
+    />
   </HelpCenterLayout>
 </template>
 
