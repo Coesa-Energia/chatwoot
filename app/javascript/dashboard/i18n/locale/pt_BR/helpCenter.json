@@ -60,6 +60,21 @@
         "ERROR_UNSUPPORTED_TYPE": "Este tipo de arquivo não é suportado",
         "ERROR_FILE_FORMAT": "O formato da imagem deve ser jpg, jpeg ou png",
         "ERROR_FILE_DIMENSIONS": "Dimensões da imagem devem ser menores que 2000 x 2000"
+      },
+      "TOOLBAR": {
+        "IMAGE": "Imagem",
+        "VIDEO": "Vídeo",
+        "HTML": "Usar página HTML"
+      },
+      "HTML": {
+        "PAGE": "Página",
+        "CODE": "Código",
+        "IMPORT": "Importar arquivo",
+        "LEAVE": "Voltar ao editor de texto",
+        "HINT": "Clique na página para escrever. Imagem e vídeo entram onde está o cursor. Por segurança, scripts não rodam.",
+        "LEAVE_TITLE": "Voltar ao editor de texto?",
+        "LEAVE_DESCRIPTION": "A página HTML deste artigo será apagada e você começa um texto novo.",
+        "LEAVE_CONFIRM": "Apagar a página"
       }
     },
     "ARTICLE_SETTINGS": {
@@ -837,7 +852,7 @@
       "EDIT_ARTICLE": {
         "MORE_PROPERTIES": "Mais propriedades",
         "UNCATEGORIZED": "Não categorizado",
-        "EDITOR_PLACEHOLDER": "Write your content here. Type '/' for formatting options."
+        "EDITOR_PLACEHOLDER": "Escreva aqui. Digite '/' para ver as opções de formatação."
       },
       "ARTICLE_PROPERTIES": {
         "ARTICLE_PROPERTIES": "Propriedades do artigo",
@@ -1139,6 +1154,7 @@
         "SELECTED": "Só os times marcados leem. Administradores e quem edita a Central de Ajuda veem tudo."
       },
       "SAVE": "Salvar quem pode ver"
-    }
+    },
+    "MANAGE": "Gerenciar"
   }
 }

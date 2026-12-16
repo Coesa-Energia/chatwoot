@@ -2,13 +2,17 @@
 // article and the draft — word by word in the title, block by block in the body.
 
 import MarkdownIt from 'markdown-it';
+import { isHtmlArticle } from './articleHtml';
 
 // Matches the public renderer (CommonMark, no typographer). True when two
 // markdown strings render the same — so blank-line/spacing-only edits don't count,
 // but real changes (code indentation, smart quotes, width markers) do.
 const commonmark = MarkdownIt('commonmark');
 export const rendersIdentically = (a, b) =>
-  commonmark.render(a ?? '') === commonmark.render(b ?? '');
+  // An HTML page is not Markdown: rendering would drop its tags and hide the edit.
+  isHtmlArticle(a) || isHtmlArticle(b)
+    ? a === b
+    : commonmark.render(a ?? '') === commonmark.render(b ?? '');
 
 const INS_CLASS = '!bg-n-teal-5 !text-n-teal-12 !no-underline rounded px-0.5';
 const DEL_CLASS = '!bg-n-ruby-5 !text-n-ruby-12 !line-through rounded px-0.5';

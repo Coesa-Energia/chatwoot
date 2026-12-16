@@ -200,7 +200,7 @@ const handleTabChange = value => {
     />
     <div class="flex items-start justify-between w-full min-w-0 gap-2">
       <div class="flex items-center min-w-0 gap-2">
-        <div class="relative group">
+        <div v-if="allowedLocales.length > 1" class="relative group">
           <OnClickOutside @trigger="isLocaleMenuOpen = false">
             <Button
               :label="activeLocaleName"
@@ -253,7 +253,7 @@ const handleTabChange = value => {
             />
           </OnClickOutside>
         </div>
-        <div class="relative min-w-0 group max-w-48">
+        <div v-if="!readOnly" class="relative min-w-0 group max-w-48">
           <OnClickOutside @trigger="isAuthorMenuOpen = false">
             <Button
               :label="activeAuthorName"

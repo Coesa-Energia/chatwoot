@@ -3,6 +3,7 @@ import { computed, onMounted, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { useStore } from 'vuex';
 import UpgradePage from '../components/UpgradePage.vue';
+import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import { useUISettings } from 'dashboard/composables/useUISettings';
 import { FEATURE_FLAGS } from 'dashboard/featureFlags';
 
@@ -17,6 +18,11 @@ const isFeatureEnabledonAccount = (id, flag) =>
 
 const isHelpCenterEnabled = computed(() =>
   isFeatureEnabledonAccount(accountId.value, FEATURE_FLAGS.HELP_CENTER)
+);
+
+// Until the account arrives every feature looks off, which flashed "ask your admin" on each reload.
+const isAccountLoaded = computed(
+  () => !!store.getters['accounts/getAccount'](accountId.value)?.features
 );
 
 const selectedPortal = computed(() => {
@@ -39,13 +45,14 @@ const selectedPortalSlug = computed(() =>
 
 const fetchPortalAndItsCategories = async () => {
   await store.dispatch('portals/index');
+  store.dispatch('agents/get');
+  if (!selectedPortal.value) return;
   const selectedPortalParam = {
     portalSlug: selectedPortalSlug.value,
     locale: selectedLocaleInPortal.value,
   };
   store.dispatch('portals/show', selectedPortalParam);
   store.dispatch('categories/index', selectedPortalParam);
-  store.dispatch('agents/get');
 };
 
 onMounted(() => fetchPortalAndItsCategories());
@@ -71,6 +78,9 @@ watch(
     >
       <router-view />
     </section>
-    <UpgradePage v-else />
+    <UpgradePage v-else-if="isAccountLoaded" />
+    <div v-else class="flex items-center justify-center w-full h-full">
+      <Spinner />
+    </div>
   </div>
 </template>

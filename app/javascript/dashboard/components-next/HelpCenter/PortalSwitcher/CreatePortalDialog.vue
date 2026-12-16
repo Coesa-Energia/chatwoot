@@ -9,6 +9,7 @@ import { useVuelidate } from '@vuelidate/core';
 import { required, minLength, helpers } from '@vuelidate/validators';
 import { buildPortalURL } from 'dashboard/helper/portalHelper';
 import { isValidSlug } from 'shared/helpers/Validators';
+import allLocales from 'shared/constants/locales.js';
 
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
@@ -16,7 +17,11 @@ import PortalVisibilityFields from 'dashboard/components-next/HelpCenter/PortalV
 
 const emit = defineEmits(['create']);
 
-const { t } = useI18n();
+const { t, locale } = useI18n();
+// A new help center starts in the language of who creates it.
+const portalLocale = computed(() =>
+  allLocales[locale.value] ? locale.value : 'en'
+);
 const store = useStore();
 
 const dialogRef = ref(null);
@@ -68,7 +73,7 @@ watch(
 );
 
 const redirectToPortal = portal => {
-  emit('create', { slug: portal.slug, locale: 'en' });
+  emit('create', { slug: portal.slug, locale: portalLocale.value });
 };
 
 const resetForm = () => {
@@ -116,6 +121,10 @@ const handleDialogConfirm = async () => {
     custom_domain: state.domain,
     blob_id: state.avatarBlobId || null,
     color: '#2781F6', // The default color is set to Chatwoot brand color
+    config: {
+      default_locale: portalLocale.value,
+      allowed_locales: [portalLocale.value],
+    },
     internal: internal.value,
     team_ids: internal.value ? teamIds.value : [],
   };

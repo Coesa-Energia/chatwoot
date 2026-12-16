@@ -11,6 +11,7 @@ import {
   isShopifyInstallRedirect,
 } from 'v3/helpers/AuthHelper';
 import AnalyticsHelper from '../helper/AnalyticsHelper';
+import { reloadOnStaleBuild } from '../helper/staleBuild';
 
 const ONBOARDING_STEPS = ['account_details', 'enrichment', 'inbox_setup'];
 const routes = [...dashboard.routes];
@@ -136,6 +137,8 @@ export const validateAuthenticateRoutePermission = async (to, next) => {
 
 export const initalizeRouter = () => {
   const userAuthentication = store.dispatch('setUser');
+
+  router.onError(reloadOnStaleBuild);
 
   router.beforeEach(async (to, _from, next) => {
     AnalyticsHelper.page(to.name || '', {

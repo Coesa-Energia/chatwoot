@@ -180,4 +180,18 @@ RSpec.describe ChatwootMarkdownRenderer do
       end
     end
   end
+
+  describe 'an article that is a whole HTML page' do
+    let(:page) { "\n<!DOCTYPE html><title>t</title><style>p{color:red}</style><h1>Guia</h1> <p>Passo 1</p>" }
+
+    it 'is told apart from Markdown' do
+      expect(described_class.html_page?(page)).to be(true)
+      expect(described_class.html_page?('# Guia')).to be(false)
+      expect(described_class.html_page?(nil)).to be(false)
+    end
+
+    it 'gives only its text to searches and summaries' do
+      expect(described_class.new(page).render_markdown_to_plain_text).to eq('Guia Passo 1')
+    end
+  end
 end

@@ -149,4 +149,10 @@ describe('groupRarelyUsedSections', () => {
 
     expect(items.map(item => item.name)).toEqual(['Contacts', 'More']);
   });
+
+  it('keeps a section without sub-items as a plain link', () => {
+    const portals = { name: 'Portals', label: 'Help', to: '/portals' };
+    const [more] = groupRarelyUsedSections([portals], { name: 'More' });
+    expect(more.children).toEqual([portals]);
+  });
 });

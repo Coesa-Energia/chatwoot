@@ -4,7 +4,7 @@ import { embeds } from 'dashboard/helper/markdownEmbeds';
 const SRC_REGEX = /\ssrc="([^"]+)"/;
 
 // The player of a link that stands alone in its paragraph, using the same rules as the public help center.
-const embedForLink = href => {
+export const embedForLink = href => {
   const embed = embeds.find(({ regex }) => regex.test(href));
   if (!embed) return null;
   const { groups = {} } = href.match(embed.regex);

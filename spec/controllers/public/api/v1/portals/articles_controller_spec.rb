@@ -478,4 +478,21 @@ RSpec.describe 'Public Articles API', type: :request do
       expect(response.headers['X-Robots-Tag']).to eq('noindex')
     end
   end
+
+  describe 'an article that is a whole HTML page' do
+    let!(:html_article) do
+      create(:article, portal: portal, account_id: account.id, author_id: agent.id, category: category,
+                       content: "<!doctype html><h1>Guia</h1>#{'x' * 30_000}", status: :published)
+    end
+
+    it 'serves the page itself and does not let it run scripts' do
+      with_modified_env(FRONTEND_URL: 'http://www.example.com') do
+        get "/hc/#{portal.slug}/articles/#{html_article.slug}"
+      end
+
+      expect(response).to have_http_status(:success)
+      expect(response.body).to start_with('<!doctype html><h1>Guia</h1>')
+      expect(response.headers['Content-Security-Policy']).to include("script-src 'none'")
+    end
+  end
 end

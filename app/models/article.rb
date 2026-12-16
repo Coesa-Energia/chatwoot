@@ -37,6 +37,7 @@
 #
 class Article < ApplicationRecord
   include PgSearch::Model
+  include HtmlPageArticle
   include LlmFormattable
 
   has_many :associated_articles,

@@ -19,10 +19,6 @@ const canManageKnowledgeBase = computed(() =>
 
 const portals = computed(() => store.getters['portals/allPortals']);
 
-const isPortalPresent = portalSlug => {
-  return !!portals.value.find(portal => portal.slug === portalSlug);
-};
-
 const routeToView = (name, params) => {
   router.replace({ name, params, replace: true });
 };
@@ -32,20 +28,20 @@ const generateRouterParams = () => {
     last_active_portal_slug: lastActivePortalSlug,
     last_active_locale_code: lastActiveLocaleCode,
   } = uiSettings.value || {};
-  if (isPortalPresent(lastActivePortalSlug)) {
-    return {
-      portalSlug: lastActivePortalSlug,
-      locale: lastActiveLocaleCode,
-    };
-  }
+  const portal =
+    portals.value.find(({ slug }) => slug === lastActivePortalSlug) ||
+    portals.value[0];
+  if (!portal) return null;
 
-  if (portals.value.length > 0) {
-    const { slug: portalSlug, meta: { default_locale: locale } = {} } =
-      portals.value[0];
-    return { portalSlug, locale };
-  }
-
-  return null;
+  // The saved locale may be empty or no longer offered; without a valid one the page would never open.
+  const { slug: portalSlug, config, meta } = portal;
+  const isOffered = config?.allowed_locales?.some(
+    ({ code }) => code === lastActiveLocaleCode
+  );
+  return {
+    portalSlug,
+    locale: isOffered ? lastActiveLocaleCode : meta?.default_locale || 'en',
+  };
 };
 
 const routeToLastActivePortal = () => {
@@ -77,7 +73,7 @@ const routeToLastActivePortal = () => {
 };
 
 const performRouting = async () => {
-  await store.dispatch('portals/index');
+  if (!portals.value.length) await store.dispatch('portals/index');
   nextTick(() => routeToLastActivePortal());
 };
 

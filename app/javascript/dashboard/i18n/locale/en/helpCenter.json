@@ -60,6 +60,21 @@
         "ERROR_UNSUPPORTED_TYPE": "This file type is not supported",
         "ERROR_FILE_FORMAT": "Image format should be jpg, jpeg or png",
         "ERROR_FILE_DIMENSIONS": "Image dimensions should be less than 2000 x 2000"
+      },
+      "TOOLBAR": {
+        "IMAGE": "Image",
+        "VIDEO": "Video",
+        "HTML": "Use an HTML page"
+      },
+      "HTML": {
+        "PAGE": "Page",
+        "CODE": "Code",
+        "IMPORT": "Import file",
+        "LEAVE": "Back to the text editor",
+        "HINT": "Click the page to write. Images and videos go where the cursor is. For safety, scripts do not run.",
+        "LEAVE_TITLE": "Back to the text editor?",
+        "LEAVE_DESCRIPTION": "The HTML page of this article will be erased and you start a new text.",
+        "LEAVE_CONFIRM": "Erase the page"
       }
     },
     "ARTICLE_SETTINGS": {
@@ -1164,6 +1179,7 @@
         "SELECTED": "Only the selected teams can read it. Administrators and help center editors see everything."
       },
       "SAVE": "Save who can see it"
-    }
+    },
+    "MANAGE": "Manage"
   }
 }

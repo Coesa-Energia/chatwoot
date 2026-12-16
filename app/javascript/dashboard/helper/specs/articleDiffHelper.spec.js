@@ -128,6 +128,12 @@ describe('articleDiffHelper', () => {
   });
 
   describe('rendersIdentically', () => {
+    it('compares HTML pages as they are', () => {
+      const page = '<!doctype html><p class="a">x</p>';
+      expect(rendersIdentically(page, page)).toBe(true);
+      expect(rendersIdentically(page, page.replace('"a"', '"b"'))).toBe(false);
+    });
+
     it('ignores blank-line / empty-paragraph differences', () => {
       expect(rendersIdentically('a\n\nb', 'a\n\n\nb')).toBe(true);
       expect(rendersIdentically('hello', 'hello\n\n')).toBe(true);

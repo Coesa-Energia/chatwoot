@@ -3,10 +3,13 @@ import { ref, computed } from 'vue';
 import { OnClickOutside } from '@vueuse/components';
 import { useRoute } from 'vue-router';
 import { useMapGetter } from 'dashboard/composables/store.js';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { PORTAL_PERMISSIONS } from 'dashboard/constants/permissions';
 
 import PaginationFooter from 'dashboard/components-next/pagination/PaginationFooter.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import PortalSwitcher from 'dashboard/components-next/HelpCenter/PortalSwitcher/PortalSwitcher.vue';
+import HelpCenterMenu from 'dashboard/components-next/HelpCenter/HelpCenterMenu.vue';
 import CreatePortalDialog from 'dashboard/components-next/HelpCenter/PortalSwitcher/CreatePortalDialog.vue';
 
 defineProps({
@@ -39,6 +42,10 @@ defineProps({
 const emit = defineEmits(['update:currentPage']);
 
 const route = useRoute();
+const { checkPermissions } = usePolicy();
+const canManageKnowledgeBase = computed(() =>
+  checkPermissions(['administrator', PORTAL_PERMISSIONS])
+);
 
 const createPortalDialogRef = ref(null);
 
@@ -104,8 +111,12 @@ const togglePortalSwitcher = () => {
               </span>
             </template>
           </nav>
-          <div class="flex justify-end min-w-0 grow">
+          <div class="flex items-center justify-end min-w-0 gap-2 grow">
             <slot name="title-actions" />
+            <HelpCenterMenu
+              v-if="activePortal && canManageKnowledgeBase"
+              :portal="activePortal"
+            />
           </div>
         </div>
         <slot name="header-actions" />

@@ -19,17 +19,21 @@ const INSERT_BEFORE = 'Settings';
 export const sectionPlacement = (name, placements) =>
   placements?.[name] || SECTION_PLACEMENTS.MORE;
 
-const toSubGroup = section => ({
-  ...section,
-  collapsible: true,
-  showTreeLine: true,
-  // The active item of a group is found by name and sections repeat names
-  // (Captain and Portals both have "Settings"), so make them unique.
-  children: section.children.map(child => ({
-    ...child,
-    name: `${section.name} ${child.name}`,
-  })),
-});
+const toSubGroup = section => {
+  // A section that is a single page (the help center) is a plain link.
+  if (!section.children) return section;
+  return {
+    ...section,
+    collapsible: true,
+    showTreeLine: true,
+    // The active item of a group is found by name and sections repeat names
+    // (Captain and Reports, say), so make them unique.
+    children: section.children.map(child => ({
+      ...child,
+      name: `${section.name} ${child.name}`,
+    })),
+  };
+};
 
 // `moreGroup` carries the name, label and icon of the new group. Run this after
 // any filter that matches the original item names (seller mode).
