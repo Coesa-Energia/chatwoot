@@ -52,7 +52,7 @@ class Whatsapp::OneoffCampaignService
   end
 
   def process_contact(contact)
-    Rails.logger.info "Processing contact: #{contact.name} (#{contact.phone_number})"
+    Rails.logger.info "Processing contact: #{contact.id}"
 
     recipient, recipient_error = campaign_destination(contact)
     if recipient.blank?
@@ -61,7 +61,7 @@ class Whatsapp::OneoffCampaignService
     end
 
     if campaign.template_params.blank?
-      Rails.logger.error "Skipping contact #{contact.name} - no template_params found for WhatsApp campaign"
+      Rails.logger.error "Skipping contact #{contact.id} - no template_params found for WhatsApp campaign"
       return
     end
 
@@ -87,11 +87,11 @@ class Whatsapp::OneoffCampaignService
     liquid_processor = Whatsapp::LiquidTemplateProcessorService.new(campaign: campaign, contact: contact)
     processed_template_params = liquid_processor.process_template_params(campaign.template_params)
 
-    Rails.logger.info "Skipping contact #{contact.name} - liquid variables resolved to blank values" if processed_template_params.nil?
+    Rails.logger.info "Skipping contact #{contact.id} - liquid variables resolved to blank values" if processed_template_params.nil?
 
     processed_template_params
   rescue StandardError => e
-    Rails.logger.error "Failed to process liquid template params for contact #{contact.name}: #{e.message}"
+    Rails.logger.error "Failed to process liquid template params for contact #{contact.id}: #{e.message}"
     nil
   end
 

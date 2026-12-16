@@ -1,5 +1,6 @@
 require Rails.root.join('lib/redis/config')
 require Rails.root.join('lib/captain_response_dequeued_logger')
+require Rails.root.join('lib/coesa_log_redactor')
 
 schedule_file = 'config/schedule.yml'
 
@@ -18,6 +19,9 @@ end
 
 Sidekiq.configure_server do |config|
   config.redis = Redis::Config.app
+
+  config.error_handlers.delete(Sidekiq::Config::ERROR_HANDLER)
+  config.error_handlers << CoesaLogRedactor::SIDEKIQ_ERROR_HANDLER
 
   config.server_middleware do |chain|
     chain.add CaptainResponseDequeuedLogger

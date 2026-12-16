@@ -11,3 +11,12 @@ filter_regex = /\A(?!.*\bwebsite_token\b).*token/i
 
 # Apply the regex for filtering
 Rails.application.config.filter_parameters += [filter_regex]
+
+require Rails.root.join('lib/coesa_log_redactor')
+
+Rails.application.config.filter_parameters += [
+  /\A(phone|phone_number|display_phone_number|wa_id|from|to|recipient_id|contacts|messages|message_echoes|content|processed_message_content|q)\z/i,
+  lambda do |_key, value|
+    value.gsub!(CoesaLogRedactor::RELAY_PATH, '\1[redacted]') if value.is_a?(String) && !value.frozen?
+  end
+]
