@@ -110,6 +110,21 @@ RSpec.describe 'Coesa custom role permissions', type: :request do
       expect(canned_response.reload.short_code).to eq('novo')
     end
 
+    it 'does not reach responses of other teams nor change the team' do
+      user = user_with_role(%w[conversation_manage canned_response_manage])
+      team = create(:team, account: account)
+      other = create(:canned_response, account: account, team: team)
+      headers = user.create_new_auth_token
+
+      patch "/api/v1/accounts/#{account.id}/canned_responses/#{other.id}",
+            params: { canned_response: { short_code: 'novo' } }, headers: headers, as: :json
+      expect(response).to have_http_status(:not_found)
+
+      patch "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",
+            params: { canned_response: { team_id: team.id } }, headers: headers, as: :json
+      expect(canned_response.reload.team_id).to be_nil
+    end
+
     it 'keeps blocking roles without it' do
       user = user_with_role(%w[conversation_manage])
       delete "/api/v1/accounts/#{account.id}/canned_responses/#{canned_response.id}",

@@ -26,6 +26,7 @@ class Team < ApplicationRecord
   has_many :conversations, dependent: :nullify
   # Etiquetas do time viram globais quando o time é apagado.
   has_many :labels, dependent: :nullify
+  has_many :canned_responses, dependent: :nullify
   has_many :default_inboxes, class_name: 'Inbox', foreign_key: :default_team_id, inverse_of: :default_team, dependent: :nullify
 
   before_destroy :capture_filtered_unread_count_member_ids, prepend: true

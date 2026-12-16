@@ -3,24 +3,29 @@
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import Modal from '../../../../components/Modal.vue';
+import LabelTeamSelect from '../labels/LabelTeamSelect.vue';
 
 export default {
   components: {
     NextButton,
     Modal,
     WootMessageEditor,
+    LabelTeamSelect,
   },
   props: {
     id: { type: Number, default: null },
     edcontent: { type: String, default: '' },
     edshortCode: { type: String, default: '' },
+    edteamId: { type: Number, default: null },
     onClose: { type: Function, default: () => {} },
   },
   setup() {
-    return { v$: useVuelidate() };
+    const { isAdmin } = useAdmin();
+    return { v$: useVuelidate(), isAdmin };
   },
   data() {
     return {
@@ -30,6 +35,7 @@ export default {
       },
       shortCode: this.edshortCode,
       content: this.edcontent,
+      teamId: this.edteamId,
       show: true,
     };
   },
@@ -67,6 +73,8 @@ export default {
           id: this.id,
           short_code: this.shortCode,
           content: this.content,
+          // Só administrador troca o time
+          ...(this.isAdmin && { team_id: this.teamId }),
         })
         .then(() => {
           // Reset Form, Show success message
@@ -122,6 +130,11 @@ export default {
             />
           </div>
         </div>
+        <LabelTeamSelect
+          v-if="isAdmin"
+          v-model="teamId"
+          :help="$t('CANNED_MGMT.TEAM_HELP')"
+        />
         <div class="flex flex-row justify-end w-full gap-2 px-0 py-2">
           <NextButton
             faded

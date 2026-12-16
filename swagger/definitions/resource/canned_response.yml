@@ -12,6 +12,10 @@ properties:
   content:
     type: string
     description: Message content for canned response
+  team_id:
+    type: integer
+    nullable: true
+    description: ID of the team that can see the canned response. Null means every agent can see it
   created_at:
     type: string
     description: The date and time when the canned response was created

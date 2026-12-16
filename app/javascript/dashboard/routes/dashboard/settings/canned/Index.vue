@@ -36,6 +36,11 @@ const canManageCanned = computed(() =>
   checkPermissions(['administrator', CANNED_RESPONSE_MANAGE_PERMISSION])
 );
 
+const teamName = teamId =>
+  teamId
+    ? getters['teams/getTeamById'].value(teamId).name
+    : t('LABEL_MGMT.FORM.TEAM.GLOBAL');
+
 const { getPlainText } = useMessageFormatter();
 
 const showAddPopup = ref(false);
@@ -143,6 +148,7 @@ const confirmDeletion = () => {
 const tableHeaders = computed(() => {
   return [
     t('CANNED_MGMT.LIST.TABLE_HEADER.SHORT_CODE'),
+    t('LABEL_MGMT.FORM.TEAM.LABEL'),
     t('CANNED_MGMT.LIST.TABLE_HEADER.ACTIONS'),
   ];
 });
@@ -233,14 +239,10 @@ usePageCommands(() => [
             />
           </button>
         </template>
-        <template #header-1>
-          {{ tableHeaders[1] }}
-        </template>
-
         <template #row="{ items }">
           <BaseTableRow
             v-for="cannedItem in items"
-            :key="cannedItem.short_code"
+            :key="cannedItem.id"
             :item="cannedItem"
           >
             <template #default>
@@ -253,6 +255,12 @@ usePageCommands(() => [
                     {{ getPlainText(cannedItem.content) }}
                   </p>
                 </div>
+              </BaseTableCell>
+
+              <BaseTableCell class="whitespace-nowrap">
+                <span class="text-body-main text-n-slate-11">
+                  {{ teamName(cannedItem.team_id) }}
+                </span>
               </BaseTableCell>
 
               <BaseTableCell align="end" class="w-24">
@@ -285,7 +293,7 @@ usePageCommands(() => [
       </BaseTable>
     </template>
     <woot-modal v-model:show="showAddPopup" :on-close="hideAddPopup">
-      <AddCanned :on-close="hideAddPopup" />
+      <AddCanned v-if="showAddPopup" :on-close="hideAddPopup" />
     </woot-modal>
 
     <woot-modal v-model:show="showEditPopup" :on-close="hideEditPopup">
@@ -294,6 +302,7 @@ usePageCommands(() => [
         :id="activeResponse.id"
         :edshort-code="activeResponse.short_code"
         :edcontent="activeResponse.content"
+        :edteam-id="activeResponse.team_id"
         :on-close="hideEditPopup"
       />
     </woot-modal>

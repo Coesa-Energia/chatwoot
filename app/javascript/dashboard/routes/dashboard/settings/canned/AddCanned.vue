@@ -1,11 +1,14 @@
 <script>
+import { mapGetters } from 'vuex';
 import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
 
+import { useAdmin } from 'dashboard/composables/useAdmin';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import Modal from '../../../../components/Modal.vue';
 import WootMessageEditor from 'dashboard/components/widgets/WootWriter/Editor.vue';
+import LabelTeamSelect from '../labels/LabelTeamSelect.vue';
 
 export default {
   name: 'AddCanned',
@@ -13,6 +16,7 @@ export default {
     NextButton,
     Modal,
     WootMessageEditor,
+    LabelTeamSelect,
   },
   props: {
     responseContent: {
@@ -25,12 +29,14 @@ export default {
     },
   },
   setup() {
-    return { v$: useVuelidate() };
+    const { isAdmin } = useAdmin();
+    return { v$: useVuelidate(), isAdmin };
   },
   data() {
     return {
       shortCode: '',
       content: this.responseContent || '',
+      teamId: null,
       addCanned: {
         showLoading: false,
         message: '',
@@ -47,6 +53,13 @@ export default {
       required,
     },
   },
+  computed: {
+    ...mapGetters({ myTeams: 'teams/getMyTeams' }),
+  },
+  mounted() {
+    // Nasce no time de quem cria; sem time, fica para todos.
+    this.teamId = this.myTeams[0]?.id ?? null;
+  },
   methods: {
     resetForm() {
       this.shortCode = '';
@@ -62,6 +75,7 @@ export default {
         .dispatch('createCannedResponse', {
           short_code: this.shortCode,
           content: this.content,
+          team_id: this.teamId,
         })
         .then(() => {
           // Reset Form, Show success message
@@ -118,6 +132,11 @@ export default {
             />
           </div>
         </div>
+        <LabelTeamSelect
+          v-if="isAdmin || myTeams.length"
+          v-model="teamId"
+          :help="$t('CANNED_MGMT.TEAM_HELP')"
+        />
         <div class="flex flex-row justify-end w-full gap-2 px-0 py-2">
           <NextButton
             faded
