@@ -1,49 +1,48 @@
 {
   "WHATSAPP_TEMPLATES": {
     "MODAL": {
-      "TITLE": "Templates do Whatsapp",
-      "SUBTITLE": "Selecione o template do whatsapp que você deseja enviar",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configurar modelo: {templateName}"
+      "TITLE": "Enviar template",
+      "TITLE_WITH_CONTACT": "Enviar template para {name}",
+      "EMPTY": "Escolha um template na lista para ver a mensagem como o cliente vai receber."
     },
     "PICKER": {
       "ALL_GROUPS": "Todos",
-      "SEARCH_PLACEHOLDER": "Pesquisar modelos",
-      "NO_TEMPLATES_FOUND": "Não há templates encontrados para",
-      "HEADER": "Cabeçalho",
-      "BODY": "Corpo",
-      "FOOTER": "Rodapé",
-      "BUTTONS": "Botões",
-      "CATEGORY": "Categoria",
-      "MEDIA_CONTENT": "Conteúdo de Mídia",
-      "MEDIA_CONTENT_FALLBACK": "conteúdo de mídia",
-      "NO_TEMPLATES_AVAILABLE": "Não há modelos disponíveis do WhatsApp. Clique em atualizar para sincronizar os modelos do WhatsApp.",
-      "REFRESH_BUTTON": "Atualizar modelos",
+      "SEARCH_PLACEHOLDER": "Buscar pelo nome ou pelo texto",
+      "NO_TEMPLATES_AVAILABLE": "Nenhum template disponível nesta caixa. Clique em Atualizar lista para buscar no WhatsApp.",
+      "REFRESH_BUTTON": "Atualizar lista",
       "REFRESH_SUCCESS": "Atualização de modelos iniciada. Pode levar alguns minutos para atualizar.",
       "REFRESH_ERROR": "Falha ao atualizar os modelos. Por favor, tente novamente.",
-      "LABELS": {
-        "LANGUAGE": "Idioma",
-        "TEMPLATE_BODY": "Conteúdo do Template",
-        "CATEGORY": "Categoria"
-      }
+      "NO_MATCH": "Nenhum template combina com essa busca.",
+      "CLEAR_FILTERS": "Limpar busca",
+      "REFRESH_HINT": "Não achou o template?"
     },
     "PARSER": {
-      "VARIABLES_LABEL": "Variáveis",
-      "HEADER_VARIABLES_LABEL": "Variáveis do cabeçalho",
-      "LANGUAGE": "Idioma",
-      "CATEGORY": "Categoria",
       "VARIABLE_PLACEHOLDER": "Insira o valor para {variable}",
       "GO_BACK_LABEL": "Voltar",
-      "SEND_MESSAGE_LABEL": "Enviar Mensagem",
-      "FORM_ERROR_MESSAGE": "Por favor, preencha todas as variáveis antes de enviar",
-      "MEDIA_HEADER_LABEL": "Cabeçalho {type}",
+      "SEND_MESSAGE_LABEL": "Enviar",
       "OTP_CODE": "Digite OTP de 4 a 8 dígitos",
       "EXPIRY_MINUTES": "Digite os minutos de expiração",
-      "BUTTON_PARAMETERS": "Parâmetros do botão",
       "BUTTON_LABEL": "Botão {index}",
       "COUPON_CODE": "Digite o código do cupom (máx. 15 caracteres)",
-      "MEDIA_URL_LABEL": "Digite a URL {type}",
       "DOCUMENT_NAME_PLACEHOLDER": "Informe o nome do arquivo do documento (ex.: Comprovante_2025.pdf)",
-      "BUTTON_PARAMETER": "Insira o parâmetro do botão"
+      "BLANK": "preencher",
+      "BLANK_NAME": "nome do cliente",
+      "CATEGORIES": {
+        "MARKETING": "Marketing",
+        "UTILITY": "Utilidade"
+      },
+      "MEDIA": {
+        "IMAGE": "Imagem",
+        "VIDEO": "Vídeo",
+        "DOCUMENT": "Documento"
+      },
+      "MEDIA_LINK_LABEL": "{type}: link do arquivo",
+      "DOCUMENT_NAME_LABEL": "Nome do arquivo (opcional)",
+      "BUTTON_LINK_LABEL": "Final do link do botão “{button}”",
+      "BUTTON_CODE_LABEL": "Código do botão “{button}”",
+      "MISSING": "Falta {count} campo | Faltam {count} campos",
+      "READY": "Pronto para enviar",
+      "SEND_TO_LABEL": "Enviar para {name}"
     }
   }
 }

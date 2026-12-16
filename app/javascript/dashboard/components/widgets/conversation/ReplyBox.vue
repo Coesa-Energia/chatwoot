@@ -1594,6 +1594,7 @@ export default {
 
     <WhatsappTemplates
       :inbox-id="inbox.id"
+      :contact-name="currentContact?.name || ''"
       :show="showWhatsAppTemplatesModal && canSendTemplates"
       :send-rendered-content="isAPIInbox"
       :request-contact-info-only="requestContactInfoTemplatesOnly"

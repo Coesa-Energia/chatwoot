@@ -61,6 +61,51 @@ describe('WhatsAppTemplateParser', () => {
     });
   });
 
+  it('fills the greeting with the first name of the contact', async () => {
+    wrapper = shallowMount(WhatsAppTemplateParser, {
+      props: {
+        contactName: 'MARIA DA SILVA',
+        template: {
+          ...template,
+          components: [{ type: 'BODY', text: 'Olá, {{1}}! Vence em {{2}}.' }],
+        },
+      },
+    });
+    await nextTick();
+
+    expect(wrapper.vm.processedParams.body).toEqual({ 1: 'Maria', 2: '' });
+    expect(wrapper.vm.missingCount).toBe(1);
+    expect(wrapper.vm.isFormInvalid).toBe(true);
+  });
+
+  it('does not send while the only blank, in a button link, is empty', async () => {
+    wrapper = shallowMount(WhatsAppTemplateParser, {
+      props: {
+        template: {
+          ...template,
+          components: [
+            { type: 'BODY', text: 'Seu boleto' },
+            {
+              type: 'BUTTONS',
+              buttons: [
+                { type: 'URL', text: 'Abrir', url: 'https://x.test/{{1}}' },
+              ],
+            },
+          ],
+        },
+      },
+    });
+    await nextTick();
+
+    wrapper.vm.sendMessage();
+    expect(wrapper.emitted('sendMessage')).toBeUndefined();
+
+    wrapper.vm.processedParams.buttons[0].parameter = 'abc';
+    await nextTick();
+    wrapper.vm.sendMessage();
+    expect(wrapper.emitted('sendMessage')).toHaveLength(1);
+  });
+
   it('sends rendered content when requested for an API inbox template', async () => {
     await wrapper.setProps({ sendRenderedContent: true });
 

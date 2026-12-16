@@ -675,15 +675,7 @@
         "PLACEHOLDER": "Write your message here..."
       },
       "WHATSAPP_OPTIONS": {
-        "LABEL": "Select template",
-        "SEARCH_PLACEHOLDER": "Search templates",
-        "EMPTY_STATE": "No templates found",
-        "TEMPLATE_PARSER": {
-          "TEMPLATE_NAME": "WhatsApp template: {templateName}",
-          "VARIABLES": "Variables",
-          "BACK": "Go back",
-          "SEND_MESSAGE": "Send message"
-        }
+        "LABEL": "Choose template"
       },
       "TWILIO_OPTIONS": {
         "LABEL": "Select template",
