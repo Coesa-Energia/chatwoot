@@ -101,6 +101,46 @@ describe('groupRarelyUsedSections', () => {
     expect(groupRarelyUsedSections(items, moreGroup)).toEqual(items);
   });
 
+  it('follows the account setting for each section', () => {
+    const items = groupRarelyUsedSections(menuItems(), moreGroup, {
+      Portals: 'menu',
+      Campaigns: 'hidden',
+      Companies: 'hidden',
+    });
+
+    expect(items.map(item => item.name)).toEqual([
+      'Inbox',
+      'Conversation',
+      'Contacts',
+      'Portals',
+      'More',
+      'Settings',
+    ]);
+    expect(items[4].children.map(child => child.name)).toEqual([
+      'Reports',
+      'Captain',
+    ]);
+  });
+
+  it('drops the group when every section is in the menu or hidden', () => {
+    const items = groupRarelyUsedSections(menuItems(), moreGroup, {
+      Companies: 'hidden',
+      Reports: 'menu',
+      Campaigns: 'hidden',
+      Captain: 'hidden',
+      Portals: 'menu',
+    });
+
+    expect(items.map(item => item.name)).toEqual([
+      'Inbox',
+      'Conversation',
+      'Contacts',
+      'Reports',
+      'Portals',
+      'Settings',
+    ]);
+  });
+
   it('adds the group at the end when Settings is not in the menu', () => {
     const items = groupRarelyUsedSections(
       [section('Reports', ['Report Overview']), section('Contacts', ['All'])],

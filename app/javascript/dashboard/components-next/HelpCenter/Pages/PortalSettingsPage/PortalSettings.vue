@@ -37,7 +37,13 @@ const route = useRoute();
 
 const activeTab = ref('general');
 
-const settingsTabs = computed(() => [
+const currentPortalSlug = computed(() => route.params.portalSlug);
+
+const activePortal = computed(() => {
+  return props.portals?.find(portal => portal.slug === currentPortalSlug.value);
+});
+
+const allSettingsTabs = computed(() => [
   {
     id: 'general',
     label: t('HELP_CENTER.PORTAL_SETTINGS.NAV.GENERAL'),
@@ -65,14 +71,15 @@ const settingsTabs = computed(() => [
   },
 ]);
 
-const currentPortalSlug = computed(() => route.params.portalSlug);
+// Domain, appearance, SEO and analytics only matter for a portal that is on the internet.
+const settingsTabs = computed(() =>
+  activePortal.value?.internal
+    ? allSettingsTabs.value.filter(tab => tab.id === 'general')
+    : allSettingsTabs.value
+);
 
 const isSwitchingPortal = useMapGetter('portals/isSwitchingPortal');
 const isFetchingSSLStatus = useMapGetter('portals/isFetchingSSLStatus');
-
-const activePortal = computed(() => {
-  return props.portals?.find(portal => portal.slug === currentPortalSlug.value);
-});
 
 const isLoading = computed(() => props.isFetching || isSwitchingPortal.value);
 

@@ -24,7 +24,7 @@ class Public::Api::V1::PortalsController < Public::Api::V1::Portals::BaseControl
   private
 
   def portal
-    @portal ||= Portal.find_by!(slug: params[:slug], archived: false)
+    @portal ||= Portal.public_site.find_by!(slug: params[:slug], archived: false)
     @locale = params[:locale] || @portal.default_locale
   end
 

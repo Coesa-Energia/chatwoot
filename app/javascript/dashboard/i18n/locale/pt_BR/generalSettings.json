@@ -204,6 +204,19 @@
       "FEATURES": {
         "INBOUND_EMAIL_ENABLED": "A continuidade das conversas com e-mails está ativada para sua conta.",
         "CUSTOM_EMAIL_DOMAIN_ENABLED": "Você pode receber e-mails em seu domínio personalizado agora."
+      },
+      "SIDEBAR_SECTIONS": {
+        "TITLE": "Menu lateral",
+        "NOTE": "Escolha onde cada página aparece no menu, para todos da conta. Se nenhuma ficar no \"Mais\", ele some. Esconder só tira do menu: nada é apagado.",
+        "PLACEMENTS": {
+          "MENU": "No menu principal",
+          "MORE": "Dentro de \"Mais\"",
+          "HIDDEN": "Não aparece"
+        },
+        "API": {
+          "SUCCESS": "Menu atualizado",
+          "ERROR": "Não foi possível atualizar o menu"
+        }
       }
     },
     "UPDATE_CHATWOOT": "Uma atualização {latestChatwootVersion} para o Chatwoot está disponível. Por favor, atualize sua instância.",

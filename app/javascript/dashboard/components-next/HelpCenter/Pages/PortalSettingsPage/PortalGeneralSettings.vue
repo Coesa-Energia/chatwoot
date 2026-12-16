@@ -3,6 +3,7 @@ import { computed, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import PortalBaseSettings from './PortalBaseSettings.vue';
+import PortalVisibilitySettings from './PortalVisibilitySettings.vue';
 import ConfirmDeletePortalDialog from './ConfirmDeletePortalDialog.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 
@@ -36,6 +37,12 @@ const handleDeletePortal = () => {
 <template>
   <div class="flex flex-col w-full gap-4">
     <PortalBaseSettings
+      :active-portal="activePortal"
+      :is-fetching="isFetching"
+      @update-portal="handleUpdatePortal"
+    />
+    <div class="w-full h-px bg-n-weak" />
+    <PortalVisibilitySettings
       :active-portal="activePortal"
       :is-fetching="isFetching"
       @update-portal="handleUpdatePortal"

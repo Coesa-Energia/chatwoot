@@ -22,10 +22,15 @@ const PortalsLocalesIndexPage = () =>
 const PortalsSettingsIndexPage = () =>
   import('./pages/PortalsSettingsIndexPage.vue');
 
-// Agents (sellers) can read articles; everything else is for knowledge base managers.
+// Agents, including those with a custom role, can read articles; everything else is for knowledge base managers.
 const readerMeta = {
   featureFlag: FEATURE_FLAGS.HELP_CENTER,
-  permissions: ['administrator', 'agent', 'knowledge_base_manage'],
+  permissions: [
+    'administrator',
+    'agent',
+    'custom_role',
+    'knowledge_base_manage',
+  ],
 };
 const managerMeta = {
   featureFlag: FEATURE_FLAGS.HELP_CENTER,

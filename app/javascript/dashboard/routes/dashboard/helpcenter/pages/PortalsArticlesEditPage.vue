@@ -159,6 +159,8 @@ const fetchArticleDetails = async () => {
 };
 
 const previewArticle = () => {
+  // An internal wiki has no public page.
+  if (portal.value?.internal) return;
   window.open(articleLink.value, '_blank');
   useTrack(PORTALS_EVENTS.PREVIEW_ARTICLE, {
     status: article.value?.status,
@@ -175,6 +177,7 @@ watch(articleSlug, fetchArticleDetails, { immediate: true });
     :is-updating="isUpdating"
     :is-saved="isSaved"
     :read-only="!canManageKnowledgeBase"
+    :is-internal="Boolean(portal?.internal)"
     @save-article="saveArticle"
     @preview-article="previewArticle"
     @go-back="goBackToArticles"

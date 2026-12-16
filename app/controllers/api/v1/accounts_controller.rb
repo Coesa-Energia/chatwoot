@@ -149,7 +149,8 @@ class Api::V1::AccountsController < Api::BaseController
 
   def permitted_settings_attributes
     attributes = [:auto_resolve_after, :auto_resolve_message, :auto_resolve_ignore_waiting, :audio_transcriptions, :auto_resolve_label,
-                  :auto_translate, :translation_provider, :brand_display, :brand_text_image, :seller_mode]
+                  :auto_translate, :translation_provider, :brand_display, :brand_text_image, :seller_mode,
+                  { sidebar_sections: Account::SIDEBAR_SECTIONS }]
     attributes << :enforce_mfa if Chatwoot.mfa_enabled?
     attributes
   end

@@ -37,6 +37,12 @@ const portalLink = computed(() => {
   return buildPortalURL(currentPortalSlug.value);
 });
 
+const isCurrentPortalInternal = computed(() =>
+  portals.value.some(
+    portal => portal.slug === currentPortalSlug.value && portal.internal
+  )
+);
+
 const isPortalActive = portal => {
   return portal.slug === currentPortalSlug.value;
 };
@@ -113,6 +119,7 @@ const redirectToPortalHomePage = () => {
             {{ t('HELP_CENTER.PORTAL_SWITCHER.PORTALS') }}
           </h2>
           <Button
+            v-if="!isCurrentPortalInternal"
             icon="i-lucide-arrow-up-right"
             variant="ghost"
             color="slate"
@@ -158,6 +165,11 @@ const redirectToPortalHomePage = () => {
             {{ portal.custom_domain || '' }}
           </span>
         </div>
+        <span
+          v-if="portal.internal"
+          v-tooltip.top="t('HELP_CENTER.PORTAL_VISIBILITY.INTERNAL.LABEL')"
+          class="i-lucide-lock size-3 text-n-slate-11 shrink-0"
+        />
         <span class="text-sm font-medium truncate text-n-slate-12">
           {{ portal.name || '' }}
         </span>

@@ -213,7 +213,10 @@ const handleUpdatePortal = () => {
           v-model="state.slug"
           :placeholder="t('HELP_CENTER.PORTAL_SETTINGS.FORM.SLUG.PLACEHOLDER')"
           :message-type="slugError ? 'error' : 'info'"
-          :message="slugError || buildPortalURL(state.slug)"
+          :message="
+            slugError ||
+            (activePortal.internal ? '' : buildPortalURL(state.slug))
+          "
           custom-input-class="!bg-transparent dark:!bg-transparent"
           @input="v$.slug.$touch()"
           @blur="v$.slug.$touch()"

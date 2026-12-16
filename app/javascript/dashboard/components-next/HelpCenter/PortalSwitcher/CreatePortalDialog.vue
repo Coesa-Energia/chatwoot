@@ -12,6 +12,7 @@ import { isValidSlug } from 'shared/helpers/Validators';
 
 import Dialog from 'dashboard/components-next/dialog/Dialog.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import PortalVisibilityFields from 'dashboard/components-next/HelpCenter/PortalVisibilityFields.vue';
 
 const emit = defineEmits(['create']);
 
@@ -29,6 +30,9 @@ const state = reactive({
   logoUrl: '',
   avatarBlobId: '',
 });
+
+const internal = ref(false);
+const teamIds = ref([]);
 
 const rules = {
   name: { required, minLength: minLength(2) },
@@ -71,6 +75,8 @@ const resetForm = () => {
   Object.keys(state).forEach(key => {
     state[key] = '';
   });
+  internal.value = false;
+  teamIds.value = [];
   v$.value.$reset();
 };
 const createPortal = async portal => {
@@ -110,6 +116,8 @@ const handleDialogConfirm = async () => {
     custom_domain: state.domain,
     blob_id: state.avatarBlobId || null,
     color: '#2781F6', // The default color is set to Chatwoot brand color
+    internal: internal.value,
+    team_ids: internal.value ? teamIds.value : [],
   };
   await createPortal(portal);
 };
@@ -150,9 +158,13 @@ defineExpose({ dialogRef });
         :placeholder="t('HELP_CENTER.CREATE_PORTAL_DIALOG.SLUG.PLACEHOLDER')"
         :label="t('HELP_CENTER.CREATE_PORTAL_DIALOG.SLUG.LABEL')"
         :message-type="slugError ? 'error' : 'info'"
-        :message="slugError || buildPortalURL(state.slug)"
+        :message="slugError || (internal ? '' : buildPortalURL(state.slug))"
         @input="v$.slug.$touch()"
         @blur="v$.slug.$touch()"
+      />
+      <PortalVisibilityFields
+        v-model:internal="internal"
+        v-model:team-ids="teamIds"
       />
     </div>
   </Dialog>
