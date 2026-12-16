@@ -1,30 +1,28 @@
 <script setup>
 /**
- * This component handles parsing and sending WhatsApp message templates.
- * It works as follows:
- * 1. Displays the template text with variable placeholders.
- * 2. Generates input fields for each variable in the template.
- * 3. Validates that all variables are filled before sending.
- * 4. Replaces placeholders with user-provided values.
- * 5. Emits events to send the processed message or reset the template.
+ * Fills and sends a WhatsApp message template.
+ * The message is shown as the customer gets it and its variables are filled in place; media and button
+ * parameters, which are not part of the text, have their own fields below it.
  */
-import { ref, computed, onMounted, watch } from 'vue';
-import { useVuelidate } from '@vuelidate/core';
-import { requiredIf } from '@vuelidate/validators';
+import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
 
 import { isWhatsAppComplete } from '@chatwoot/utils';
+import Icon from 'dashboard/components-next/icon/Icon.vue';
 import Input from 'dashboard/components-next/input/Input.vue';
+import TemplateMessageText from './TemplateMessageText.vue';
 import {
   buildTemplateParameters,
-  allKeysRequired,
-  DEFAULT_LANGUAGE,
-  DEFAULT_CATEGORY,
   COMPONENT_TYPES,
   MEDIA_FORMATS,
   findComponentByType,
   renderTemplatePreview,
 } from 'dashboard/helper/templateHelper';
+import {
+  firstName,
+  nameVariables,
+  templateTitle,
+} from 'dashboard/helper/templateComposer';
 
 const props = defineProps({
   template: {
@@ -40,118 +38,136 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Fills the blank that greets the customer.
+  contactName: {
+    type: String,
+    default: '',
+  },
 });
 
-const emit = defineEmits(['sendMessage', 'resetTemplate', 'back']);
+const emit = defineEmits(['sendMessage', 'resetTemplate']);
+
+const MEDIA_ICONS = {
+  IMAGE: 'i-lucide-image',
+  VIDEO: 'i-lucide-video',
+  DOCUMENT: 'i-lucide-file-text',
+};
+const BUTTON_ICONS = {
+  URL: 'i-lucide-external-link',
+  PHONE_NUMBER: 'i-lucide-phone',
+  COPY_CODE: 'i-lucide-copy',
+};
 
 const { t } = useI18n();
 
 const processedParams = ref({});
+const messageRef = useTemplateRef('messageRef');
 
-const languageLabel = computed(() => {
-  return `${t('WHATSAPP_TEMPLATES.PARSER.LANGUAGE')}: ${props.template.language || DEFAULT_LANGUAGE}`;
-});
+const componentOf = type => findComponentByType(props.template, type);
+
+const header = computed(() => componentOf(COMPONENT_TYPES.HEADER));
+const mediaFormat = computed(() =>
+  MEDIA_FORMATS.includes(header.value?.format) ? header.value.format : ''
+);
+const headerText = computed(() =>
+  header.value?.format === 'TEXT' ? header.value.text || '' : ''
+);
+const bodyText = computed(() => componentOf(COMPONENT_TYPES.BODY)?.text || '');
+const footerText = computed(() => componentOf('FOOTER')?.text || '');
+const buttons = computed(
+  () => componentOf(COMPONENT_TYPES.BUTTONS)?.buttons || []
+);
+const buttonIcon = ({ type }) =>
+  BUTTON_ICONS[type?.toUpperCase()] || 'i-lucide-reply';
 
 const categoryLabel = computed(() => {
-  return `${t('WHATSAPP_TEMPLATES.PARSER.CATEGORY')}: ${props.template.category || DEFAULT_CATEGORY}`;
-});
-
-const headerComponent = computed(() => {
-  return findComponentByType(props.template, COMPONENT_TYPES.HEADER);
-});
-
-const bodyComponent = computed(() => {
-  return findComponentByType(props.template, COMPONENT_TYPES.BODY);
-});
-
-const bodyText = computed(() => {
-  return bodyComponent.value?.text || '';
-});
-
-const headerText = computed(() => {
-  return headerComponent.value?.format === 'TEXT'
-    ? headerComponent.value?.text || ''
+  const category = props.template.category?.toUpperCase();
+  return ['MARKETING', 'UTILITY'].includes(category)
+    ? t(`WHATSAPP_TEMPLATES.PARSER.CATEGORIES.${category}`)
     : '';
 });
 
-const hasMediaHeader = computed(() =>
-  MEDIA_FORMATS.includes(headerComponent.value?.format)
+const mediaLabel = computed(() =>
+  mediaFormat.value
+    ? t(`WHATSAPP_TEMPLATES.PARSER.MEDIA.${mediaFormat.value}`)
+    : ''
 );
 
-const formatType = computed(() => {
-  const format = headerComponent.value?.format;
-  return format ? format.charAt(0) + format.slice(1).toLowerCase() : '';
-});
-
-const isDocumentTemplate = computed(() => {
-  return headerComponent.value?.format?.toLowerCase() === 'document';
-});
-
-const hasBodyVariables = computed(() => {
-  return bodyText.value?.match(/{{([^}]+)}}/g) !== null;
-});
-
-const hasTextHeaderVariables = computed(() => {
-  return headerText.value?.match(/{{([^}]+)}}/g) !== null;
-});
-
-const hasVariables = computed(
-  () => hasBodyVariables.value || hasTextHeaderVariables.value
+// Buttons whose link or code changes from one message to the next.
+const buttonFields = computed(() =>
+  (processedParams.value.buttons || [])
+    .map((params, index) => ({ params, index }))
+    .filter(({ params }) => params)
+    .map(({ params, index }) => ({
+      params,
+      index,
+      label: t(
+        params.type === 'copy_code'
+          ? 'WHATSAPP_TEMPLATES.PARSER.BUTTON_CODE_LABEL'
+          : 'WHATSAPP_TEMPLATES.PARSER.BUTTON_LINK_LABEL',
+        { button: buttons.value[index]?.text || index + 1 }
+      ),
+      // The fixed part of the link, so it is clear what is missing from it.
+      hint: params.url?.replace(/\{\{[^}]+\}\}/g, '…') || '',
+    }))
 );
 
-const renderedHeader = computed(() => {
-  return renderTemplatePreview(
-    headerText.value,
-    processedParams.value.header || {}
-  );
+const renderedTemplate = computed(() =>
+  renderTemplatePreview(bodyText.value, processedParams.value.body || {})
+);
+
+const missingCount = computed(() => {
+  const { body = {}, header: headerParams = {} } = processedParams.value;
+  const required = [
+    ...Object.values(body),
+    ...(mediaFormat.value
+      ? [headerParams.media_url]
+      : Object.values(headerParams)),
+    ...buttonFields.value.map(({ params }) => params.parameter),
+  ];
+  return required.filter(value => !value).length;
 });
 
-const renderedTemplate = computed(() => {
-  return renderTemplatePreview(
-    bodyText.value,
-    processedParams.value.body || {}
-  );
-});
-
-// Completeness validation is shared with the mobile app via @chatwoot/utils.
+// Completeness validation is shared with the mobile app via @chatwoot/utils; it accepts a template whose only
+// blank is in a button, which WhatsApp refuses, so the count is checked too.
 const isFormInvalid = computed(
-  () => !isWhatsAppComplete(props.template, processedParams.value)
+  () =>
+    missingCount.value > 0 ||
+    !isWhatsAppComplete(props.template, processedParams.value)
 );
 
-const v$ = useVuelidate(
-  {
-    processedParams: {
-      requiredIfKeysPresent: requiredIf(hasVariables),
-      allKeysRequired,
-    },
-  },
-  { processedParams }
-);
+const greetContact = (params, text) => {
+  const name = firstName(props.contactName);
+  if (!params || !name) return;
+  nameVariables(text)
+    .filter(key => key in params)
+    .forEach(key => {
+      params[key] = name;
+    });
+};
+
+const focusFirstBlank = async () => {
+  await nextTick();
+  const blanks = messageRef.value?.querySelectorAll('[data-template-blank]');
+  [...(blanks || [])]
+    .find(input => !input.value)
+    ?.focus({ preventScroll: true });
+};
 
 const initializeTemplateParameters = () => {
-  processedParams.value = buildTemplateParameters(
-    props.template,
-    hasMediaHeader.value
-  );
-};
-
-const updateMediaUrl = value => {
-  processedParams.value.header ??= {};
-  processedParams.value.header.media_url = value;
-};
-
-const updateMediaName = value => {
-  processedParams.value.header ??= {};
-  processedParams.value.header.media_name = value;
+  const params = buildTemplateParameters(props.template);
+  greetContact(params.body, bodyText.value);
+  if (!mediaFormat.value) greetContact(params.header, headerText.value);
+  processedParams.value = params;
+  focusFirstBlank();
 };
 
 const sendMessage = () => {
-  v$.value.$touch();
-  if (v$.value.$invalid) return;
+  if (isFormInvalid.value) return;
 
   const { name, category, language, namespace } = props.template;
 
-  const payload = {
+  emit('sendMessage', {
     message: props.sendRenderedContent
       ? renderedTemplate.value
       : bodyText.value,
@@ -164,191 +180,135 @@ const sendMessage = () => {
       content_mode: props.sendRenderedContent ? 'rendered' : 'raw_template',
       processed_params: processedParams.value,
     },
-  };
-  emit('sendMessage', payload);
+  });
 };
 
-const resetTemplate = () => {
-  emit('resetTemplate');
-};
-
-const goBack = () => {
-  emit('back');
-};
+const resetTemplate = () => emit('resetTemplate');
 
 onMounted(initializeTemplateParameters);
 
-watch(
-  () => props.template,
-  () => {
-    initializeTemplateParameters();
-    v$.value.$reset();
-  },
-  { deep: true }
-);
+watch(() => props.template, initializeTemplateParameters, { deep: true });
 
 defineExpose({
   processedParams,
-  hasVariables,
-  hasMediaHeader,
-  isDocumentTemplate,
-  headerComponent,
-  renderedHeader,
   renderedTemplate,
+  missingCount,
   isFormInvalid,
-  v$,
-  updateMediaUrl,
-  updateMediaName,
   sendMessage,
-  resetTemplate,
-  goBack,
 });
 </script>
 
 <template>
-  <div>
-    <div class="flex flex-col gap-4 p-4 mb-4 rounded-lg bg-n-alpha-black2">
-      <div class="flex justify-between items-center">
-        <h3 class="text-sm font-medium text-n-slate-12">
-          {{ template.name }}
+  <div class="flex flex-col min-h-0">
+    <header class="flex items-center gap-2 px-5 py-3">
+      <div class="flex-1 min-w-0">
+        <h3
+          class="mb-0 text-sm font-medium truncate text-n-slate-12"
+          :title="template.name"
+        >
+          {{ templateTitle(template.name) }}
         </h3>
-        <span class="text-xs text-n-slate-11">
-          {{ languageLabel }}
-        </span>
       </div>
-
-      <div class="flex flex-col gap-2">
-        <div class="rounded-md">
-          <div
-            v-if="renderedHeader"
-            class="mb-2 text-sm font-medium whitespace-pre-wrap text-n-slate-12"
-          >
-            {{ renderedHeader }}
-          </div>
-          <div class="text-sm whitespace-pre-wrap text-n-slate-12">
-            {{ renderedTemplate }}
-          </div>
-        </div>
-      </div>
-
-      <div class="text-xs text-n-slate-11">
-        {{ categoryLabel }}
-      </div>
-    </div>
-
-    <div v-if="hasVariables || hasMediaHeader">
-      <div v-if="hasMediaHeader" class="mb-4">
-        <p class="mb-2.5 text-sm font-semibold">
-          {{
-            $t('WHATSAPP_TEMPLATES.PARSER.MEDIA_HEADER_LABEL', {
-              type: formatType,
-            }) || `${formatType} Header`
-          }}
-        </p>
-        <div class="flex items-center mb-2.5">
-          <Input
-            :model-value="processedParams.header?.media_url || ''"
-            type="url"
-            class="flex-1"
-            :placeholder="
-              t('WHATSAPP_TEMPLATES.PARSER.MEDIA_URL_LABEL', {
-                type: formatType,
-              })
-            "
-            @update:model-value="updateMediaUrl"
-          />
-        </div>
-        <div v-if="isDocumentTemplate" class="flex items-center mb-2.5">
-          <Input
-            :model-value="processedParams.header?.media_name || ''"
-            type="text"
-            class="flex-1"
-            :placeholder="
-              t('WHATSAPP_TEMPLATES.PARSER.DOCUMENT_NAME_PLACEHOLDER')
-            "
-            @update:model-value="updateMediaName"
-          />
-        </div>
-      </div>
-
-      <!-- Text Header Variables Section -->
-      <div v-if="hasTextHeaderVariables && processedParams.header">
-        <p class="mb-2.5 text-sm font-semibold">
-          {{ $t('WHATSAPP_TEMPLATES.PARSER.HEADER_VARIABLES_LABEL') }}
-        </p>
-        <div
-          v-for="(variable, key) in processedParams.header"
-          :key="`header-${key}`"
-          class="flex items-center mb-2.5"
-        >
-          <Input
-            v-model="processedParams.header[key]"
-            type="text"
-            class="flex-1"
-            :placeholder="
-              t('WHATSAPP_TEMPLATES.PARSER.VARIABLE_PLACEHOLDER', {
-                variable: key,
-              })
-            "
-          />
-        </div>
-      </div>
-
-      <!-- Body Variables Section -->
-      <div v-if="processedParams.body">
-        <p class="mb-2.5 text-sm font-semibold">
-          {{ $t('WHATSAPP_TEMPLATES.PARSER.VARIABLES_LABEL') }}
-        </p>
-        <div
-          v-for="(variable, key) in processedParams.body"
-          :key="`body-${key}`"
-          class="flex items-center mb-2.5"
-        >
-          <Input
-            v-model="processedParams.body[key]"
-            type="text"
-            class="flex-1"
-            :placeholder="
-              t('WHATSAPP_TEMPLATES.PARSER.VARIABLE_PLACEHOLDER', {
-                variable: key,
-              })
-            "
-          />
-        </div>
-      </div>
-
-      <!-- Button Variables Section -->
-      <div v-if="processedParams.buttons">
-        <p class="mb-2.5 text-sm font-semibold">
-          {{ t('WHATSAPP_TEMPLATES.PARSER.BUTTON_PARAMETERS') }}
-        </p>
-        <div
-          v-for="(button, index) in processedParams.buttons"
-          :key="`button-${index}`"
-          class="flex items-center mb-2.5"
-        >
-          <Input
-            v-model="processedParams.buttons[index].parameter"
-            type="text"
-            class="flex-1"
-            :placeholder="t('WHATSAPP_TEMPLATES.PARSER.BUTTON_PARAMETER')"
-          />
-        </div>
-      </div>
-      <p
-        v-if="v$.$dirty && v$.$invalid"
-        class="p-2.5 text-center rounded-md bg-n-ruby-9/20 text-n-ruby-9"
+      <span
+        v-if="categoryLabel"
+        class="px-2 py-0.5 text-xs rounded-full shrink-0 bg-n-alpha-2 text-n-slate-11"
       >
-        {{ $t('WHATSAPP_TEMPLATES.PARSER.FORM_ERROR_MESSAGE') }}
-      </p>
+        {{ categoryLabel }}
+      </span>
+    </header>
+
+    <div
+      ref="messageRef"
+      class="flex flex-col flex-1 min-h-0 gap-5 px-5 pt-1 pb-5 overflow-y-auto overscroll-contain"
+    >
+      <div
+        class="w-full max-w-[30rem] text-sm leading-[1.375rem] rounded-2xl ltr:rounded-tr-md rtl:rounded-tl-md bg-n-solid-blue text-n-slate-12"
+        data-testid="template-message"
+      >
+        <div class="flex flex-col gap-2 px-4 py-3">
+          <div
+            v-if="mediaFormat"
+            class="flex flex-col items-center justify-center gap-2 -mx-2 -mt-1 text-sm rounded-xl min-h-28 bg-n-alpha-2 text-n-slate-11"
+          >
+            <img
+              v-if="
+                mediaFormat === 'IMAGE' && processedParams.header?.media_url
+              "
+              :src="processedParams.header.media_url"
+              :alt="mediaLabel"
+              class="object-contain w-full max-h-56 rounded-xl"
+            />
+            <template v-else>
+              <Icon :icon="MEDIA_ICONS[mediaFormat]" class="size-6" />
+              {{ processedParams.header?.media_name || mediaLabel }}
+            </template>
+          </div>
+          <TemplateMessageText
+            v-if="headerText"
+            :model-value="processedParams.header"
+            :text="headerText"
+            class="text-base font-semibold"
+            @update:model-value="processedParams.header = $event"
+          />
+          <TemplateMessageText
+            :model-value="processedParams.body"
+            :text="bodyText"
+            @update:model-value="processedParams.body = $event"
+          />
+          <p v-if="footerText" class="mb-0 text-xs text-n-slate-11">
+            {{ footerText }}
+          </p>
+        </div>
+        <div
+          v-for="button in buttons"
+          :key="button.text"
+          class="flex items-center justify-center gap-2 px-4 py-2.5 font-medium border-t border-n-strong text-n-blue-11"
+        >
+          <Icon :icon="buttonIcon(button)" class="shrink-0 size-4" />
+          <span class="truncate">{{ button.text }}</span>
+        </div>
+      </div>
+
+      <div
+        v-if="mediaFormat || buttonFields.length"
+        class="flex flex-col gap-4 w-full max-w-[30rem]"
+      >
+        <Input
+          v-if="mediaFormat"
+          :model-value="processedParams.header?.media_url || ''"
+          type="url"
+          :label="
+            t('WHATSAPP_TEMPLATES.PARSER.MEDIA_LINK_LABEL', {
+              type: mediaLabel,
+            })
+          "
+          placeholder="https://"
+          @update:model-value="processedParams.header.media_url = $event"
+        />
+        <Input
+          v-if="mediaFormat === 'DOCUMENT'"
+          :model-value="processedParams.header?.media_name || ''"
+          :label="t('WHATSAPP_TEMPLATES.PARSER.DOCUMENT_NAME_LABEL')"
+          :placeholder="
+            t('WHATSAPP_TEMPLATES.PARSER.DOCUMENT_NAME_PLACEHOLDER')
+          "
+          @update:model-value="processedParams.header.media_name = $event"
+        />
+        <Input
+          v-for="{ params, index, label, hint } in buttonFields"
+          :key="`button-${index}`"
+          v-model="params.parameter"
+          :label="label"
+          :message="hint"
+        />
+      </div>
     </div>
 
     <slot
       name="actions"
       :send-message="sendMessage"
       :reset-template="resetTemplate"
-      :go-back="goBack"
-      :is-valid="!v$.$invalid"
+      :missing-count="missingCount"
       :disabled="isFormInvalid"
     />
   </div>

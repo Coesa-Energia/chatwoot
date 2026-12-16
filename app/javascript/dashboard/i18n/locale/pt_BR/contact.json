@@ -675,15 +675,7 @@
         "PLACEHOLDER": "Escreva sua mensagem aqui..."
       },
       "WHATSAPP_OPTIONS": {
-        "LABEL": "Selecione o modelo",
-        "SEARCH_PLACEHOLDER": "Pesquisar modelos",
-        "EMPTY_STATE": "Nenhum modelo encontrado",
-        "TEMPLATE_PARSER": {
-          "TEMPLATE_NAME": "Modelo do WhatsApp: {templateName}",
-          "VARIABLES": "Variáveis",
-          "BACK": "Voltar atrás",
-          "SEND_MESSAGE": "Enviar mensagem"
-        }
+        "LABEL": "Escolher template"
       },
       "TWILIO_OPTIONS": {
         "LABEL": "Selecione o modelo",

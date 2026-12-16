@@ -1,49 +1,48 @@
 {
   "WHATSAPP_TEMPLATES": {
     "MODAL": {
-      "TITLE": "Whatsapp Templates",
-      "SUBTITLE": "Select the whatsapp template you want to send",
-      "TEMPLATE_SELECTED_SUBTITLE": "Configure template: {templateName}"
+      "TITLE": "Send template",
+      "TITLE_WITH_CONTACT": "Send template to {name}",
+      "EMPTY": "Pick a template from the list to see the message as the customer will get it."
     },
     "PICKER": {
       "ALL_GROUPS": "All",
-      "SEARCH_PLACEHOLDER": "Search Templates",
-      "NO_TEMPLATES_FOUND": "No templates found for",
-      "HEADER": "Header",
-      "BODY": "Body",
-      "FOOTER": "Footer",
-      "BUTTONS": "Buttons",
-      "CATEGORY": "Category",
-      "MEDIA_CONTENT": "Media Content",
-      "MEDIA_CONTENT_FALLBACK": "media content",
-      "NO_TEMPLATES_AVAILABLE": "No WhatsApp templates available. Click refresh to sync templates from WhatsApp.",
-      "REFRESH_BUTTON": "Refresh templates",
+      "SEARCH_PLACEHOLDER": "Search by name or message text",
+      "NO_TEMPLATES_AVAILABLE": "No templates available in this inbox. Click Refresh list to fetch them from WhatsApp.",
+      "REFRESH_BUTTON": "Refresh list",
       "REFRESH_SUCCESS": "Templates refresh initiated. It may take a couple of minutes to update.",
       "REFRESH_ERROR": "Failed to refresh templates. Please try again.",
-      "LABELS": {
-        "LANGUAGE": "Language",
-        "TEMPLATE_BODY": "Template Body",
-        "CATEGORY": "Category"
-      }
+      "NO_MATCH": "No template matches this search.",
+      "CLEAR_FILTERS": "Clear search",
+      "REFRESH_HINT": "Can't find a template?"
     },
     "PARSER": {
-      "VARIABLES_LABEL": "Variables",
-      "HEADER_VARIABLES_LABEL": "Header variables",
-      "LANGUAGE": "Language",
-      "CATEGORY": "Category",
       "VARIABLE_PLACEHOLDER": "Enter {variable} value",
       "GO_BACK_LABEL": "Go Back",
-      "SEND_MESSAGE_LABEL": "Send Message",
-      "FORM_ERROR_MESSAGE": "Please fill all variables before sending",
-      "MEDIA_HEADER_LABEL": "{type} Header",
+      "SEND_MESSAGE_LABEL": "Send",
       "OTP_CODE": "Enter 4-8 digit OTP",
       "EXPIRY_MINUTES": "Enter expiry minutes",
-      "BUTTON_PARAMETERS": "Button Parameters",
       "BUTTON_LABEL": "Button {index}",
       "COUPON_CODE": "Enter coupon code (max 15 chars)",
-      "MEDIA_URL_LABEL": "Enter {type} URL",
       "DOCUMENT_NAME_PLACEHOLDER": "Enter document filename (e.g., Invoice_2025.pdf)",
-      "BUTTON_PARAMETER": "Enter button parameter"
+      "BLANK": "fill in",
+      "BLANK_NAME": "customer name",
+      "CATEGORIES": {
+        "MARKETING": "Marketing",
+        "UTILITY": "Utility"
+      },
+      "MEDIA": {
+        "IMAGE": "Image",
+        "VIDEO": "Video",
+        "DOCUMENT": "Document"
+      },
+      "MEDIA_LINK_LABEL": "{type}: file link",
+      "DOCUMENT_NAME_LABEL": "File name (optional)",
+      "BUTTON_LINK_LABEL": "End of the “{button}” button link",
+      "BUTTON_CODE_LABEL": "Code of the “{button}” button",
+      "MISSING": "{count} blank left | {count} blanks left",
+      "READY": "Ready to send",
+      "SEND_TO_LABEL": "Send to {name}"
     }
   }
 }
