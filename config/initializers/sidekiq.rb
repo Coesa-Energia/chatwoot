@@ -31,7 +31,7 @@ Sidekiq.configure_server do |config|
 
   # skip the default start stop logging
   if Rails.env.production?
-    config.logger.formatter = Sidekiq::Logger::Formatters::JSON.new
+    config.logger.formatter = Sidekiq::Logger::Formatters::JSON.new.extend(CoesaLogRedactor::MaskedFormatter)
     config[:skip_default_job_logging] = true
     config.logger.level = Logger.const_get(ENV.fetch('LOG_LEVEL', 'info').upcase.to_s)
   end
