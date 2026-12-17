@@ -113,7 +113,7 @@ describe Twilio::OneoffSmsCampaignService do
       ).once
 
       expect(Rails.logger).to receive(:error).with(
-        "[Twilio Campaign #{campaign.id}] Failed to send to #{contact_error.phone_number}: #{error.message}"
+        "[Twilio Campaign #{campaign.id}] Failed to send to contact #{contact_error.id}: #{CoesaLogRedactor.scrub(error.message)}"
       )
 
       sms_campaign_service.perform
