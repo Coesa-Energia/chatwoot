@@ -24,7 +24,7 @@ RSpec.describe CoesaLogRedactor do
   end
 
   it 'keeps the same short tag for the same message so lines can still be matched' do
-    expect(described_class.mask_identifiers(wamid)).to eq(described_class.mask_identifiers(wamid))
+    expect(described_class.mask_identifiers(wamid)).to eq("wamid.[#{Digest::SHA256.hexdigest(wamid)[0, 10]}]")
     expect(described_class.mask_identifiers("#{wamid}x")).not_to eq(described_class.mask_identifiers(wamid))
   end
 
