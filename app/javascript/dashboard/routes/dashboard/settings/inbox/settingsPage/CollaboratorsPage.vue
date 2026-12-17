@@ -752,7 +752,8 @@ onMounted(() => {
           :model-value="defaultTeamId"
           @update:model-value="handleDefaultTeamChange"
         />
-        <template v-if="enableAutoAssignment && selectedAgents.length">
+        <!-- Shown even with auto assignment off: assigning to a team also follows the rotation. -->
+        <template v-if="selectedAgents.length">
           <InboxAgentRotation
             v-model="rotationAgentIds"
             :agents="selectedAgents"
