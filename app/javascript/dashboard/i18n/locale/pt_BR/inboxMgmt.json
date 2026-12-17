@@ -1721,7 +1721,7 @@
     },
     "ROTATION": {
       "TITLE": "Rodízio de atendimento",
-      "DESC": "Escolha quais agentes entram na atribuição automática desta caixa de entrada. Quem ficar de fora continua com acesso à caixa, mas nunca recebe conversas automaticamente, o que serve para pessoas que não são vendedores.",
+      "DESC": "Escolha quem recebe conversas automaticamente nesta caixa, inclusive quando elas são passadas para um time. Quem ficar de fora continua vendo a caixa, mas nunca recebe conversas automaticamente: serve para gerentes e para quem não atende.",
       "IN": "Entra no rodízio",
       "OUT": "Fora do rodízio (só acessa)",
       "NOTE": "Qualquer pessoa ainda pode receber uma conversa por atribuição manual."

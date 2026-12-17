@@ -15,7 +15,8 @@ module Enterprise::AutoAssignment::AssignmentService
 
   # Extend agent finding to add capacity checks
   def find_available_agent(conversation = nil)
-    agents = filter_agents_by_team(inbox.available_agents, conversation)
+    # Coesa: who is out of the inbox's rotation keeps access but is never picked (same rule as the base service).
+    agents = filter_agents_by_team(inbox.available_agents.where(in_rotation: true), conversation)
     return nil if agents.nil?
 
     agents = filter_agents_by_rate_limit(agents)

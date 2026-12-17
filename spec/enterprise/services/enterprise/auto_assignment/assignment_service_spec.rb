@@ -201,4 +201,16 @@ RSpec.describe Enterprise::AutoAssignment::AssignmentService, type: :service do
       end
     end
   end
+
+  describe 'rotation' do
+    let!(:conversation) { create(:conversation, inbox: inbox, assignee: nil) }
+
+    it 'never picks a member who is out of the rotation' do
+      InboxMember.find_by(inbox: inbox, user: agent1).update!(in_rotation: false)
+
+      assignment_service.perform_bulk_assignment(limit: 1)
+
+      expect(conversation.reload.assignee).to eq(agent2)
+    end
+  end
 end

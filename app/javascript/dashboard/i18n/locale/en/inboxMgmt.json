@@ -1825,7 +1825,7 @@
     },
     "ROTATION": {
       "TITLE": "Assignment rotation",
-      "DESC": "Choose which agents take part in the automatic assignment of this inbox. Agents left out keep access to the inbox but never receive conversations automatically, which suits people who are not sellers.",
+      "DESC": "Choose who gets conversations automatically in this inbox, also when they are handed to a team. Who is left out still sees the inbox but never gets a conversation automatically: for managers and people who do not handle conversations.",
       "IN": "In the rotation",
       "OUT": "Out of the rotation (access only)",
       "NOTE": "Anyone can still be assigned a conversation manually."
