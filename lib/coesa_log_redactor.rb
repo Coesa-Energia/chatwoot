@@ -7,15 +7,21 @@ module CoesaLogRedactor
   WAMID = %r{wamid\.[A-Za-z0-9+/=_-]{8,}}
 
   module MaskedFormatter
-    def call(*)
-      CoesaLogRedactor.mask_identifiers(super)
+    def call(severity, time, progname, message)
+      message = CoesaLogRedactor.valid_text(message) if message.is_a?(String)
+      CoesaLogRedactor.mask_identifiers(super(severity, time, progname, message))
     end
   end
 
+  def self.valid_text(text)
+    text = text.dup.force_encoding(Encoding::UTF_8) if text.encoding == Encoding::BINARY
+    text.valid_encoding? ? text : text.scrub('?')
+  end
+
   def self.mask_identifiers(line)
-    line.to_s
-        .gsub(WHATSAPP_LOCK) { "#{Regexp.last_match(1)}***#{Regexp.last_match(2)[-4..]}" }
-        .gsub(WAMID) { |id| "wamid.[#{Digest::SHA256.hexdigest(id)[0, 10]}]" }
+    valid_text(line.to_s)
+      .gsub(WHATSAPP_LOCK) { "#{Regexp.last_match(1)}***#{Regexp.last_match(2)[-4..]}" }
+      .gsub(WAMID) { |id| "wamid.[#{Digest::SHA256.hexdigest(id)[0, 10]}]" }
   end
 
   def self.scrub(text)

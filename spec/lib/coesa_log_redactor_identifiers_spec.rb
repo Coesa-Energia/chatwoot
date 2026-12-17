@@ -23,6 +23,19 @@ RSpec.describe CoesaLogRedactor do
     expect(lock_key).to eq('WHATSAPP_MESSAGE_CREATE_LOCK::20::BR.5531999990000')
   end
 
+  it 'never raises on a line with invalid bytes and still masks the wamid' do
+    [Logger::Formatter.new, Sidekiq::Logger::Formatters::JSON.new].each do |formatter|
+      output = StringIO.new
+      logger = ActiveSupport::Logger.new(output)
+      logger.formatter = formatter.extend(described_class::MaskedFormatter)
+      ["linha \xFF #{wamid}", "linha \xFF #{wamid}".b].each { |line| logger.info(line) }
+
+      expect(output.string.scan('wamid.[').size).to eq(2)
+      expect(output.string).not_to include(wamid)
+    end
+    expect(described_class.mask_identifiers("\xFF #{wamid}")).to start_with('? wamid.[')
+  end
+
   it 'keeps the same short tag for the same message so lines can still be matched' do
     expect(described_class.mask_identifiers(wamid)).to eq("wamid.[#{Digest::SHA256.hexdigest(wamid)[0, 10]}]")
     expect(described_class.mask_identifiers("#{wamid}x")).not_to eq(described_class.mask_identifiers(wamid))
