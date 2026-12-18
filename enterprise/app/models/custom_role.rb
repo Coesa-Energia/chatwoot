@@ -25,6 +25,7 @@
 # - 'knowledge_base_manage': Can manage knowledge base portals.
 # Coesa:
 # - 'label_manage': Can create/edit/delete labels of their own teams.
+# - 'label_manage_all': Can create/edit/delete every label (global ones and those of any team).
 # - 'canned_response_manage': Can edit/delete canned responses.
 # - 'contact_merge_delete': Can merge and delete contacts.
 # - 'template_send': Can send WhatsApp templates (custom roles without it cannot).
@@ -48,6 +49,7 @@ class CustomRole < ApplicationRecord
     report_manage
     knowledge_base_manage
     label_manage
+    label_manage_all
     canned_response_manage
     contact_merge_delete
     template_send

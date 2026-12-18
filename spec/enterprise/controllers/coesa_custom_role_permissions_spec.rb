@@ -84,6 +84,38 @@ RSpec.describe 'Coesa custom role permissions', type: :request do
       expect(response).to have_http_status(:unauthorized)
     end
 
+    context 'with label_manage_all' do
+      let(:all_manager) { user_with_role(%w[conversation_manage label_manage_all], team: team_a) }
+
+      it 'lists every label' do
+        get "/api/v1/accounts/#{account.id}/labels", headers: all_manager.create_new_auth_token, as: :json
+
+        expect(response.parsed_body['payload'].pluck('title')).to contain_exactly('global', 'do-time-a', 'do-time-b')
+      end
+
+      it 'creates global labels and labels of other teams' do
+        [nil, team_b.id].each do |team_id|
+          post "/api/v1/accounts/#{account.id}/labels",
+               params: { label: { title: "nova-#{team_id || 'global'}", team_id: team_id } },
+               headers: all_manager.create_new_auth_token, as: :json
+
+          expect(response).to have_http_status(:success)
+        end
+        expect(Label.find_by(title: 'nova-global').team_id).to be_nil
+        expect(Label.find_by(title: "nova-#{team_b.id}").team_id).to eq(team_b.id)
+      end
+
+      it 'edits, moves and deletes labels of any team' do
+        patch "/api/v1/accounts/#{account.id}/labels/#{label_b.id}",
+              params: { label: { team_id: nil } }, headers: all_manager.create_new_auth_token, as: :json
+        expect(label_b.reload.team_id).to be_nil
+
+        delete "/api/v1/accounts/#{account.id}/labels/#{global_label.id}", headers: all_manager.create_new_auth_token, as: :json
+        expect(response).to have_http_status(:success)
+        expect(Label.exists?(global_label.id)).to be(false)
+      end
+    end
+
     it 'turns team labels into global labels when the team is deleted' do
       team_a.destroy!
 

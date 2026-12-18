@@ -6,6 +6,7 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
   'report_manage',
   'knowledge_base_manage',
   'label_manage',
+  'label_manage_all',
   'canned_response_manage',
   'contact_merge_delete',
   'template_send',
@@ -15,6 +16,7 @@ export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
 ];
 
 export const LABEL_MANAGE_PERMISSION = 'label_manage';
+export const LABEL_MANAGE_ALL_PERMISSION = 'label_manage_all';
 export const CANNED_RESPONSE_MANAGE_PERMISSION = 'canned_response_manage';
 export const CONTACT_MERGE_DELETE_PERMISSION = 'contact_merge_delete';
 export const TEMPLATE_SEND_PERMISSION = 'template_send';
@@ -95,7 +97,7 @@ export const CUSTOM_ROLE_PRESETS = [
       'contact_manage',
       'contact_merge_delete',
       'template_send',
-      'label_manage',
+      'label_manage_all',
       'canned_response_manage',
       'knowledge_base_manage',
       'report_manage',

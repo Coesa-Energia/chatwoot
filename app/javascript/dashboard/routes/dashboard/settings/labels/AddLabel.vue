@@ -4,6 +4,9 @@ import { useAlert } from 'dashboard/composables';
 import validations, { getLabelTitleErrorMessage } from './validations';
 import { getRandomColor } from 'dashboard/helper/labelColor';
 import { useVuelidate } from '@vuelidate/core';
+import { computed } from 'vue';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { LABEL_MANAGE_ALL_PERMISSION } from 'dashboard/constants/permissions';
 
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import LabelTeamSelect from './LabelTeamSelect.vue';
@@ -21,7 +24,11 @@ export default {
   },
   emits: ['close'],
   setup() {
-    return { v$: useVuelidate() };
+    const { checkPermissions } = usePolicy();
+    const manageAll = computed(() =>
+      checkPermissions(['administrator', LABEL_MANAGE_ALL_PERMISSION])
+    );
+    return { v$: useVuelidate(), manageAll };
   },
   data() {
     return {
@@ -107,7 +114,7 @@ export default {
           <woot-color-picker v-model="color" />
         </label>
       </div>
-      <LabelTeamSelect v-model="teamId" />
+      <LabelTeamSelect v-model="teamId" :any-team="manageAll" />
       <div class="flex items-center w-full gap-2">
         <input v-model="showOnSidebar" type="checkbox" :value="true" />
         <label for="conversation_creation">
