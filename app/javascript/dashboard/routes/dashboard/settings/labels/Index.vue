@@ -12,6 +12,12 @@ import {
 import { picoSearch } from '@chatwoot/pico-search';
 
 import AddLabel from './AddLabel.vue';
+import {
+  ALL,
+  GLOBAL,
+  matchesTeamFilter,
+  teamFilterOptions,
+} from './labelTeamFilter';
 import EditLabel from './EditLabel.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import SettingsLayout from '../SettingsLayout.vue';
@@ -45,13 +51,30 @@ const showEditPopup = ref(false);
 const showDeleteConfirmationPopup = ref(false);
 const selectedLabel = ref({});
 const searchQuery = ref('');
+const teamFilter = ref(ALL);
 
 const records = computed(() => getters['labels/getLabels'].value);
 
+const teamOptions = computed(() =>
+  teamFilterOptions(records.value, teamName).map(option => ({
+    ...option,
+    label:
+      option.label ??
+      (option.value === GLOBAL
+        ? t('LABEL_MGMT.FILTER.GLOBAL')
+        : t('LABEL_MGMT.FILTER.ALL')),
+  }))
+);
+// Só vale filtrar quando há mais de um grupo (gerais e um time, ou dois times).
+const showTeamFilter = computed(() => teamOptions.value.length > 2);
+
 const filteredRecords = computed(() => {
+  const inTeam = records.value.filter(label =>
+    matchesTeamFilter(label, teamFilter.value)
+  );
   const query = searchQuery.value.trim();
-  if (!query) return records.value;
-  return picoSearch(records.value, query, [
+  if (!query) return inTeam;
+  return picoSearch(inTeam, query, [
     { name: 'title', weight: 4 },
     'description',
   ]);
@@ -170,11 +193,36 @@ usePageCommands(() => [
       </BaseSettingsHeader>
     </template>
     <template #body>
+      <div
+        v-if="showTeamFilter"
+        role="group"
+        :aria-label="$t('LABEL_MGMT.FILTER.TITLE')"
+        class="flex flex-wrap items-center gap-2 mb-4"
+      >
+        <button
+          v-for="option in teamOptions"
+          :key="option.value"
+          type="button"
+          :aria-pressed="teamFilter === option.value"
+          class="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg outline outline-1 -outline-offset-1 text-label-small transition-colors"
+          :class="
+            teamFilter === option.value
+              ? 'bg-n-slate-12 text-n-slate-1 outline-transparent'
+              : 'text-n-slate-11 outline-n-weak hover:bg-n-alpha-1 hover:text-n-slate-12'
+          "
+          @click="teamFilter = option.value"
+        >
+          {{ option.label }}
+          <span class="tabular-nums opacity-70">{{ option.count }}</span>
+        </button>
+      </div>
       <BaseTable
         :headers="tableHeaders"
         :items="filteredRecords"
         :no-data-message="
-          searchQuery ? $t('LABEL_MGMT.NO_RESULTS') : $t('LABEL_MGMT.LIST.404')
+          searchQuery || teamFilter !== ALL
+            ? $t('LABEL_MGMT.NO_RESULTS')
+            : $t('LABEL_MGMT.LIST.404')
         "
       >
         <template #row="{ items }">
