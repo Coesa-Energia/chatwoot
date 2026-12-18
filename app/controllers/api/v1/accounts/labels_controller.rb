@@ -5,8 +5,8 @@ class Api::V1::Accounts::LabelsController < Api::V1::Accounts::BaseController
 
   def index
     @labels = policy_scope(Current.account.labels)
-    # Quem não é administrador vê as etiquetas globais e as dos próprios times.
-    @labels = @labels.visible_to_teams(own_team_ids) unless Current.account_user.administrator?
+    # Quem não gerencia todas as etiquetas vê as globais e as dos próprios times.
+    @labels = @labels.visible_to_teams(own_team_ids) unless manages_all_labels?
   end
 
   def show; end
@@ -42,7 +42,7 @@ class Api::V1::Accounts::LabelsController < Api::V1::Accounts::BaseController
   # Não administradores que podem gerenciar etiquetas (papel com label_manage)
   # só mexem nas etiquetas dos próprios times, e toda etiqueta que criam tem time.
   def ensure_own_team_label
-    return if Current.account_user.administrator?
+    return if manages_all_labels?
 
     raise Pundit::NotAuthorizedError if @label && own_team_ids.exclude?(@label.team_id)
     raise Pundit::NotAuthorizedError if team_param_given? && own_team_ids.exclude?(params.dig(:label, :team_id).to_i)
@@ -51,6 +51,13 @@ class Api::V1::Accounts::LabelsController < Api::V1::Accounts::BaseController
   # Ao criar o time é obrigatório; ao editar, só confere se ele vier.
   def team_param_given?
     action_name == 'create' || params[:label]&.key?(:team_id)
+  end
+
+  # Administrador ou papel com label_manage_all: todas as etiquetas, inclusive as globais.
+  def manages_all_labels?
+    return true if Current.account_user.administrator?
+
+    Current.account_user.custom_role&.permissions&.include?('label_manage_all') || false
   end
 
   def own_team_ids

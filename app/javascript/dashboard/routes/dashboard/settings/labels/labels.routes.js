@@ -14,7 +14,7 @@ export default {
           path: '',
           name: 'labels_wrapper',
           meta: {
-            permissions: ['administrator', 'label_manage'],
+            permissions: ['administrator', 'label_manage', 'label_manage_all'],
           },
           redirect: to => {
             return { name: 'labels_list', params: to.params };
@@ -25,7 +25,7 @@ export default {
           name: 'labels_list',
           meta: {
             featureFlag: FEATURE_FLAGS.LABELS,
-            permissions: ['administrator', 'label_manage'],
+            permissions: ['administrator', 'label_manage', 'label_manage_all'],
           },
           component: Index,
         },

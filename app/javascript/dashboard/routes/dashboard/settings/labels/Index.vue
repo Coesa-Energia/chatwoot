@@ -3,7 +3,8 @@ import { useAlert } from 'dashboard/composables';
 import { computed, onBeforeMount, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStoreGetters, useStore } from 'dashboard/composables/store';
-import { useAdmin } from 'dashboard/composables/useAdmin';
+import { usePolicy } from 'dashboard/composables/usePolicy';
+import { LABEL_MANAGE_ALL_PERMISSION } from 'dashboard/constants/permissions';
 import {
   usePageCommands,
   recordCommands,
@@ -24,15 +25,18 @@ import {
 const getters = useStoreGetters();
 const store = useStore();
 const { t } = useI18n();
-const { isAdmin } = useAdmin();
+const { checkPermissions } = usePolicy();
+const manageAll = computed(() =>
+  checkPermissions(['administrator', LABEL_MANAGE_ALL_PERMISSION])
+);
 
 const teamName = teamId =>
   teamId
     ? getters['teams/getTeamById'].value(teamId).name
     : t('LABEL_MGMT.FORM.TEAM.GLOBAL');
-// Gerente (label_manage) só altera as etiquetas dos próprios times; o servidor confere de novo.
+// label_manage só altera as etiquetas dos próprios times; label_manage_all, todas. O servidor confere de novo.
 const canManage = label =>
-  isAdmin.value ||
+  manageAll.value ||
   getters['teams/getMyTeams'].value.some(team => team.id === label.team_id);
 
 const loading = ref({});

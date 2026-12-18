@@ -1,4 +1,5 @@
 # label_manage: gerencia etiquetas dos próprios times (o controller limita ao time).
+# label_manage_all: gerencia todas as etiquetas, globais e de qualquer time.
 module Enterprise::LabelPolicy
   def show?
     label_manager? || super
@@ -19,6 +20,7 @@ module Enterprise::LabelPolicy
   private
 
   def label_manager?
-    @account_user.custom_role&.permissions&.include?('label_manage') || false
+    permissions = @account_user.custom_role&.permissions || []
+    permissions.intersect?(%w[label_manage label_manage_all])
   end
 end
