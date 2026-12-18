@@ -76,6 +76,11 @@
         "YES": "Sim, excluir ",
         "NO": "Não, Mantenha "
       }
+    },
+    "FILTER": {
+      "TITLE": "Filtrar por time",
+      "ALL": "Todas",
+      "GLOBAL": "Gerais (sem time)"
     }
   }
 }

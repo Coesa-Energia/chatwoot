@@ -76,6 +76,11 @@
         "YES": "Yes, Delete ",
         "NO": "No, Keep "
       }
+    },
+    "FILTER": {
+      "TITLE": "Filter by team",
+      "ALL": "All",
+      "GLOBAL": "Global (no team)"
     }
   }
 }
