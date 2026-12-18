@@ -38,6 +38,9 @@ const canManageKnowledgeBase = computed(() =>
   checkPermissions(['administrator', PORTAL_PERMISSIONS])
 );
 
+// Coesa: an editor can read the article as the team sees it. Kept while moving from one guide to the next.
+const isReading = ref(false);
+
 // Set when the article can't be loaded (deleted, or AI-only for this agent).
 const isNotFound = ref(false);
 const isUpdating = ref(false);
@@ -176,10 +179,12 @@ watch(articleSlug, fetchArticleDetails, { immediate: true });
     :article="article"
     :is-updating="isUpdating"
     :is-saved="isSaved"
-    :read-only="!canManageKnowledgeBase"
+    :read-only="!canManageKnowledgeBase || isReading"
+    :can-edit="canManageKnowledgeBase"
     :is-internal="Boolean(portal?.internal)"
     @save-article="saveArticle"
     @preview-article="previewArticle"
+    @toggle-reading="isReading = !isReading"
     @go-back="goBackToArticles"
   />
   <div

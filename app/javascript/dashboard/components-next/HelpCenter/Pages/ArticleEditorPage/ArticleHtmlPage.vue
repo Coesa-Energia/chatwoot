@@ -1,6 +1,8 @@
 <script setup>
 import { ref, useTemplateRef, watch } from 'vue';
+import { useRouter } from 'vue-router';
 import {
+  articleLinkTarget,
   htmlArticleDocument,
   htmlFromDocument,
 } from 'dashboard/helper/articleHtml';
@@ -13,6 +15,7 @@ const props = defineProps({
 
 const emit = defineEmits(['edit', 'files']);
 
+const router = useRouter();
 const frameRef = useTemplateRef('frameRef');
 const page = ref(htmlArticleDocument(props.content));
 let lastEdit = null;
@@ -30,19 +33,21 @@ const emitEdit = () => {
   emit('edit', lastEdit);
 };
 
-// Links would open inside the frame: the ones to a section scroll to it, the others get their own tab.
+// Links would open inside the frame: the ones to a section scroll to it, the ones to the dashboard (another
+// guide) open in this tab, and the others get their own tab.
 const onClick = event => {
   const link = event.target.closest?.('a[href]');
   if (!link) return;
   event.preventDefault();
-  const href = link.getAttribute('href');
-  if (href.startsWith('#')) {
-    const id = decodeURIComponent(href.slice(1));
+  const target = articleLinkTarget(link.getAttribute('href'));
+  if (target?.type === 'section') {
     frameRef.value?.contentDocument
-      .getElementById(id)
+      .getElementById(target.id)
       ?.scrollIntoView({ behavior: 'smooth' });
-  } else if (/^(https?:|mailto:|tel:)/i.test(href)) {
-    window.open(href, '_blank', 'noopener');
+  } else if (target?.type === 'app') {
+    router.push(target.path);
+  } else if (target?.type === 'external') {
+    window.open(target.href, '_blank', 'noopener');
   }
 };
 

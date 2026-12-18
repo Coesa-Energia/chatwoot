@@ -40,6 +40,11 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Coesa: whoever may edit, even while reading the page.
+  canEdit: {
+    type: Boolean,
+    default: false,
+  },
 });
 
 const emit = defineEmits([
@@ -49,6 +54,7 @@ const emit = defineEmits([
   'setCategory',
   'previewArticle',
   'createArticle',
+  'toggleReading',
 ]);
 
 const { t } = useI18n();
@@ -250,7 +256,9 @@ const handleCreateArticle = event => {
         :ai-only="article.aiOnly"
         :read-only="readOnly"
         :is-internal="isInternal"
+        :can-edit="canEdit"
         @go-back="onClickGoBack"
+        @toggle-reading="emit('toggleReading')"
         @preview-article="previewArticle"
         @show-diff="diffPanelRef?.open()"
       />
@@ -261,8 +269,11 @@ const handleCreateArticle = event => {
       />
     </template>
     <template v-if="readOnly" #content>
-      <!-- Readers see the live version, never the staged draft. -->
-      <ArticleReader :title="article.title" :content="article.content" />
+      <!-- Readers see the live version, never the staged draft; an editor sees what is being written. -->
+      <ArticleReader
+        :title="canEdit ? localTitle : article.title"
+        :content="canEdit ? localContent : article.content"
+      />
     </template>
     <template v-else #content>
       <div class="flex flex-col gap-3 pl-4 mb-3 rtl:pr-3 rtl:pl-0">

@@ -822,6 +822,8 @@
           "SAVED": "Salvo"
         },
         "PREVIEW": "Pré-visualizar",
+        "READ": "Visualizar",
+        "EDIT": "Editar",
         "PUBLISH": "Publicar",
         "PUBLISH_CHANGES": "Publicar alterações",
         "PUBLISH_CHANGES_SUCCESS": "Alterações publicadas com sucesso",
