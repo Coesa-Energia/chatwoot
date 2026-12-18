@@ -61,9 +61,18 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  canEdit: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const emit = defineEmits(['goBack', 'previewArticle', 'showDiff']);
+const emit = defineEmits([
+  'goBack',
+  'previewArticle',
+  'showDiff',
+  'toggleReading',
+]);
 
 const { t } = useI18n();
 const store = useStore();
@@ -308,6 +317,19 @@ const onDraftFailed = error => {
         {{ statusText }}
       </span>
       <div class="relative flex items-center gap-2">
+        <Button
+          v-if="isInternal && canEdit"
+          :label="
+            readOnly
+              ? t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.EDIT')
+              : t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.READ')
+          "
+          :icon="readOnly ? 'i-lucide-pencil' : 'i-lucide-eye'"
+          color="slate"
+          size="sm"
+          :disabled="!articleId"
+          @click="emit('toggleReading')"
+        />
         <Button
           v-if="!isInternal"
           :label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.PREVIEW')"
