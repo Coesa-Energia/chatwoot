@@ -1,4 +1,5 @@
 import {
+  articleLinkTarget,
   htmlArticleDocument,
   htmlFromDocument,
   imageMarkup,
@@ -14,6 +15,27 @@ describe('articleHtml', () => {
     expect(isHtmlArticle('# Oi')).toBe(false);
     expect(isHtmlArticle(null)).toBe(false);
     expect(isHtmlArticle(toHtmlArticle('<h1>Oi</h1>'))).toBe(true);
+  });
+
+  it('sends links to a section, to the dashboard or to a new tab', () => {
+    expect(articleLinkTarget('#pix%20e%20boleto')).toEqual({
+      type: 'section',
+      id: 'pix e boleto',
+    });
+    const guide = '/app/accounts/1/portals/guia/pt_BR/articles/edit/5';
+    expect(articleLinkTarget(guide)).toEqual({ type: 'app', path: guide });
+    expect(articleLinkTarget(`https://old.example.com${guide}#pix`)).toEqual({
+      type: 'app',
+      path: `${guide}#pix`,
+    });
+    expect(articleLinkTarget('https://coesa.com.br/x?a=1')).toEqual({
+      type: 'external',
+      href: 'https://coesa.com.br/x?a=1',
+    });
+    expect(articleLinkTarget('mailto:a@b.c').type).toBe('external');
+    expect(articleLinkTarget(`${'java'}script:alert(1)`)).toBeNull();
+    expect(articleLinkTarget('outra-pagina')).toBeNull();
+    expect(articleLinkTarget('')).toBeNull();
   });
 
   it('blocks scripts before anything the page brings', () => {

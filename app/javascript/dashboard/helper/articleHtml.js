@@ -16,6 +16,28 @@ export const toHtmlArticle = html =>
 const POLICY =
   "script-src 'none'; object-src 'none'; frame-src https:; base-uri 'none'; form-action 'none'";
 
+// Where a click on a link in the page leads. A guide points to the next one with the dashboard's own address, which
+// may have been copied from another of its domains, so any /app/ link opens here, in the same tab.
+export const articleLinkTarget = href => {
+  if (!href) return null;
+  if (href.startsWith('#')) {
+    return { type: 'section', id: decodeURIComponent(href.slice(1)) };
+  }
+  if (/^(mailto|tel):/i.test(href)) return { type: 'external', href };
+  let url;
+  try {
+    url = new URL(href, 'http://relative.invalid');
+  } catch {
+    return null;
+  }
+  if (!/^https?:$/.test(url.protocol)) return null;
+  if (url.pathname.startsWith('/app/')) {
+    return { type: 'app', path: url.pathname + url.search + url.hash };
+  }
+  if (url.hostname === 'relative.invalid') return null;
+  return { type: 'external', href: url.href };
+};
+
 export const htmlArticleDocument = content =>
   `${DOCTYPE}<meta data-frame http-equiv="Content-Security-Policy" content="${POLICY}"><meta data-frame charset="utf-8">${content}`;
 
