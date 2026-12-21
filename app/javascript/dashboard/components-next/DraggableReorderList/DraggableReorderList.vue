@@ -245,7 +245,7 @@ const startDrag = () => {
 
 const onPointerDown = (item, e) => {
   if (e.button !== 0 || props.disabled) return;
-  if (e.target.closest('button, a, input, [role="button"]')) return;
+  if (e.target.closest('button, a, input, select, [role="button"]')) return;
   const rect = e.currentTarget.getBoundingClientRect();
   press = {
     item,

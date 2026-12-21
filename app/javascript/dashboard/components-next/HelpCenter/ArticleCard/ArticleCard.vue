@@ -76,10 +76,21 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
+  // Coesa: places the article can take in the order the team sees ({ value, label }).
+  orderOptions: {
+    type: Array,
+    default: () => [],
+  },
+  orderIndex: {
+    type: Number,
+    default: 0,
+  },
 });
 
 const emit = defineEmits([
   'openArticle',
+  'viewArticle',
+  'changeOrder',
   'articleAction',
   'toggleSelect',
   'hover',
@@ -196,7 +207,7 @@ const handleArticleAction = ({ action, value }) => {
 
 // The whole card opens the article; its own buttons and menus keep their clicks.
 const handleCardClick = event => {
-  if (event.target.closest('button, a, input, [role="dialog"]')) return;
+  if (event.target.closest('button, a, input, select, [role="dialog"]')) return;
   emit('openArticle', props.id);
 };
 </script>
@@ -255,6 +266,32 @@ const handleCardClick = event => {
           >
             {{ statusText }}
           </span>
+          <select
+            v-if="!readOnly && orderOptions.length > 1"
+            :value="orderIndex"
+            :aria-label="t('HELP_CENTER.ARTICLES_PAGE.ARTICLE_CARD.CARD.ORDER')"
+            :title="t('HELP_CENTER.ARTICLES_PAGE.ARTICLE_CARD.CARD.ORDER')"
+            class="!mb-0 h-6 !w-auto py-0 ps-2 pe-6 text-xs font-medium rounded-md border-0 bg-n-alpha-2 text-n-slate-12 cursor-pointer"
+            @change="emit('changeOrder', Number($event.target.value))"
+          >
+            <option
+              v-for="option in orderOptions"
+              :key="option.value"
+              :value="option.value"
+            >
+              {{ option.label }}
+            </option>
+          </select>
+          <Button
+            v-if="!readOnly"
+            v-tooltip.top="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.READ')"
+            icon="i-lucide-eye"
+            :aria-label="t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.READ')"
+            color="slate"
+            size="xs"
+            class="rounded-md hover:bg-n-alpha-2"
+            @click="emit('viewArticle', id)"
+          />
           <div
             v-if="!readOnly"
             v-on-clickaway="() => toggleDropdown(false)"

@@ -90,13 +90,15 @@ const getCategory = categoryId => {
   return getCategoryById.value(categoryId) || { name: '', icon: '' };
 };
 
-const openArticle = id => {
+// Coesa: `reading` opens the article as the team reads it (see PortalsArticlesEditPage).
+const openArticle = (id, reading = false) => {
+  const { reading: _wasReading, ...query } = route.query;
   router.push({
     name: props.isCategoryArticles
       ? 'portals_categories_articles_edit'
       : 'portals_articles_edit',
     params: { ...route.params, articleSlug: id },
-    query: route.query,
+    query: reading ? { ...query, reading: '1' } : query,
   });
 };
 
@@ -117,6 +119,29 @@ const onReorder = async positionsHash => {
   } catch {
     useAlert(t('HELP_CENTER.REORDER_ARTICLE.API.ERROR_MESSAGE'));
   }
+};
+
+// Coesa: the order select offers the places on this page (ArticlesPage shows 25 per page).
+// shortcut: only moves within the current page, add page targets if a category outgrows 25 guides.
+const ARTICLES_PER_PAGE = 25;
+const orderOptions = computed(() => {
+  if (!dragEnabled.value) return [];
+  const offset = (props.currentPage - 1) * ARTICLES_PER_PAGE;
+  return props.articles.map((_, index) => ({
+    value: index,
+    label: `${offset + index + 1}º`,
+  }));
+});
+
+// Same position math as a drag drop: land between the neighbours of the chosen place.
+const moveArticle = (article, toIndex) => {
+  const rest = props.articles.filter(other => other.id !== article.id);
+  const pos = item => item?.position || 0;
+  let position;
+  if (toIndex <= 0) position = pos(rest[0]) - 5;
+  else if (toIndex >= rest.length) position = pos(rest.at(-1)) + 5;
+  else position = Math.floor((pos(rest[toIndex - 1]) + pos(rest[toIndex])) / 2);
+  onReorder({ [article.id]: position });
 };
 
 const getStatusMessage = (status, isSuccess) => {
@@ -228,7 +253,11 @@ const updateArticle = ({ action, value, id }) => {
         :selectable="!readOnly"
         :read-only="readOnly"
         :show-selection-control="shouldShowSelectionControl(item.id)"
+        :order-options="orderOptions"
+        :order-index="articles.indexOf(item)"
         @open-article="openArticle"
+        @view-article="id => openArticle(id, true)"
+        @change-order="toIndex => moveArticle(item, toIndex)"
         @article-action="updateArticle"
         @draft-resolved="onDraftResolved"
         @draft-failed="onDraftFailed"
