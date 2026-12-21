@@ -144,13 +144,21 @@ test("api_chamar não sai da conta nem aceita caminho por preencher", async () =
   assert.equal(s.chamadas.filter((c) => c.caminho !== "/api_keys/current").length, 0)
 })
 
-test("api_chamar com token do perfil só altera com as travas ligadas", async () => {
-  const leitura = await montar({ "POST /labels": { id: 1 } }, { legado: {} })
-  assert.match((await leitura.chamar("api_chamar", { metodo: "POST", caminho: "/api/v1/accounts/7/labels", corpo: { title: "x" } })).texto, /só para leitura/)
-  assert.equal(leitura.enviadas().length, 0)
-  const escrita = await montar({ "POST /labels": { id: 1 } }, { legado: { escrita: true } })
-  assert.equal((await escrita.chamar("api_chamar", { metodo: "POST", caminho: "/api/v1/accounts/7/labels", corpo: { title: "x" } })).erro, false)
-  assert.match((await escrita.chamar("api_chamar", { metodo: "POST", caminho: "/api/v1/accounts/7/campaigns", corpo: {} })).texto, /envio está desligado/)
+test("api_chamar com token do perfil só altera com escrita e envio ligados", async () => {
+  const rotas = { "POST /labels": { id: 1 }, "POST /conversations": { id: 9 }, "POST /conversations/60/transcript": {} }
+  const tentativas = [
+    { caminho: "/api/v1/accounts/7/labels", corpo: { title: "x" } },
+    // caminhos indiretos até o cliente: conversa nova com mensagem e a conversa por e-mail
+    { caminho: "/api/v1/accounts/7/conversations", corpo: { inbox_id: 20, contact_id: 5, message: { content: "oi" } } },
+    { caminho: "/api/v1/accounts/7/conversations/60/transcript", corpo: { email: "fora@exemplo.test" } },
+  ]
+  for (const legado of [{}, { escrita: true }, { envio: true }]) {
+    const s = await montar(rotas, { legado })
+    for (const t of tentativas) assert.match((await s.chamar("api_chamar", { metodo: "POST", ...t })).texto, /só altera dados com CHATWOOT_MCP_ESCRITA e CHATWOOT_MCP_ENVIO/)
+    assert.equal(s.enviadas().length, 0, `nada pode sair com ${JSON.stringify(legado)}`)
+  }
+  const tudo = await montar(rotas, { legado: { escrita: true, envio: true } })
+  for (const t of tentativas) assert.equal((await tudo.chamar("api_chamar", { metodo: "POST", ...t })).erro, false)
 })
 
 test("a recusa do Chatwoot por falta de permissão da chave vira orientação", async () => {
@@ -272,6 +280,15 @@ test("enviar_template exige as variáveis e monta os parâmetros no formato do C
   })
 })
 
+test("enviar_template recusa templates com cabeçalho de mídia ou botão com parâmetro", async () => {
+  const comMidia = { name: "boleto_pdf", language: "pt_BR", status: "APPROVED", category: "UTILITY", components: [{ type: "HEADER", format: "DOCUMENT" }, { type: "BODY", text: "Segue o boleto." }] }
+  const comBotao = { name: "pagar", language: "pt_BR", status: "APPROVED", category: "UTILITY", components: [{ type: "BODY", text: "Pague aqui." }, { type: "BUTTONS", buttons: [{ type: "URL", url: "https://pag.test/{{1}}" }] }] }
+  const s = await montar({ "GET /conversations/60": conversa(), "GET /inboxes/20/message_templates": { payload: [comMidia, comBotao] } }, { escopos: ENVIO })
+  assert.match((await s.chamar("enviar_template", { conversa_id: 60, template: "boleto_pdf" })).texto, /cabeçalho com mídia ou variável.*pela tela/)
+  assert.match((await s.chamar("enviar_template", { conversa_id: 60, template: "pagar" })).texto, /botão com parâmetro/)
+  assert.equal(s.enviadas().length, 0)
+})
+
 test("enviar_template abre conversa nova com contato e caixa", async () => {
   const s = await montar({ "GET /inboxes/20/message_templates": TEMPLATES, "POST /conversations": { id: 77 } }, { escopos: ENVIO })
   const r = await s.chamar("enviar_template", { contato_id: 5, caixa_id: 20, template: "retomar_contato", variaveis: { "1": "Ana", "2": "10/01" } })
@@ -293,11 +310,36 @@ test("atualizar_conversa preserva as etiquetas que já existiam", async () => {
   assert.deepEqual(status!.corpo, { status: "resolved" })
 })
 
+test("atualizar_conversa abre a conversa antes de trocar o responsável", async () => {
+  // Abrir faz o atendente que pediu virar o responsável: se viesse depois, passaria por cima da troca.
+  const s = await montar(
+    { "GET /inboxes": CAIXAS, "GET /conversations/60": conversa(), "POST /conversations/60/toggle_status": {}, "POST /conversations/60/assignments": {} },
+    { escopos: ESCRITA },
+  )
+  await s.chamar("atualizar_conversa", { conversa_id: 60, status: "aberta", responsavel_id: 10, time_id: 2 })
+  assert.deepEqual(s.enviadas().map((c) => [c.caminho, c.corpo]), [
+    ["/conversations/60/toggle_status", { status: "open" }],
+    ["/conversations/60/assignments", { team_id: 2 }],
+    ["/conversations/60/assignments", { assignee_id: 10 }],
+  ])
+})
+
 test("atualizar_conversa recusa adiar sem data ou para o passado", async () => {
   const s = await montar({}, { escopos: ESCRITA })
   assert.match((await s.chamar("atualizar_conversa", { conversa_id: 60, status: "adiada" })).texto, /informe adiar_ate/)
   assert.match((await s.chamar("atualizar_conversa", { conversa_id: 60, status: "adiada", adiar_ate: "2020-01-01T09:00:00-03:00" })).texto, /data futura/)
   assert.equal(s.enviadas().length, 0)
+})
+
+test("relatorio agora junta todas as páginas de pessoas", async () => {
+  const pessoa = (id: number) => ({ id, name: `Pessoa ${id}`, availability: "online", metric: { open: 1, unattended: 1 } })
+  const s = await montar({
+    "GET /reports/conversations": (c: Chamada) =>
+      c.consulta.get("type") === "account" ? { open: 27, unattended: 27, unassigned: 0, pending: 0 } : c.consulta.get("page") === "1" ? Array.from({ length: 25 }, (_, i) => pessoa(i + 1)) : [pessoa(26), pessoa(27)],
+  })
+  const r = await s.chamar("relatorio", { tipo: "agora" })
+  assert.equal(r.dados.por_pessoa.length, 27)
+  assert.equal(r.dados.por_pessoa.at(-1).nome, "Pessoa 27")
 })
 
 test("relatorio converte o dia de Brasília para o período da API e dá nome às linhas", async () => {

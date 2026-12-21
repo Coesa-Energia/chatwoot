@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { lerConfig } from "../src/config.ts"
-import { duracao, limpo, preencherTemplate } from "../src/formato.ts"
+import { componentesNaoSuportados, duracao, limpo, preencherTemplate } from "../src/formato.ts"
 
 const base = { CHATWOOT_URL: "https://chat.exemplo.test/", CHATWOOT_API_TOKEN: "token-de-teste-123" }
 
@@ -36,5 +36,7 @@ test("formatações", () => {
   assert.equal(duracao(0), null)
   assert.equal(duracao(-10), null)
   assert.deepEqual(limpo({ a: 1, b: null, c: "", d: [], e: {}, f: false }), { a: 1, f: false })
+  assert.deepEqual(componentesNaoSuportados({ components: [{ type: "HEADER", format: "TEXT", text: "Olá" }, { type: "BODY", text: "x" }, { type: "BUTTONS", buttons: [{ type: "QUICK_REPLY", text: "Sim" }, { type: "URL", url: "https://coesa.test" }] }] }), [])
+  assert.deepEqual(componentesNaoSuportados({ components: [{ type: "HEADER", format: "TEXT", text: "Olá {{1}}" }] }), ["cabeçalho com mídia ou variável"])
   assert.equal(preencherTemplate("Oi {{1}}, {{ nome }} e {{3}}", { "1": "Ana", nome: "Bia" }), "Oi Ana, Bia e {{3}}")
 })

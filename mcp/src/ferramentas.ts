@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server"
 import * as z from "zod"
 import { ErroChatwoot } from "./chatwoot.ts"
 import type { Acesso, Contexto } from "./contexto.ts"
-import { corpoDoTemplate, cortar, duracao, limpo, linhaDaMensagem, nomeDoCanal, nomeDoStatus, preencherTemplate, resumoDaConversa, resumoDoContato } from "./formato.ts"
+import { componentesNaoSuportados, corpoDoTemplate, cortar, duracao, limpo, linhaDaMensagem, nomeDoCanal, nomeDoStatus, preencherTemplate, resumoDaConversa, resumoDoContato } from "./formato.ts"
 
 type Resposta = { content: { type: "text"; text: string }[]; isError?: boolean }
 
@@ -18,6 +18,7 @@ const ESCRITA = { readOnlyHint: false, destructiveHint: false, idempotentHint: f
 const ENVIO = { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }
 
 const PAGINA_DE_CONVERSAS = 25
+const PESSOAS_POR_PAGINA = 25
 const LOTE_DE_MENSAGENS = 20
 
 const STATUS_API = { abertas: "open", resolvidas: "resolved", pendentes: "pending", adiadas: "snoozed", todas: "all" } as const
@@ -315,7 +316,16 @@ export function registrarFerramentas(servidor: McpServer, ctx: Contexto, acesso:
     },
     executar("relatorio", async (a) => {
       if (a.tipo === "agora") {
-        const [conta, porPessoa] = await Promise.all([cw.relatorio("/reports/conversations", { type: "account" }), seDer(cw.relatorio("/reports/conversations", { type: "agent" }))])
+        const todasAsPessoas = async () => {
+          const todas: any[] = []
+          for (let page = 1; page <= 40; page++) {
+            const lote: any[] = (await cw.relatorio("/reports/conversations", { type: "agent", page })) ?? []
+            todas.push(...lote)
+            if (lote.length < PESSOAS_POR_PAGINA) break
+          }
+          return todas
+        }
+        const [conta, porPessoa] = await Promise.all([cw.relatorio("/reports/conversations", { type: "account" }), seDer(todasAsPessoas())])
         return limpo({
           momento: f.quando(Date.now()),
           abertas: conta?.open,
@@ -462,6 +472,13 @@ export function registrarFerramentas(servidor: McpServer, ctx: Contexto, acesso:
           await cw.post(`${base}/toggle_priority`, { priority: p })
           feito.push(`prioridade: ${a.prioridade}`)
         }
+        // O status vem antes: abrir a conversa faz o atendente que pediu virar o responsável, e isso
+        // passaria por cima do responsável escolhido aqui.
+        if (a.status || adiarAte) {
+          const status = { aberta: "open", resolvida: "resolved", pendente: "pending", adiada: "snoozed" }[a.status ?? "adiada"]
+          await cw.post(`${base}/toggle_status`, { status, ...(status === "snoozed" ? { snoozed_until: adiarAte } : {}) })
+          feito.push(`status: ${a.status ?? "adiada"}`)
+        }
         if (a.time_id !== undefined) {
           await cw.post(`${base}/assignments`, { team_id: a.time_id })
           feito.push(a.time_id ? `time: ${a.time_id}` : "sem time")
@@ -469,11 +486,6 @@ export function registrarFerramentas(servidor: McpServer, ctx: Contexto, acesso:
         if (a.responsavel_id !== undefined) {
           await cw.post(`${base}/assignments`, { assignee_id: a.responsavel_id })
           feito.push(a.responsavel_id ? `responsável: ${a.responsavel_id}` : "sem responsável")
-        }
-        if (a.status || adiarAte) {
-          const status = { aberta: "open", resolvida: "resolved", pendente: "pending", adiada: "snoozed" }[a.status ?? "adiada"]
-          await cw.post(`${base}/toggle_status`, { status, ...(status === "snoozed" ? { snoozed_until: adiarAte } : {}) })
-          feito.push(`status: ${a.status ?? "adiada"}`)
         }
         if (!feito.length) throw new Recusa("Nada para mudar: informe status, prioridade, responsavel_id, time_id ou etiquetas.")
         const [depois, caixas] = await Promise.all([cw.get(base), ctx.nomesDasCaixas()])
@@ -557,6 +569,8 @@ export function registrarFerramentas(servidor: McpServer, ctx: Contexto, acesso:
         const todos: any[] = (await cw.get(`/inboxes/${caixaId}/message_templates`))?.payload ?? []
         const t = todos.find((x) => x.name === a.template && String(x.language).toLowerCase() === a.idioma.toLowerCase() && String(x.status).toUpperCase() === "APPROVED")
         if (!t) throw new Recusa(`Não há template aprovado "${a.template}" (${a.idioma}) na caixa ${caixaId}. Confira o nome em listar_templates.`)
+        const naoSuportado = componentesNaoSuportados(t)
+        if (naoSuportado.length) throw new Recusa(`O template ${t.name} pede ${naoSuportado.join(" e ")}, que esta ferramenta ainda não preenche. Envie esse pela tela do Chatwoot.`)
         const corpo = corpoDoTemplate(t)
         const faltando = corpo.variaveis.filter((v) => !a.variaveis[v]?.trim())
         if (faltando.length) throw new Recusa(`Faltam valores para as variáveis: ${faltando.join(", ")}. Texto do template: ${corpo.texto}`)
@@ -630,9 +644,10 @@ export function registrarFerramentas(servidor: McpServer, ctx: Contexto, acesso:
       partes[4] = String(cw.conta)
       const caminho = partes.join("/")
       if (acesso.legado && a.metodo !== "GET") {
-        // shortcut: com token do perfil não há permissão por rota; as travas do servidor MCP valem pelo tipo de rota.
-        if (!opcoes.escrita) throw new Recusa("Este servidor está só para leitura (token do perfil sem CHATWOOT_MCP_ESCRITA). Use uma chave de API com as permissões certas.")
-        if (!opcoes.envio && /\/(messages|campaigns|macros|calls|whatsapp_calls)(\/|$)/.test(caminho)) throw new Recusa("Esta rota pode chegar a clientes e o envio está desligado neste servidor (CHATWOOT_MCP_ENVIO).")
+        // Com o token do perfil não há permissão por rota, e muitas rotas chegam ao cliente por caminhos indiretos
+        // (conversa nova com mensagem, e-mail da conversa, pedido de dados, campanhas, macros): alterar exige as duas travas.
+        if (!opcoes.escrita || !opcoes.envio)
+          throw new Recusa("Com o token do perfil, api_chamar só altera dados com CHATWOOT_MCP_ESCRITA e CHATWOOT_MCP_ENVIO ligadas, porque várias rotas chegam ao cliente. Use as ferramentas próprias (adicionar_nota, atualizar_conversa...) ou uma chave de API com as permissões certas.")
       }
       const texto = JSON.stringify(semSegredos(await cw.bruto(a.metodo, caminho, a.consulta, a.metodo === "GET" || a.metodo === "DELETE" ? undefined : (a.corpo ?? {}))) ?? null)
       if (texto.length <= LIMITE_DA_RESPOSTA) return texto

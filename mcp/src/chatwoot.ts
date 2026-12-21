@@ -62,6 +62,8 @@ export function criarChatwoot(cfg: ConfigChatwoot, buscar: typeof fetch = fetch)
       })
     } catch (e) {
       const nome = (e as Error)?.name
+      if (nome === "TimeoutError" && metodo !== "GET")
+        throw new ErroChatwoot(0, "O Chatwoot demorou mais de 20 segundos e não dá para saber se a ação foi feita. Confira (por exemplo com ver_conversa) antes de repetir, para não enviar ou alterar em dobro.")
       throw new ErroChatwoot(0, nome === "TimeoutError" ? "O Chatwoot demorou mais de 20 segundos para responder. Tente de novo." : `Não consegui falar com o Chatwoot em ${raiz}.`)
     }
     const texto = await r.text()

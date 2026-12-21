@@ -9,6 +9,7 @@ import { criarServidor, VERSAO } from "./servidor.ts"
 
 const VALIDADE_DO_ACESSO_MS = 5 * 60_000
 const MAX_RECUSAS_POR_MINUTO = 20
+const MAX_ENDERECOS = 5000
 
 interface Acesso {
   ctx: Contexto
@@ -50,7 +51,12 @@ export function iniciarHttp(cfg: Config, buscar: typeof fetch = fetch) {
     const agora = Date.now()
     const r = recusas.get(ip)
     if (!r || r.ate < agora) {
-      if (contar) recusas.set(ip, { n: 1, ate: agora + 60_000 })
+      if (contar) {
+        // O endereço pode vir do x-forwarded-for, que o cliente controla: o mapa não pode crescer sem limite.
+        if (recusas.size >= MAX_ENDERECOS) for (const [k, v] of recusas) if (v.ate < agora) recusas.delete(k)
+        if (recusas.size >= MAX_ENDERECOS) recusas.clear()
+        recusas.set(ip, { n: 1, ate: agora + 60_000 })
+      }
       return false
     }
     if (contar) r.n++

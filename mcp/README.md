@@ -38,7 +38,7 @@ No Chatwoot, **Configurações › Chaves de API › Nova chave** (só administr
 
 Regras fixas, com qualquer permissão: a chave só vale na conta em que foi criada, não cria nem apaga outras chaves, não mexe no perfil (senha, token) do usuário e não entra como outra pessoa.
 
-O token antigo do perfil (**Perfil › Token de acesso**) continua funcionando e não tem permissões próprias: com ele valem as travas `CHATWOOT_MCP_ESCRITA` e `CHATWOOT_MCP_ENVIO` do servidor, desligadas por padrão. É o caminho num Chatwoot que ainda não tem a tela de Chaves de API; nele `api_chamar` funciona, mas `api_rotas` não tem o catálogo.
+O token antigo do perfil (**Perfil › Token de acesso**) continua funcionando e não tem permissões próprias: com ele valem as travas `CHATWOOT_MCP_ESCRITA` e `CHATWOOT_MCP_ENVIO` do servidor, desligadas por padrão. É o caminho num Chatwoot que ainda não tem a tela de Chaves de API; nele `api_chamar` funciona, mas `api_rotas` não tem o catálogo. Com esse token, `api_chamar` só altera dados com as duas travas ligadas, porque várias rotas chegam ao cliente por caminhos indiretos.
 
 ## Ferramentas
 
@@ -68,7 +68,7 @@ Envio (chega ao cliente, não tem como desfazer):
 | Ferramenta | Para quê |
 |---|---|
 | `enviar_mensagem` | Texto na conversa. Recusa se a janela de 24h do WhatsApp estiver fechada. |
-| `enviar_template` | Template aprovado, em conversa existente ou abrindo uma nova com um contato. Confere o template e as variáveis antes. |
+| `enviar_template` | Template aprovado, em conversa existente ou abrindo uma nova com um contato. Confere o template e as variáveis antes. Template com cabeçalho de mídia ou variável, ou botão com parâmetro, é recusado: envie pela tela. |
 
 API completa (tudo o que o Chatwoot faz e não tem ferramenta própria):
 

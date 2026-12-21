@@ -166,6 +166,17 @@ export function corpoDoTemplate(t: any): { texto: string; variaveis: string[] } 
   return { texto, variaveis }
 }
 
+/** O que enviar_template ainda não preenche: cabeçalho com mídia ou variável e botão com parâmetro. */
+export function componentesNaoSuportados(t: any): string[] {
+  const faltas = new Set<string>()
+  for (const c of t?.components ?? []) {
+    const tipo = String(c?.type).toUpperCase()
+    if (tipo === "HEADER" && (String(c?.format ?? "TEXT").toUpperCase() !== "TEXT" || /\{\{/.test(String(c?.text ?? "")))) faltas.add("cabeçalho com mídia ou variável")
+    if (tipo === "BUTTONS" && (c?.buttons ?? []).some((b: any) => /\{\{/.test(String(b?.url ?? "")) || String(b?.type).toUpperCase() === "COPY_CODE")) faltas.add("botão com parâmetro")
+  }
+  return [...faltas]
+}
+
 export function preencherTemplate(texto: string, valores: Record<string, string>): string {
   return texto.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (tudo, chave: string) => valores[chave] ?? tudo)
 }

@@ -64,6 +64,8 @@ Para liberar mais com o token do perfil, apague e adicione de novo com estas var
 claude mcp remove chatwoot -s user
 ```
 
+Com o token do perfil, `api_chamar` (o acesso ao resto da API) só altera dados com as duas ligadas, porque várias rotas chegam ao cliente por caminhos indiretos.
+
 Sugestão: teste alguns dias só lendo, depois ligue a escrita, e o envio por último.
 
 ### Claude Desktop
@@ -162,7 +164,8 @@ Evite "Acesso total" e "Configurações: ver" nos testes. "Configurações: ver"
 
 - **Claude no site e no celular:** o conector personalizado de lá exige OAuth, que o servidor ainda não tem. Funciona no Claude Code, no Claude Desktop e pela API.
 - **`api_rotas`** só tem o catálogo de rotas depois do PR #40. Antes disso, `api_chamar` funciona com os caminhos da documentação da API do Chatwoot.
-- **Envio de template** foi testado nas validações e no formato do pedido, mas nunca com um template de verdade chegando ao WhatsApp.
+- **Envio de template** foi testado nas validações e no formato do pedido, mas nunca com um template de verdade chegando ao WhatsApp. Template com cabeçalho de mídia (o PDF do boleto, por exemplo), cabeçalho com variável ou botão com parâmetro é recusado: esse vai pela tela.
+- **Chave apagada no modo servidor:** o servidor guarda por até 5 minutos quais ferramentas a chave tinha, mas cada chamada ao Chatwoot já é recusada na hora.
 - **Modo servidor para o time** (`node src/index.ts --http`, uma URL para todos, cada um com a própria chave) está pronto e testado, mas não foi publicado.
 
 ## 11. Achou um problema?
