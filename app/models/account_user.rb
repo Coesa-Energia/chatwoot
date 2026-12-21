@@ -55,6 +55,8 @@ class AccountUser < ApplicationRecord
   end
 
   def remove_user_from_account
+    # As chaves de API agem como o usuário: saiu da conta, as chaves dele nela deixam de existir.
+    ApiKey.where(account_id: account_id, user_id: user_id).destroy_all
     ::Agents::DestroyJob.perform_later(account, user)
   end
 

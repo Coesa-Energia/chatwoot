@@ -390,6 +390,7 @@
     "SET_YOUR_AVAILABILITY": "Disponibilidade",
     "SLA": "SLA",
     "CUSTOM_ROLES": "Permissões",
+    "API_KEYS": "Chaves de API",
     "BETA": "Beta",
     "REPORTS_OVERVIEW": "Visão geral",
     "REAUTHORIZE": "A conexão com a sua caixa de entrada expirou. Por favor, reconecte para continuar recebendo e enviando mensagens",
@@ -1122,6 +1123,105 @@
       "DESCRIPTION": "Tem certeza de que deseja excluir esta política? Essa ação não pode ser desfeita.",
       "CONFIRM_BUTTON_LABEL": "Excluir",
       "CANCEL_BUTTON_LABEL": "Cancelar"
+    }
+  },
+  "API_KEYS": {
+    "TITLE": "Chaves de API",
+    "DESCRIPTION": "Chaves para integrações e assistentes de IA. Cada chave tem nome, validade e só as permissões que você escolher. Ela age como a pessoa que a criou e nunca alcança mais do que essa pessoa pode.",
+    "LOADING": "Carregando as chaves de API...",
+    "NEW": "Nova chave",
+    "EMPTY": "Nenhuma chave de API ainda. Crie uma para cada integração: assim dá para revogar uma sem parar as outras.",
+    "TABLE": {
+      "NAME": "Nome",
+      "PERMISSIONS": "Permissões",
+      "OWNER": "Age como",
+      "LAST_USED": "Último uso",
+      "EXPIRES": "Validade",
+      "NEVER": "Nunca",
+      "NO_EXPIRY": "Sem validade",
+      "EXPIRED": "Vencida"
+    },
+    "FORM": {
+      "TITLE": "Nova chave de API",
+      "DESCRIPTION": "Dê o nome da integração que vai usá-la e só as permissões de que ela precisa.",
+      "NAME": "Nome",
+      "NAME_PLACEHOLDER": "Ex.: MCP do Claude, automação de cobrança",
+      "EXPIRY": "Validade",
+      "EXPIRY_DAYS": "{n} dias",
+      "EXPIRY_NEVER": "Sem validade",
+      "PERMISSIONS": "Permissões",
+      "PERMISSIONS_HELP": "Editar inclui ver. O que ficar em Sem acesso é recusado, mesmo que você possa fazer.",
+      "FULL_ACCESS": "Acesso total",
+      "FULL_ACCESS_WARNING": "A chave fará tudo o que você faz nesta conta, inclusive o que for criado no futuro. Prefira escolher as permissões.",
+      "CANCEL": "Cancelar",
+      "CREATE": "Criar chave"
+    },
+    "LEVELS": {
+      "none": "Sem acesso",
+      "read": "Ver",
+      "write": "Ver e editar",
+      "send": "Enviar"
+    },
+    "AREAS": {
+      "conversations": {
+        "LABEL": "Conversas",
+        "HELP": "Ler conversas e mensagens; editar status, responsável, etiquetas e notas internas."
+      },
+      "messages": {
+        "LABEL": "Mensagens ao cliente",
+        "HELP": "Enviar mensagens e templates do WhatsApp que o cliente recebe."
+      },
+      "contacts": {
+        "LABEL": "Contatos",
+        "HELP": "Contatos, empresas, anotações e mesclagem."
+      },
+      "reports": {
+        "LABEL": "Relatórios",
+        "HELP": "Relatórios, avaliações, SLA e auditoria."
+      },
+      "knowledge_base": {
+        "LABEL": "Base de conhecimento",
+        "HELP": "Portais, categorias e artigos, incluindo a wiki interna."
+      },
+      "campaigns": {
+        "LABEL": "Campanhas",
+        "HELP": "Ver, criar e agendar campanhas."
+      },
+      "calls": {
+        "LABEL": "Ligações",
+        "HELP": "Histórico de ligações e iniciar ou atender chamadas."
+      },
+      "ai": {
+        "LABEL": "IA (Captain)",
+        "HELP": "Assistentes, documentos e ferramentas de IA."
+      },
+      "workspace": {
+        "LABEL": "Diretório da conta",
+        "HELP": "Nomes de pessoas, times, etiquetas, respostas prontas e templates. Sem credenciais."
+      },
+      "settings": {
+        "LABEL": "Configurações",
+        "HELP": "Caixas, agentes, automações, webhooks, integrações e bots. Ver já mostra as credenciais dos canais."
+      }
+    },
+    "CREATED": {
+      "TITLE": "Copie a chave agora",
+      "DESCRIPTION": "Esta é a única vez em que a chave aparece. Guarde em lugar seguro; se perder, apague esta chave e crie outra.",
+      "COPY": "Copiar",
+      "COPIED": "Chave copiada",
+      "DONE": "Já guardei"
+    },
+    "DELETE": {
+      "TITLE": "Apagar chave",
+      "MESSAGE": "Apagar a chave \"{name}\"? O que estiver usando para de funcionar na hora.",
+      "YES": "Apagar",
+      "NO": "Cancelar"
+    },
+    "API": {
+      "FETCH_ERROR": "Não foi possível carregar as chaves de API",
+      "SAVE_ERROR": "Não foi possível criar a chave",
+      "DELETE_SUCCESS": "Chave apagada",
+      "DELETE_ERROR": "Não foi possível apagar a chave"
     }
   }
 }

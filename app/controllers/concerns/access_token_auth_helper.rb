@@ -46,12 +46,42 @@ module AccessTokenAuthHelper
 
   def authenticate_access_token!
     ensure_access_token
-
-    render_unauthorized('Invalid Access Token') && return if @access_token.blank?
+    return authenticate_api_key! if @access_token.blank?
 
     # NOTE: This ensures that current_user is set and available for the rest of the controller actions
     @resource = @access_token.owner
     Current.user = @resource if allowed_current_user_type?(@resource)
+  end
+
+  # Chave de API (Configurações > Chaves de API): age como o usuário que a criou, só na conta dela e só no
+  # que as permissões da chave liberam. As permissões do próprio usuário continuam valendo por cima.
+  def authenticate_api_key!
+    @api_key = ApiKey.authenticate(bearer_access_token || legacy_access_token)
+    return render_unauthorized('Invalid Access Token') if @api_key.blank?
+
+    @resource = @api_key.user
+    Current.user = @resource
+    enforce_api_key_permissions!
+  end
+
+  def enforce_api_key_permissions!
+    required = ApiKeys::Permissions.required(controller: params[:controller], action: params[:action],
+                                             read: request.get? || request.head?, params: params)
+    return render_api_key_forbidden('This endpoint is not available to API keys') if required.nil? || api_key_outside_account?
+
+    missing = required.reject { |scope| @api_key.allows?(scope) }
+    return render_api_key_forbidden("This API key is missing the permission: #{missing.join(', ')}", missing) if missing.any?
+
+    @api_key.touch_last_used
+  end
+
+  def api_key_outside_account?
+    account_id = params[:controller].match?(%r{\Aapi/v\d/accounts\z}) ? params[:id] : params[:account_id]
+    account_id.present? && account_id.to_s != @api_key.account_id.to_s
+  end
+
+  def render_api_key_forbidden(message, missing = [])
+    render json: { error: message, missing_permissions: missing }, status: :forbidden
   end
 
   def allowed_current_user_type?(resource)
