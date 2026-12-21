@@ -109,8 +109,8 @@
       "CREATE": "Criar um Robô",
       "UPDATE": "Atualizar o Robô",
       "MENTIONABLE": {
-        "LABEL": "Pode ser marcado com @",
-        "HELP": "Aparece na lista do @ das notas privadas, para o vendedor chamar um agente de IA pelo nome."
+        "LABEL": "Pode ser marcado com {'@'}",
+        "HELP": "Aparece na lista do {'@'} das notas privadas, para o vendedor chamar um agente de IA pelo nome."
       }
     },
     "WEBHOOK": {
