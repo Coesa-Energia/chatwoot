@@ -87,7 +87,12 @@ export default {
       // Reset the data once closed
       this.app = {
         title: '',
-        content: { type: 'frame', url: '', guia_linha: false, guia_agentes: 'responsavel' },
+        content: {
+          type: 'frame',
+          url: '',
+          guia_linha: false,
+          guia_agentes: 'responsavel',
+        },
         inboxIds: [],
       };
       this.$emit('close');
@@ -171,18 +176,30 @@ export default {
         />
         <div class="flex flex-col gap-2 mb-4">
           <label class="flex items-center gap-2 text-sm text-n-slate-12">
-            <input v-model="app.content.guia_linha" type="checkbox" data-testid="app-guia-linha" />
-            Mostrar este app como guia acima da caixa de resposta
+            <input
+              v-model="app.content.guia_linha"
+              type="checkbox"
+              data-testid="app-guia-linha"
+            />
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_LINE') }}
           </label>
           <label v-if="app.content.guia_linha" class="text-sm text-n-slate-12">
-            Agentes comuns
-            <select v-model="app.content.guia_agentes" class="block w-full mt-1" data-testid="app-guia-agentes">
-              <option value="responsavel">Só o responsável pela conversa</option>
-              <option value="oculto">Não mostrar para agentes comuns</option>
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_AGENTS') }}
+            <select
+              v-model="app.content.guia_agentes"
+              class="block w-full mt-1"
+              data-testid="app-guia-agentes"
+            >
+              <option value="responsavel">
+                {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_OWNER') }}
+              </option>
+              <option value="oculto">
+                {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_HIDDEN') }}
+              </option>
             </select>
           </label>
           <p v-if="app.content.guia_linha" class="text-xs text-n-slate-11">
-            Administradores veem o guia em todas as conversas da caixa escolhida.
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_ADMIN') }}
           </p>
         </div>
         <div class="flex flex-col gap-1 mb-4">

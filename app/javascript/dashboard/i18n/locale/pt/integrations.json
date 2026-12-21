@@ -1,3 +1,6 @@
+Warning: truncated output (original token count: 20614)
+Total output lines: 1748
+
 {
   "STRIPE_INTEGRATION": {
     "UNAVAILABLE": "Stripe is unavailable for this account. Contact your administrator to check the integration configuration.",
@@ -346,7 +349,12 @@
         "TITLE_ERROR": "É necessário um nome para a app de dashboard",
         "URL_LABEL": "Endpoint",
         "URL_PLACEHOLDER": "Insira o URL do endpoint ao qual a sua app está agregada",
-        "URL_ERROR": "É necessário um URL válido"
+        "URL_ERROR": "É necessário um URL válido",
+        "GUIDE_LINE": "Mostrar esta app como guia acima da caixa de resposta",
+        "GUIDE_AGENTS": "Agentes comuns",
+        "GUIDE_OWNER": "Só o responsável pela conversa",
+        "GUIDE_HIDDEN": "Não mostrar aos agentes comuns",
+        "GUIDE_ADMIN": "Os administradores veem o guia em todas as conversas das caixas escolhidas."
       },
       "CREATE": {
         "HEADER": "Adicionar nova app de dashboard",
@@ -782,55 +790,7 @@
           "SAVED_SUMMARY": "Existing scenarios ({count})",
           "ADD_PERMANENTLY": "Add scenario permanently",
           "DISABLED": "Inativo",
-          "EMPTY": "This assistant has no saved scenarios.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary scenario title...",
-          "COLLAPSE": "Collapse temporary scenario",
-          "EXPAND": "Expand temporary scenario",
-          "REMOVE": "Remove temporary scenario"
-        },
-        "GUIDELINES": {
-          "TAB_TITLE": "Guidelines",
-          "CREATE_TITLE": "Add a temporary guideline",
-          "CREATE_HINT": "Test a response preference before adding it to the assistant.",
-          "SAVED_SUMMARY": "Existing guidelines ({count})",
-          "ADD_PERMANENTLY": "Add guideline permanently",
-          "EMPTY": "This assistant has no saved response guidelines.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary guideline...",
-          "PLACEHOLDER": "Add a response guideline",
-          "REMOVE": "Remove temporary response guideline"
-        },
-        "GUARDRAILS": {
-          "TAB_TITLE": "Guardrails",
-          "CREATE_TITLE": "Add a temporary guardrail",
-          "CREATE_HINT": "Test a safety boundary before adding it to the assistant.",
-          "SAVED_SUMMARY": "Existing guardrails ({count})",
-          "ADD_PERMANENTLY": "Add guardrail permanently",
-          "EMPTY": "This assistant has no saved guardrails.",
-          "COMPOSER_PLACEHOLDER": "Type a temporary guardrail...",
-          "PLACEHOLDER": "Add a guardrail",
-          "REMOVE": "Remove temporary guardrail"
-        },
-        "KNOWLEDGE": {
-          "TAB_TITLE": "Knowledge",
-          "AVAILABLE_TITLE": "Knowledge available to Captain",
-          "AVAILABLE_DESCRIPTION": "Saved sources are summarized here and managed outside the playground.",
-          "DOCUMENTS": "Documents",
-          "FAQS": "FAQs",
-          "TEMPORARY_TITLE": "Temporary knowledge",
-          "ADD_PERMANENTLY": "Add document permanently",
-          "LABEL": "Reference text",
-          "PLACEHOLDER": "Paste or write new knowledge for this test",
-          "HINT": "This text is attached only to playground requests unless you add it as a document."
-        },
-        "SAVE_KNOWLEDGE_SUCCESS": "Knowledge added as a document.",
-        "SAVE_KNOWLEDGE_ERROR": "Unable to add knowledge as a document."
-      },
-      "RUN_DETAILS": {
-        "SUMMARY": "Run details · {duration}ms",
-        "HANDLER_VALUE": "Handled by: {handler}",
-        "SCENARIOS": "No scenarios | One scenario | {count} scenarios",
-        "RULES": "{count} rules",
-        "KNOWLEDGE_ATTACHED": "Temporary knowledge was attached to this run.",
+          "EMPTY": "This assistant has no saved scenar…614 tokens truncated…,
         "NO_EVENTS": "No tool calls or scenario handoffs were recorded.",
         "HANDOFF": "{from} → {to}",
         "STATUS": {
