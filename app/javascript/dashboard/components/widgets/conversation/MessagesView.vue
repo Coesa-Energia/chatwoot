@@ -776,6 +776,7 @@ export default {
             <CoesaGuiaPanel
               v-if="guiaApp && guiaAgenteId"
               :url="guiaApp.url"
+              :titulo="guiaApp.titulo"
               :origem="guiaApp.origem"
               :conversa-id="currentChat.id"
               :agente-id="guiaAgenteId"

@@ -44,6 +44,7 @@ export default {
       currentChat: 'getSelectedChat',
       dashboardApps: 'dashboardApps/getRecords',
       currentUserId: 'getCurrentUserID',
+      currentRole: 'getCurrentRole',
     }),
     // COESA: o "Guia da conversa" vai para a linha do MessagesView, só para o responsável.
     appsSeparados() {
@@ -51,6 +52,7 @@ export default {
         apps: this.dashboardApps,
         chat: this.currentChat,
         currentUserId: this.currentUserId,
+        currentRole: this.currentRole,
       });
     },
     guiaApp() {

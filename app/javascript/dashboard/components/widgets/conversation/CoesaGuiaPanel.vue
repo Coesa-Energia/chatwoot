@@ -14,10 +14,10 @@ import {
 import { criarAvisador } from './coesaGuiaAviso.mjs';
 import { assinatura, criarRastreador } from './coesaGuiaSinal.mjs';
 import { temaEscuro } from './coesaGuiaExtras.mjs';
-import { TITULO_GUIA } from './coesaGuiaApp.mjs';
 
 const props = defineProps({
   url: { type: String, required: true },
+  titulo: { type: String, required: true },
   origem: { type: String, required: true },
   conversaId: { type: Number, required: true },
   agenteId: { type: Number, required: true },
@@ -142,7 +142,7 @@ onBeforeUnmount(() => {
     <iframe
       ref="iframeRef"
       :src="url"
-      :title="TITULO_GUIA"
+      :title="titulo"
       class="block w-full h-full border-0"
       referrerpolicy="no-referrer"
     />

@@ -41,7 +41,9 @@ class DashboardApp < ApplicationRecord
         'required' => %w[url type],
         'properties' => {
           'type' => { 'enum': ['frame'] },
-          'url' => { '$ref' => '#/definitions/saneUrl' }
+          'url' => { '$ref' => '#/definitions/saneUrl' },
+          'guia_linha' => { 'type' => 'boolean' },
+          'guia_agentes' => { 'enum' => %w[responsavel oculto] }
         }
       },
       'definitions' => {

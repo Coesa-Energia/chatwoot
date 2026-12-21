@@ -12,6 +12,7 @@ let wrapper;
 let enviados;
 const base = (extra = {}) => ({
   url: URL_GUIA,
+  titulo: 'Guia ajustável',
   origem: ORIGEM,
   conversaId: 1001,
   agenteId: 13,
