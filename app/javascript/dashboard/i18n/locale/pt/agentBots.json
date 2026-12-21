@@ -105,7 +105,11 @@
       },
       "CANCEL": "Cancelar",
       "CREATE": "Criar Bot",
-      "UPDATE": "Atualizar Bot"
+      "UPDATE": "Atualizar Bot",
+      "MENTIONABLE": {
+        "LABEL": "Pode ser mencionado com @",
+        "HELP": "Aparece na lista do @ das notas privadas, para chamar um agente de IA pelo nome."
+      }
     },
     "WEBHOOK": {
       "DESCRIPTION": "Configure um webhook para o bot integrar com os seus serviços personalizados. O bot receberá e processará eventos de conversas e pode respondê-los."

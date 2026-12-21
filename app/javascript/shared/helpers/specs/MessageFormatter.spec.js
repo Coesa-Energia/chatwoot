@@ -106,6 +106,13 @@ After`;
   });
 
   describe('user mentions', () => {
+    it('should render a mentionable agent bot like a user mention', () => {
+      const message = '[@SDR](mention://agent_bot/2/SDR) status';
+      expect(new MessageFormatter(message).formattedMessage).toMatch(
+        '<p><span class="prosemirror-mention-node">@SDR</span> status</p>'
+      );
+    });
+
     it('should render the mention label inside a mention node', () => {
       const message = 'Hey [@Pranav](mention://user/1/Pranav)';
       expect(new MessageFormatter(message).formattedMessage).toMatch(

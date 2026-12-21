@@ -8,12 +8,12 @@ module RegexHelper
   # trailing "\n", which would let a title like "hello_world\n" pass this validation.
   UNICODE_CHARACTER_NUMBER_HYPHEN_UNDERSCORE = Regexp.new('\A[\p{L}\p{N}]+[\p{L}\p{N}_-]+\z')
   # Regex to match mention markdown links and extract display names
-  # Matches: [@display name](mention://user|team/id/url_encoded_name)
+  # Matches: [@display name](mention://user|team|agent_bot/id/url_encoded_name)
   # Captures: 1) @display name (including emojis), 2) url_encoded_name
   # Uses [^]]+ to match any characters except ] in display name to support emojis
   # NOTE: Still used by Slack integration (lib/integrations/slack/send_on_slack_service.rb)
   # while notifications use CommonMarker for better markdown processing
-  MENTION_REGEX = Regexp.new('\[(@[^\\]]+)\]\(mention://(?:user|team)/\d+/([^)]+)\)')
+  MENTION_REGEX = Regexp.new('\[(@[^\\]]+)\]\(mention://(?:user|team|agent_bot)/\d+/([^)]+)\)')
 
   TWILIO_CHANNEL_SMS_REGEX = Regexp.new('\A\+\d{1,15}\z')
   WHATSAPP_BSUID_PATTERN = '[A-Z]{2}\.(?:ENT\.)?[A-Za-z0-9]{1,128}'.freeze

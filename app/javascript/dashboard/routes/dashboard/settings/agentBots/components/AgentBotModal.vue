@@ -14,6 +14,7 @@ import Input from 'dashboard/components-next/input/Input.vue';
 import TextArea from 'dashboard/components-next/textarea/TextArea.vue';
 import Avatar from 'dashboard/components-next/avatar/Avatar.vue';
 import AccessToken from 'dashboard/routes/dashboard/settings/profile/AccessToken.vue';
+import SettingsCheckboxOption from 'dashboard/routes/dashboard/settings/inbox/settingsPage/SettingsCheckboxOption.vue';
 
 const props = defineProps({
   type: {
@@ -43,6 +44,7 @@ const formState = reactive({
   botUrl: '',
   botAvatar: null,
   botAvatarUrl: '',
+  mentionable: false,
 });
 
 const [showAccessToken, toggleAccessToken] = useToggle();
@@ -119,6 +121,7 @@ const resetForm = () => {
     botUrl: '',
     botAvatar: null,
     botAvatarUrl: '',
+    mentionable: false,
   });
   v$.value.$reset();
 };
@@ -158,6 +161,7 @@ const handleSubmit = async () => {
     outgoing_url: formState.botUrl,
     bot_type: 'webhook',
     avatar: formState.botAvatar,
+    mentionable: formState.mentionable,
   };
 
   const isCreate = props.type === MODAL_TYPES.CREATE;
@@ -217,11 +221,13 @@ const initializeForm = () => {
       bot_config: botConfig,
       access_token: botAccessToken,
       secret: botSecretValue,
+      mentionable,
     } = props.selectedBot;
     formState.botName = name || '';
     formState.botDescription = description || '';
     formState.botUrl = botUrl || botConfig?.webhook_url || '';
     formState.botAvatarUrl = thumbnail || '';
+    formState.mentionable = Boolean(mentionable);
 
     if (props.type === MODAL_TYPES.EDIT) {
       if (botAccessToken) accessToken.value = botAccessToken;
@@ -341,6 +347,16 @@ defineExpose({ dialogRef });
           :message-type="botUrlError ? 'error' : 'info'"
           @blur="v$.botUrl.$touch()"
         />
+
+        <div class="flex flex-col gap-1">
+          <SettingsCheckboxOption
+            v-model="formState.mentionable"
+            :header="$t('AGENT_BOTS.FORM.MENTIONABLE.LABEL')"
+          />
+          <p class="mb-0 text-xs ps-7 text-n-slate-11">
+            {{ $t('AGENT_BOTS.FORM.MENTIONABLE.HELP') }}
+          </p>
+        </div>
       </div>
 
       <div

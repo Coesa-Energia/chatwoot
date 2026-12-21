@@ -1,7 +1,11 @@
 <script setup>
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import { useStoreGetters, useMapGetter } from 'dashboard/composables/store';
+import {
+  useStore,
+  useStoreGetters,
+  useMapGetter,
+} from 'dashboard/composables/store';
 import { useKeyboardEvents } from 'dashboard/composables/useKeyboardEvents';
 import Avatar from 'next/avatar/Avatar.vue';
 import EmojiIcon from 'dashboard/components-next/emoji-icon-picker/EmojiIcon.vue';
@@ -22,9 +26,11 @@ const emit = defineEmits(['selectAgent', 'close', 'removeTrigger']);
 
 const { t } = useI18n();
 const getters = useStoreGetters();
+const store = useStore();
 
 const agents = computed(() => getters['agents/getVerifiedAgents'].value);
 const teams = useMapGetter('teams/getTeams');
+const bots = useMapGetter('agentBots/getBots');
 const isRTL = useMapGetter('accounts/isRTL');
 
 const searchQuery = ref(props.searchKey);
@@ -45,6 +51,23 @@ const agentItems = computed(() =>
     }))
 );
 
+// Perfis de automação marcados como marcáveis (ex.: agente de IA que responde na nota privada).
+const botItems = computed(() =>
+  bots.value
+    .filter(bot => bot.mentionable && matchesSearch(bot.name))
+    .map(bot => ({
+      id: `agent_bot-${bot.id}`,
+      record: { ...bot, type: 'agent_bot', displayName: bot.name },
+      label: bot.name,
+      title: bot.name,
+      subtitle: bot.description,
+    }))
+);
+
+onMounted(() => {
+  if (!bots.value.length) store.dispatch('agentBots/get');
+});
+
 const teamItems = computed(() =>
   teams.value
     .filter(team => matchesSearch(team.name))
@@ -64,7 +87,7 @@ const tabs = computed(() => [
   {
     label: t('CONVERSATION.MENTION.AGENTS'),
     value: 'agents',
-    count: agentItems.value.length,
+    count: botItems.value.length + agentItems.value.length,
   },
   {
     label: t('CONVERSATION.MENTION.TEAMS'),
@@ -74,10 +97,16 @@ const tabs = computed(() => [
 ]);
 
 const items = computed(() => {
-  if (activeFilter.value === 'agents') return agentItems.value;
+  if (activeFilter.value === 'agents') {
+    return [...botItems.value, ...agentItems.value];
+  }
   if (activeFilter.value === 'teams') return teamItems.value;
 
   return [
+    ...botItems.value.map(item => ({
+      ...item,
+      group: t('CONVERSATION.MENTION.BOTS'),
+    })),
     ...agentItems.value.map(item => ({
       ...item,
       group: t('CONVERSATION.MENTION.AGENTS'),
