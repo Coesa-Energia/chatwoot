@@ -78,9 +78,16 @@ module ApiKeys::Permissions
   def special(resource, action, read, params)
     return SENDS.dig(resource, action) if !read && SENDS.dig(resource, action)
     return message(action, read, params) if resource == 'conversations/messages'
-    return ["#{SEARCH_AREAS[action] || 'conversations'}:read"] if resource == 'search'
+    return search_scopes(action) if resource == 'search'
 
     by_payload("#{resource}##{action}", params)
+  end
+
+  # A busca geral (index) devolve conversas, mensagens, contatos e artigos juntos: pede as três leituras.
+  def search_scopes(action)
+    return %w[conversations:read contacts:read knowledge_base:read] if action == 'index'
+
+    ["#{SEARCH_AREAS[action] || 'conversations'}:read"]
   end
 
   # A mesma rota pede permissões diferentes conforme o que vai no corpo.

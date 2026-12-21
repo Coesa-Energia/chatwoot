@@ -151,6 +151,20 @@ RSpec.describe 'API keys', type: :request do
       post "#{base}/bulk_actions", params: params, headers: key_with('conversations:write'), as: :json
       expect(response.parsed_body['missing_permissions']).to eq(['contacts:write'])
       expect(account.contacts.exists?(contact.id)).to be(true)
+
+      post "#{base}/bulk_actions", params: { type: 'Conversation', ids: [conversation.display_id], fields: { status: 'resolved' } },
+                                   headers: key_with('conversations:write'), as: :json
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'needs every read permission for the combined search, which returns contacts and articles too' do
+      get "#{base}/search", params: { q: 'ana' }, headers: key_with('conversations:read'), as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(%w[contacts:read knowledge_base:read])
+
+      get "#{base}/search/conversations", params: { q: 'ana' }, headers: key_with('conversations:read'), as: :json
+      expect(response).to have_http_status(:success)
+      get "#{base}/search", params: { q: 'ana' }, headers: key_with('conversations:read', 'contacts:read', 'knowledge_base:read'), as: :json
+      expect(response).to have_http_status(:success)
     end
 
     it 'keeps inbox credentials behind settings while workspace reads names' do
@@ -179,7 +193,7 @@ RSpec.describe 'API keys', type: :request do
 
       get '/api/v1/profile', headers: headers, as: :json
       expect(response).to have_http_status(:forbidden)
-      expect(response.body).not_to include(admin.access_token.token)
+      expect(response.body).not_to include(admin.access_token.token, admin.pubsub_token)
       put '/api/v1/profile', params: { profile: { name: 'Outro' } }, headers: headers, as: :json
       expect(response).to have_http_status(:forbidden)
       post "#{base}/agents/#{agent.id}/impersonation_link", headers: headers, as: :json
