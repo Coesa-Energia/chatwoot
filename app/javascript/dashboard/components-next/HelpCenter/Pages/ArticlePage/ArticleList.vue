@@ -62,11 +62,17 @@ const { t } = useI18n();
 
 const hoveredArticleId = ref(null);
 
+// Coesa: an internal wiki is listed in position order, so it can be reordered outside a category too.
+const getPortalBySlug = useMapGetter('portals/portalBySlug');
+const isInternalPortal = computed(
+  () => !!getPortalBySlug.value(route.params.portalSlug)?.internal
+);
+
 const dragEnabled = computed(() => {
   const canReorder = props.articles?.length > 1 || props.totalPages > 1;
   return (
     !props.readOnly &&
-    props.isCategoryArticles &&
+    (props.isCategoryArticles || isInternalPortal.value) &&
     !props.isSearching &&
     canReorder &&
     props.selectedArticleIds.size === 0

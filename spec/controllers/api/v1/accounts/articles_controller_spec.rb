@@ -356,6 +356,24 @@ RSpec.describe 'Api::V1::Accounts::Articles', type: :request do
         expect(article.reload.position).to eq(20)
         expect(article_2.reload.position).to eq(10)
       end
+
+      it 'resequences uncategorized articles and lists an internal wiki by position' do
+        portal.update!(internal: true)
+        first, second, third = Array.new(3) do
+          create(:article, category: nil, portal: portal, account_id: account.id, author_id: agent.id, locale: 'en')
+        end
+        # move the first one between the second and the third
+        post "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/articles/reorder",
+             params: { positions_hash: { first.id => ((second.position + third.position) / 2) } },
+             headers: admin.create_new_auth_token
+
+        expect([second, first, third].map { |a| a.reload.position }).to eq([10, 20, 30])
+
+        get "/api/v1/accounts/#{account.id}/portals/#{portal.slug}/articles",
+            headers: admin.create_new_auth_token, params: { locale: 'en' }
+        ids = response.parsed_body['payload'].pluck('id')
+        expect(ids & [first.id, second.id, third.id]).to eq([second.id, first.id, third.id])
+      end
     end
   end
 
