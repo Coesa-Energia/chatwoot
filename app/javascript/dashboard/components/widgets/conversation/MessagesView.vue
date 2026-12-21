@@ -30,6 +30,12 @@ import Spinner from 'dashboard/components-next/spinner/Spinner.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
 import CollapsedReplyBar from './CollapsedReplyBar.vue';
 import ResizableEditorWrapper from './ResizableEditorWrapper.vue';
+import CoesaGuiaPanel from './CoesaGuiaPanel.vue';
+import {
+  alturaContainerEditor,
+  janelaBaixa as calcularJanelaBaixa,
+} from './coesaGuiaAltura.mjs';
+import { rolagemAoEncolher } from './coesaGuiaExtras.mjs';
 import ReferralBubble from 'dashboard/components-next/Conversation/ReferralBubble.vue';
 
 // stores and apis
@@ -75,6 +81,10 @@ const FOLD_TRANSITION = {
 };
 
 export default {
+  props: {
+    // COESA: app do guia escolhido pelo ConversationBox; null = tela de hoje.
+    guiaApp: { type: Object, default: null },
+  },
   components: {
     MessageList,
     ReplyBox,
@@ -84,6 +94,7 @@ export default {
     NextButton,
     CollapsedReplyBar,
     ResizableEditorWrapper,
+    CoesaGuiaPanel,
     ReferralBubble,
   },
   mixins: [inboxMixin],
@@ -95,6 +106,8 @@ export default {
     const topBannerRef = useTemplateRef('topBannerRef');
     const { height: containerHeight } = useElementSize(messagesViewRef);
     const { height: topBannerHeight } = useElementSize(topBannerRef);
+    // COESA: altura da linha do guia; zero enquanto não há guia ou está escondido.
+    const alturaGuia = ref(0);
 
     const {
       olderConversation,
@@ -152,13 +165,17 @@ export default {
     const { proxy } = getCurrentInstance();
     let listHeight = 0;
     useResizeObserver(conversationPanelRef, ([{ target }]) => {
-      const shrink = listHeight - target.clientHeight;
-      listHeight = target.clientHeight;
       const { scrollTop, scrollHeight, clientHeight } = target;
-      const wasAtEnd = scrollHeight - scrollTop - clientHeight <= shrink + 1;
-      if (shrink <= 0 || !wasAtEnd) return;
+      const novoTop = rolagemAoEncolher({
+        scrollTop,
+        scrollHeight,
+        clientHeight,
+        alturaAnterior: listHeight,
+      });
+      listHeight = clientHeight;
+      if (novoTop === null) return;
       proxy.isProgrammaticScroll = true;
-      target.scrollTop = scrollHeight - clientHeight;
+      target.scrollTop = novoTop;
     });
     // ReplyBox attaches pasted files from anywhere on the page, folded or not.
     useEventListener(document, 'paste', e => {
@@ -187,6 +204,8 @@ export default {
       topBannerRef,
       containerHeight,
       topBannerHeight,
+      alturaGuia,
+      alturaContainerEditor,
     };
   },
   data() {
@@ -260,6 +279,13 @@ export default {
         (!this.listLoadingStatus && this.isLoadingPrevious) ||
         !this.isCampaignHistoryReady
       );
+    },
+    // COESA: o dono vem do store, nunca de uma mensagem da página.
+    guiaAgenteId() {
+      return this.currentUserId ?? null;
+    },
+    guiaJanelaBaixa() {
+      return calcularJanelaBaixa(this.containerHeight, this.topBannerHeight);
     },
     timelineMessages() {
       return this.isCampaignHistoryReady ? this.getMessages : [];
@@ -747,9 +773,27 @@ export default {
           class="grid grid-rows-[var(--fold-rows,1fr)]"
         >
           <div class="min-h-0 min-w-0">
+            <CoesaGuiaPanel
+              v-if="guiaApp && guiaAgenteId"
+              :url="guiaApp.url"
+              :origem="guiaApp.origem"
+              :conversa-id="currentChat.id"
+              :agente-id="guiaAgenteId"
+              :janela-baixa="guiaJanelaBaixa"
+              :caixa-aberta="!isReplyFolded"
+              :mensagens="timelineMessages"
+              :carregada="currentChat.dataFetched === true"
+              @altura="alturaGuia = $event"
+            />
             <ResizableEditorWrapper
               ref="resizableEditorWrapperRef"
-              :container-height="Math.max(0, containerHeight - topBannerHeight)"
+              :container-height="
+                alturaContainerEditor(
+                  containerHeight,
+                  topBannerHeight,
+                  alturaGuia
+                )
+              "
               @collapse="collapseReplyBox"
             >
               <ReplyBox

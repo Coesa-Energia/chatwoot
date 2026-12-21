@@ -6,6 +6,7 @@ import EmptyState from './EmptyState/EmptyState.vue';
 import MessagesView from './MessagesView.vue';
 import ConversationSearchBar from './ConversationSearchBar.vue';
 import NextButton from 'dashboard/components-next/button/Button.vue';
+import { separarApps } from './coesaGuiaApp.mjs';
 
 export default {
   components: {
@@ -42,13 +43,22 @@ export default {
     ...mapGetters({
       currentChat: 'getSelectedChat',
       dashboardApps: 'dashboardApps/getRecords',
+      currentUserId: 'getCurrentUserID',
     }),
+    // COESA: o "Guia da conversa" vai para a linha do MessagesView, só para o responsável.
+    appsSeparados() {
+      return separarApps({
+        apps: this.dashboardApps,
+        chat: this.currentChat,
+        currentUserId: this.currentUserId,
+      });
+    },
+    guiaApp() {
+      return this.appsSeparados.guia;
+    },
     // Apps without inboxes chosen show everywhere; otherwise only in the chosen inboxes.
     inboxDashboardApps() {
-      const inboxId = this.currentChat.inbox_id;
-      return this.dashboardApps.filter(
-        app => !app.inbox_ids?.length || app.inbox_ids.includes(inboxId)
-      );
+      return this.appsSeparados.outros;
     },
     // COESA: the tab row is gone, so activeIndex (0 = messages, n = nth app) only moves through
     // the header's app buttons and the back bar. No app at that index means the messages show.
@@ -145,6 +155,7 @@ export default {
         v-if="currentChat.id"
         :inbox-id="inboxId"
         :is-inbox-view="isInboxView"
+        :guia-app="guiaApp"
       />
       <EmptyState
         v-if="!currentChat.id && !isInboxView"
