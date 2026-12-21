@@ -1,48 +1,50 @@
 class Coesa::GuiaToken
   VERSION = 'v1'.freeze
+  KEY_SALT = 'coesa-guia-token-v1'.freeze
   TTL_SECONDS = 300
+  CLOCK_SKEW_SECONDS = 5
+  INTEGER_CLAIMS = %w[account_id user_id conversation_id iat exp].freeze
 
   def self.issue(account_id:, user_id:, conversation_id:)
-    new(account_id: account_id, user_id: user_id, conversation_id: conversation_id).issue
-  end
-
-  def initialize(account_id:, user_id:, conversation_id:)
-    @account_id = account_id
-    @user_id = user_id
-    @conversation_id = conversation_id
-  end
-
-  def issue
     issued_at = Time.current.to_i
-    payload = encode(payload_for(issued_at))
-    { token: "#{VERSION}.#{payload}.#{signature(payload)}", expires_at: issued_at + TTL_SECONDS }
+    payload = encode(
+      v: 1, account_id: account_id, user_id: user_id, conversation_id: conversation_id, iat: issued_at, exp: issued_at + TTL_SECONDS
+    )
+    { token: "#{VERSION}.#{payload}.#{sign(payload)}", expires_at: issued_at + TTL_SECONDS }
   end
 
-  private
+  def self.verify(token, account_id:, conversation_id:)
+    parts = token.to_s.split('.', -1)
+    return unless parts.length == 3 && parts.first == VERSION && ActiveSupport::SecurityUtils.secure_compare(parts.last, sign(parts[1]))
 
-  def payload_for(issued_at)
-    {
-      v: 1,
-      account_id: @account_id,
-      user_id: @user_id,
-      conversation_id: @conversation_id,
-      iat: issued_at,
-      exp: issued_at + TTL_SECONDS
-    }
+    claims = decode(parts[1])
+    claims if claims && valid_claims?(claims, account_id, conversation_id)
   end
 
-  def encode(value)
-    Base64.urlsafe_encode64(value.to_json, padding: false)
+  def self.encode(claims)
+    Base64.urlsafe_encode64(claims.to_json, padding: false)
   end
 
-  def signature(payload)
-    Base64.urlsafe_encode64(OpenSSL::HMAC.digest('SHA256', secret, "#{VERSION}.#{payload}"), padding: false)
+  def self.decode(payload)
+    claims = JSON.parse(Base64.urlsafe_decode64(payload))
+    claims if claims.is_a?(Hash)
+  rescue JSON::ParserError, ArgumentError
+    nil
   end
 
-  def secret
-    value = ENV.fetch('COESA_GUIA_SECRET')
-    raise ArgumentError, 'COESA_GUIA_SECRET is blank' if value.blank?
-
-    value
+  def self.sign(payload)
+    key = Rails.application.key_generator.generate_key(KEY_SALT, 32)
+    Base64.urlsafe_encode64(OpenSSL::HMAC.digest('SHA256', key, "#{VERSION}.#{payload}"), padding: false)
   end
+
+  def self.valid_claims?(claims, account_id, conversation_id)
+    return false unless claims['v'] == 1 && INTEGER_CLAIMS.all? { |name| claims[name].is_a?(Integer) && claims[name].positive? }
+
+    now = Time.current.to_i
+    lifetime = claims['exp'] - claims['iat']
+    lifetime.positive? && lifetime <= TTL_SECONDS && now <= claims['exp'] + CLOCK_SKEW_SECONDS && claims['iat'] <= now + CLOCK_SKEW_SECONDS &&
+      claims['account_id'] == account_id && claims['conversation_id'] == conversation_id
+  end
+
+  private_class_method :encode, :decode, :sign, :valid_claims?
 end

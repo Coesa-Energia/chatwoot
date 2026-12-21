@@ -3,16 +3,17 @@ require 'rails_helper'
 RSpec.describe 'Coesa guia token API', type: :request do
   let(:account) { create(:account) }
   let(:agent) { create(:user, account: account, role: :agent) }
+  let(:administrator) { create(:user, account: account, role: :administrator) }
   let(:conversation) { create(:conversation, account: account) }
-  let(:secret) { 'segredo-so-de-teste-nao-usar' }
   let(:path) { "/api/v1/accounts/#{account.id}/coesa/guia_token" }
+  let(:verify_path) { "#{path}/verificar" }
 
   def decoded_payload(token)
     JSON.parse(Base64.urlsafe_decode64(token.split('.')[1]))
   end
 
-  around do |example|
-    with_modified_env(COESA_GUIA_SECRET: secret) { example.run }
+  def issue_token(user: agent, conversation_id: conversation.display_id, account_id: account.id)
+    Coesa::GuiaToken.issue(account_id: account_id, user_id: user.id, conversation_id: conversation_id)[:token]
   end
 
   describe 'GET /api/v1/accounts/{account.id}/coesa/guia_token' do
@@ -44,8 +45,6 @@ RSpec.describe 'Coesa guia token API', type: :request do
     end
 
     it 'returns a token to an administrator' do
-      administrator = create(:user, account: account, role: :administrator)
-
       get path, params: { conversation_id: conversation.display_id }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:success)
@@ -54,19 +53,67 @@ RSpec.describe 'Coesa guia token API', type: :request do
 
     it 'does not find a conversation from another account' do
       other_conversation = create(:conversation)
-      administrator = create(:user, account: account, role: :administrator)
 
       get path, params: { conversation_id: other_conversation.display_id }, headers: administrator.create_new_auth_token, as: :json
 
       expect(response).to have_http_status(:not_found)
     end
 
-    it 'returns bad request without conversation_id' do
-      administrator = create(:user, account: account, role: :administrator)
-
+    it 'returns unprocessable entity without conversation_id' do
       get path, headers: administrator.create_new_auth_token, as: :json
 
-      expect(response).to have_http_status(:bad_request)
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+  end
+
+  describe 'POST /api/v1/accounts/{account.id}/coesa/guia_token/verificar' do
+    it 'returns unauthorized without a session' do
+      post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, as: :json
+
+      expect(response).to have_http_status(:unauthorized)
+    end
+
+    it 'returns forbidden for a non administrator' do
+      post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, headers: agent.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:forbidden)
+    end
+
+    it 'confirms a valid token to an administrator and returns only the identity claims' do
+      post verify_path, params: { token: issue_token, conversation_id: conversation.display_id },
+                       headers: administrator.create_new_auth_token, as: :json
+
+      expect(response).to have_http_status(:success)
+      expect(response.parsed_body.keys).to match_array(%w[ok user_id conversation_id exp])
+      expect(response.parsed_body).to include('ok' => true, 'user_id' => agent.id, 'conversation_id' => conversation.display_id)
+    end
+
+    it 'returns unauthorized for a tampered token, another conversation or another account' do
+      headers = administrator.create_new_auth_token
+      tampered = "#{issue_token[0..-3]}AA"
+
+      [
+        { token: tampered, conversation_id: conversation.display_id },
+        { token: issue_token, conversation_id: conversation.display_id + 1 },
+        { token: issue_token(account_id: account.id + 1), conversation_id: conversation.display_id },
+        { token: 'lixo', conversation_id: conversation.display_id },
+        { conversation_id: conversation.display_id }
+      ].each do |params|
+        post verify_path, params: params, headers: headers, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+        expect(response.parsed_body).to eq('ok' => false)
+      end
+    end
+
+    it 'returns unauthorized for an expired token' do
+      token = issue_token
+      travel_to 10.minutes.from_now do
+        post verify_path, params: { token: token, conversation_id: conversation.display_id },
+                         headers: administrator.create_new_auth_token, as: :json
+
+        expect(response).to have_http_status(:unauthorized)
+      end
     end
   end
 end
