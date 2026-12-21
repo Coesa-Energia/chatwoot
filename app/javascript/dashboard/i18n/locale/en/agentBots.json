@@ -109,8 +109,8 @@
       "CREATE": "Create Bot",
       "UPDATE": "Update Bot",
       "MENTIONABLE": {
-        "LABEL": "Can be mentioned with @",
-        "HELP": "Shows up in the @ list of private notes, so an AI agent can be called by name."
+        "LABEL": "Can be mentioned with {'@'}",
+        "HELP": "Shows up in the {'@'} list of private notes, so an AI agent can be called by name."
       }
     },
     "WEBHOOK": {
