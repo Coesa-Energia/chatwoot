@@ -35,7 +35,7 @@ for (const [perfil, email] of [
           return linha && linha.getBoundingClientRect().height > 0;
         }, null, { timeout: 30000 });
       } else {
-        await guia.waitFor({ timeout: 30000 });
+        await guia.waitFor({ state: 'attached', timeout: 30000 });
         await page.waitForFunction(() => {
           const linha = document.querySelector('[data-testid="coesa-guia"]');
           return linha && linha.getBoundingClientRect().height === 0;
