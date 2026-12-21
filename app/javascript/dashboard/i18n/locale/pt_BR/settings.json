@@ -1169,7 +1169,7 @@
       },
       "messages": {
         "LABEL": "Mensagens ao cliente",
-        "HELP": "Enviar mensagens, templates do WhatsApp, pedidos de dados, a conversa por e-mail e macros: tudo o que o cliente recebe ou que sai da conta."
+        "HELP": "Enviar mensagens, templates do WhatsApp, pedidos de dados, a conversa por e-mail e macros. Campanhas e automações chegam ao cliente pelas permissões delas (Campanhas, Configurações)."
       },
       "contacts": {
         "LABEL": "Contatos",
@@ -1185,7 +1185,7 @@
       },
       "campaigns": {
         "LABEL": "Campanhas",
-        "HELP": "Ver, criar e agendar campanhas."
+        "HELP": "Ver, criar e agendar campanhas. Editar também dispara o envio aos clientes."
       },
       "calls": {
         "LABEL": "Ligações",
@@ -1201,7 +1201,7 @@
       },
       "settings": {
         "LABEL": "Configurações",
-        "HELP": "Caixas, agentes, automações, webhooks, integrações e bots. Ver já mostra as credenciais dos canais."
+        "HELP": "Caixas, agentes, automações, webhooks, integrações e bots. Ver já mostra as credenciais dos canais; editar pode criar automações que mandam mensagem ao cliente."
       }
     },
     "CREATED": {

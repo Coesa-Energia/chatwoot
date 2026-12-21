@@ -1103,7 +1103,7 @@
       },
       "messages": {
         "LABEL": "Messages to customers",
-        "HELP": "Send messages, WhatsApp templates, data requests, the conversation by email and macros: everything the customer receives or that leaves the account."
+        "HELP": "Send messages, WhatsApp templates, data requests, the conversation by email and macros. Campaigns and automations reach customers through their own permissions (Campaigns, Settings)."
       },
       "contacts": {
         "LABEL": "Contacts",
@@ -1119,7 +1119,7 @@
       },
       "campaigns": {
         "LABEL": "Campaigns",
-        "HELP": "View, create and schedule campaigns."
+        "HELP": "View, create and schedule campaigns. Edit also sends them to customers."
       },
       "calls": {
         "LABEL": "Calls",
@@ -1135,7 +1135,7 @@
       },
       "settings": {
         "LABEL": "Settings",
-        "HELP": "Inboxes, agents, automations, webhooks, integrations and bots. View already shows channel credentials."
+        "HELP": "Inboxes, agents, automations, webhooks, integrations and bots. View already shows channel credentials; edit can create automations that message customers."
       }
     },
     "CREATED": {
