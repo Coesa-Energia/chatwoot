@@ -1,6 +1,13 @@
 <!doctype html>
 <html lang="pt-BR"><meta charset="utf-8"><body style="margin:0;padding:8px;background:#ecf8f3;font:14px sans-serif">Guia sintético do teste
 <script>
-window.parent.postMessage('coesa-guia:visivel', location.origin);
-window.parent.postMessage('coesa-guia:altura:52', location.origin);
+const pilotoId = Number(new URLSearchParams(location.search).get('piloto_id'));
+window.addEventListener('message', evento => {
+  if (evento.origin !== location.origin || evento.source !== window.parent) return;
+  if (evento.data?.event !== 'coesaGuia') return;
+  const visivel = evento.data.data?.agenteId === pilotoId;
+  window.parent.postMessage(visivel ? 'coesa-guia:visivel' : 'coesa-guia:oculto', location.origin);
+  if (visivel) window.parent.postMessage('coesa-guia:altura:52', location.origin);
+});
+window.parent.postMessage('coesa-guia:contexto', location.origin);
 </script></body></html>

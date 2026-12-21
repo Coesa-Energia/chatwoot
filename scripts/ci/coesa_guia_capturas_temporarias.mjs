@@ -34,8 +34,12 @@ for (const [perfil, email] of [
           const linha = document.querySelector('[data-testid="coesa-guia"]');
           return linha && linha.getBoundingClientRect().height > 0;
         }, null, { timeout: 30000 });
-      } else if (await guia.count() !== 0) {
-        throw new Error('O guia apareceu para agente fora do piloto');
+      } else {
+        await guia.waitFor({ timeout: 30000 });
+        await page.waitForFunction(() => {
+          const linha = document.querySelector('[data-testid="coesa-guia"]');
+          return linha && linha.getBoundingClientRect().height === 0;
+        }, null, { timeout: 30000 });
       }
       await page.screenshot({ path: `${destino}/${perfil}-${largura}.png`, fullPage: true });
     } catch (error) {

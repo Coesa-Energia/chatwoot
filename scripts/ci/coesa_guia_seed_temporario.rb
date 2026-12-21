@@ -39,7 +39,7 @@ DashboardApp.create!(
   user: pilot,
   title: 'Guia da conversa',
   inbox_ids: [inbox.id],
-  content: [{ type: 'frame', url: 'http://127.0.0.1:5050/guia-sintetico.html' }]
+  content: [{ type: 'frame', url: "http://127.0.0.1:5050/guia-sintetico.html?piloto_id=#{pilot.id}" }]
 )
 
 File.write('tmp/coesa-guia-conversa-id', conversation.id.to_s)
