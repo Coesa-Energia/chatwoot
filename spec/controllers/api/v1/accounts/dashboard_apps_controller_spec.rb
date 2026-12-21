@@ -105,9 +105,8 @@ RSpec.describe 'DashboardAppsController', type: :request do
       end
 
       it 'persists the guide placement and agent rule chosen in settings' do
-        configured = payload.deep_merge(dashboard_app: {
-          content: [{ type: 'frame', url: 'https://link.com', guia_linha: true, guia_agentes: 'responsavel' }]
-        })
+        content = [{ type: 'frame', url: 'https://link.com', guia_linha: true, guia_agentes: 'responsavel' }]
+        configured = payload.deep_merge(dashboard_app: { content: content })
         post "/api/v1/accounts/#{account.id}/dashboard_apps", headers: user.create_new_auth_token,
                                                               params: configured, as: :json
 

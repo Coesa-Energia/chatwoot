@@ -194,7 +194,9 @@ export default {
                 {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_OWNER') }}
               </option>
               <option value="oculto">
-                {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_HIDDEN') }}
+                {{
+                  $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_HIDDEN')
+                }}
               </option>
             </select>
           </label>
