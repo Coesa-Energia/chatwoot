@@ -16,9 +16,9 @@ for (const [perfil, email] of [
     const page = await context.newPage();
     try {
       await page.goto(`${base}/app/login`);
-      await page.locator('input[type="email"]').fill(email);
-      await page.locator('input[type="password"]').fill('Password1!');
-      await page.locator('button[type="submit"]').click();
+      await page.getByTestId('email_input').fill(email);
+      await page.getByTestId('password_input').fill('Password1!');
+      await page.getByTestId('submit_button').click();
       await page.waitForURL(url => !url.pathname.startsWith('/app/login'), { timeout: 30000 });
       await page.goto(`${base}/app/accounts/1/conversations/${id}`);
       await page.locator('.conversation-details-wrap').waitFor({ timeout: 30000 });
