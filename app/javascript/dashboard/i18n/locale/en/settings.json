@@ -391,6 +391,7 @@
     "SET_YOUR_AVAILABILITY": "Set your availability",
     "SLA": "SLA",
     "CUSTOM_ROLES": "Custom Roles",
+    "API_KEYS": "API keys",
     "BETA": "Beta",
     "REPORTS_OVERVIEW": "Overview",
     "REAUTHORIZE": "Your inbox connection has expired, please reconnect\n to continue receiving and sending messages",
@@ -1056,6 +1057,105 @@
       "DESCRIPTION": "Are you sure you want to delete this policy? This action cannot be undone.",
       "CONFIRM_BUTTON_LABEL": "Delete",
       "CANCEL_BUTTON_LABEL": "Cancel"
+    }
+  },
+  "API_KEYS": {
+    "TITLE": "API keys",
+    "DESCRIPTION": "Keys for integrations and AI assistants. Each key has a name, an expiry date and only the permissions you choose. It acts as the person who created it and never reaches more than that person can.",
+    "LOADING": "Loading API keys...",
+    "NEW": "New key",
+    "EMPTY": "No API keys yet. Create one for each integration, so you can revoke one without stopping the others.",
+    "TABLE": {
+      "NAME": "Name",
+      "PERMISSIONS": "Permissions",
+      "OWNER": "Acts as",
+      "LAST_USED": "Last used",
+      "EXPIRES": "Expires",
+      "NEVER": "Never",
+      "NO_EXPIRY": "No expiry",
+      "EXPIRED": "Expired"
+    },
+    "FORM": {
+      "TITLE": "New API key",
+      "DESCRIPTION": "Give it the name of the integration that will use it and only the permissions it needs.",
+      "NAME": "Name",
+      "NAME_PLACEHOLDER": "E.g. Claude MCP, billing automation",
+      "EXPIRY": "Valid for",
+      "EXPIRY_DAYS": "{n} days",
+      "EXPIRY_NEVER": "No expiry",
+      "PERMISSIONS": "Permissions",
+      "PERMISSIONS_HELP": "Edit includes view. Whatever is left as No access is refused, even if you could do it yourself.",
+      "FULL_ACCESS": "Full access",
+      "FULL_ACCESS_WARNING": "The key will do everything you can do in this account, including whatever is added in the future. Prefer choosing the permissions.",
+      "CANCEL": "Cancel",
+      "CREATE": "Create key"
+    },
+    "LEVELS": {
+      "none": "No access",
+      "read": "View",
+      "write": "View and edit",
+      "send": "Send"
+    },
+    "AREAS": {
+      "conversations": {
+        "LABEL": "Conversations",
+        "HELP": "Read conversations and messages; edit status, assignee, labels and internal notes."
+      },
+      "messages": {
+        "LABEL": "Messages to customers",
+        "HELP": "Send messages, WhatsApp templates, data requests, the conversation by email and macros. Campaigns and automations reach customers through their own permissions (Campaigns, Settings)."
+      },
+      "contacts": {
+        "LABEL": "Contacts",
+        "HELP": "Contacts, companies, notes and merges."
+      },
+      "reports": {
+        "LABEL": "Reports",
+        "HELP": "Reports, CSAT, SLA and the audit log."
+      },
+      "knowledge_base": {
+        "LABEL": "Knowledge base",
+        "HELP": "Portals, categories and articles, including the internal wiki."
+      },
+      "campaigns": {
+        "LABEL": "Campaigns",
+        "HELP": "View, create and schedule campaigns. Edit also sends them to customers."
+      },
+      "calls": {
+        "LABEL": "Calls",
+        "HELP": "Call history and starting or answering calls."
+      },
+      "ai": {
+        "LABEL": "AI (Captain)",
+        "HELP": "Assistants, documents and AI tools."
+      },
+      "workspace": {
+        "LABEL": "Account directory",
+        "HELP": "Names of agents, teams, labels, canned responses and templates. No credentials."
+      },
+      "settings": {
+        "LABEL": "Settings",
+        "HELP": "Inboxes, agents, automations, webhooks, integrations and bots. View already shows channel credentials; edit can create automations that message customers."
+      }
+    },
+    "CREATED": {
+      "TITLE": "Copy your key now",
+      "DESCRIPTION": "This is the only time the key is shown. Store it in a safe place; if you lose it, delete this key and create another.",
+      "COPY": "Copy",
+      "COPIED": "Key copied",
+      "DONE": "I have saved it"
+    },
+    "DELETE": {
+      "TITLE": "Delete key",
+      "MESSAGE": "Delete the key \"{name}\"? Whatever uses it stops working immediately.",
+      "YES": "Delete",
+      "NO": "Cancel"
+    },
+    "API": {
+      "FETCH_ERROR": "Could not load the API keys",
+      "SAVE_ERROR": "Could not create the key",
+      "DELETE_SUCCESS": "Key deleted",
+      "DELETE_ERROR": "Could not delete the key"
     }
   }
 }

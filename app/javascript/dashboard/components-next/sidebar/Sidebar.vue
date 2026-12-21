@@ -872,6 +872,12 @@ const allMenuItems = computed(() => {
           icon: 'i-lucide-blocks',
           to: accountScopedRoute('settings_applications'),
         },
+        {
+          name: 'Settings Api Keys',
+          label: t('SIDEBAR.API_KEYS'),
+          icon: 'i-lucide-key-round',
+          to: accountScopedRoute('api_keys_list'),
+        },
         ...(hasDataImport.value
           ? [
               {

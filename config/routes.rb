@@ -393,6 +393,12 @@ Rails.application.routes.draw do
             end
           end
           resources :labels, only: [:index, :show, :create, :update, :destroy]
+          resources :api_keys, only: [:index, :create, :destroy] do
+            collection do
+              get :current
+              get :catalog
+            end
+          end
           resources :template_groups, only: [:index, :create, :update, :destroy] do
             collection do
               patch :enforcement

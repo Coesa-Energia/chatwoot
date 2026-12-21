@@ -548,3 +548,20 @@ ALTER TABLE articles ADD COLUMN ai_only boolean DEFAULT false NOT NULL;
 --   FROM canned_responses c LEFT JOIN teams t ON t.id = c.team_id WHERE c.account_id = 1 ORDER BY 3, 2;
 -- Passar respostas antigas para um time (ex.: vendas, id 1), depois de conferir a lista:
 -- UPDATE canned_responses SET team_id = 1, updated_at = now() WHERE account_id = 1 AND id IN (10, 11);
+
+
+-- =====================================================================================
+-- 21/12/2026 - CHAVES DE API COM PERMISSOES
+--              Branch coesa/chaves-de-api
+-- =====================================================================================
+-- Migration 20261221163817_create_api_keys: tabela nova api_keys (account_id, user_id, name, token_digest unico,
+--   token_hint, scopes text[], expires_at, last_used_at). Guarda so o hash SHA-256 da chave; o valor aparece uma
+--   vez, na criacao. A chave age como o usuario que a criou, so na conta dela e so no que as permissoes liberam.
+--   Os tokens de perfil e de bot (access_tokens) continuam iguais: MarIA, Sofia e AIOS nao mudam.
+--   Sem mudanca de dados. Rollback: a tabela pode ficar (a imagem antiga ignora).
+-- Conferir depois do deploy:
+-- SELECT version FROM schema_migrations WHERE version = '20261221163817';
+-- SELECT k.id, k.name, u.name AS age_como, k.scopes, k.expires_at, k.last_used_at
+--   FROM api_keys k JOIN users u ON u.id = k.user_id WHERE k.account_id = 1 ORDER BY k.created_at DESC;
+-- Revogar uma chave na emergencia (o mesmo que apagar pela tela):
+-- DELETE FROM api_keys WHERE id = 0;
