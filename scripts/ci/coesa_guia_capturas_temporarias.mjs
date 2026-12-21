@@ -3,6 +3,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 
 const base = 'http://127.0.0.1:5050';
 const id = (await readFile('tmp/coesa-guia-conversa-id', 'utf8')).trim();
+const idFora = (await readFile('tmp/coesa-guia-conversa-fora-id', 'utf8')).trim();
 const destino = 'tmp/coesa-guia-capturas';
 await mkdir(destino, { recursive: true });
 const browser = await chromium.launch({ headless: true });
@@ -20,9 +21,12 @@ for (const [perfil, email] of [
       await page.getByTestId('password_input').fill('Password1!');
       await page.getByTestId('submit_button').click();
       await page.waitForURL(url => !url.pathname.startsWith('/app/login'), { timeout: 30000 });
-      await page.goto(`${base}/app/accounts/1/conversations/${id}`);
+      await page.goto(`${base}/app/accounts/1/conversations/${perfil === 'piloto' ? id : idFora}`);
       await page.locator('.conversation-details-wrap').waitFor({ timeout: 30000 });
-      await page.getByText('Please rate the support', { exact: false }).last().waitFor({ timeout: 30000 });
+      await page.getByText(
+        perfil === 'piloto' ? 'Please rate the support' : 'Mensagem sintética para conferir a tela',
+        { exact: false }
+      ).last().waitFor({ timeout: 30000 });
       const guia = page.locator('[data-testid="coesa-guia"]');
       if (perfil === 'piloto') {
         await guia.waitFor({ timeout: 30000 });
