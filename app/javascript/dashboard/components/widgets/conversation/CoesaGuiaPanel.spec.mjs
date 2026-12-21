@@ -1,7 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { mount } from '@vue/test-utils';
+import { flushPromises, mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import CoesaGuiaPanel from './CoesaGuiaPanel.vue';
+
+const tokenApi = vi.hoisted(() => ({ buscar: vi.fn() }));
+vi.mock('../../../api/coesaGuiaToken', () => ({ default: tokenApi }));
 
 const URL_GUIA = 'https://guia.exemplo.test/linha';
 const ORIGEM = 'https://guia.exemplo.test';
@@ -38,7 +41,11 @@ const setAba = visivel => {
   document.dispatchEvent(new Event('visibilitychange'));
 };
 
-beforeEach(() => setAba(true));
+beforeEach(() => {
+  setAba(true);
+  tokenApi.buscar.mockReset();
+  tokenApi.buscar.mockRejectedValue(new Error('sem token'));
+});
 afterEach(() => {
   wrapper?.unmount();
   document.documentElement.className = '';
@@ -218,5 +225,91 @@ describe('CoesaGuiaPanel montado', () => {
     responder(j, 'coesa-guia:altura:200');
     await nextTick();
     expect(altura()).toBe('0px');
+  });
+});
+
+describe('CoesaGuiaPanel entrega o token do guia', () => {
+  const RESPOSTA = { data: { token: 'v1.carga.assinatura', expires_at: 1800000300 } };
+  const tokens = () => enviados.filter(e => e.m.type === 'coesa-guia-token');
+
+  it('manda o token só à origem do guia ao carregar, sem asterisco', async () => {
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    montar();
+    await flushPromises();
+    expect(tokenApi.buscar).toHaveBeenCalledWith(1001);
+    expect(tokens()).toHaveLength(1);
+    expect(tokens()[0].alvo).toBe(ORIGEM);
+    expect(tokens()[0].m).toEqual({ type: 'coesa-guia-token', token: 'v1.carga.assinatura', exp: 1800000300 });
+    expect(enviados.every(e => e.alvo !== '*')).toBe(true);
+  });
+
+  it('pedido de renovação da página manda um token novo', async () => {
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    const j = montar();
+    await flushPromises();
+    responder(j, { type: 'coesa-guia-renovar' });
+    await flushPromises();
+    expect(tokenApi.buscar).toHaveBeenCalledTimes(2);
+    expect(tokens()).toHaveLength(2);
+  });
+
+  it('pedido de renovação de origem ou janela errada é ignorado', async () => {
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    const j = montar();
+    await flushPromises();
+    responder(j, { type: 'coesa-guia-renovar' }, 'https://outro.exemplo.test');
+    responder(j, { type: 'coesa-guia-renovar' }, ORIGEM, window);
+    await flushPromises();
+    expect(tokenApi.buscar).toHaveBeenCalledTimes(1);
+  });
+
+  it('a página avisando que carregou também recebe o token', async () => {
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    const j = montar();
+    await flushPromises();
+    responder(j, 'coesa-guia:contexto');
+    await flushPromises();
+    expect(tokenApi.buscar).toHaveBeenCalledTimes(2);
+  });
+
+  it('trocar de conversa pede token da conversa nova', async () => {
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    montar();
+    await flushPromises();
+    await wrapper.setProps({ conversaId: 1002 });
+    await flushPromises();
+    expect(tokenApi.buscar).toHaveBeenLastCalledWith(1002);
+    expect(tokens()).toHaveLength(2);
+  });
+
+  it('token que chega depois da troca de conversa é descartado', async () => {
+    let liberar;
+    tokenApi.buscar.mockReturnValueOnce(new Promise(resolve => { liberar = resolve; }));
+    tokenApi.buscar.mockResolvedValue(RESPOSTA);
+    montar();
+    await wrapper.setProps({ conversaId: 1002 });
+    await flushPromises();
+    expect(tokens()).toHaveLength(1);
+    liberar({ data: { token: 'v1.antigo.assinatura', expires_at: 1800000200 } });
+    await flushPromises();
+    expect(tokens()).toHaveLength(1);
+    expect(JSON.stringify(enviados)).not.toContain('antigo');
+  });
+
+  it('falha da API não derruba o painel nem manda token', async () => {
+    montar();
+    await flushPromises();
+    expect(tokens()).toHaveLength(0);
+    expect(wrapper.find('iframe').exists()).toBe(true);
+  });
+
+  it('resposta sem token válido não é enviada', async () => {
+    tokenApi.buscar.mockResolvedValue({ data: { token: '', expires_at: 1 } });
+    montar();
+    await flushPromises();
+    tokenApi.buscar.mockResolvedValue({ data: { token: 'v1.a.b' } });
+    await wrapper.setProps({ conversaId: 1003 });
+    await flushPromises();
+    expect(tokens()).toHaveLength(0);
   });
 });

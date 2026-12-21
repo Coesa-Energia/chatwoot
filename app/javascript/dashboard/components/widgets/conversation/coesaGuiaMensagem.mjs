@@ -36,6 +36,9 @@ export const lerMensagemChatwoot = raw => {
 
 // Página -> Chatwoot. Devolve {tipo, altura?} ou null.
 export const lerResposta = texto => {
+  if (texto && typeof texto === 'object' && texto.type === 'coesa-guia-renovar') {
+    return { tipo: 'renovar' };
+  }
   if (typeof texto !== 'string') return null;
   if (texto === 'coesa-guia:contexto') return { tipo: 'contexto' };
   if (texto === 'coesa-guia:visivel') return { tipo: 'visivel' };
