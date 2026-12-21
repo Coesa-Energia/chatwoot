@@ -39,7 +39,7 @@ const canManageKnowledgeBase = computed(() =>
 );
 
 // Coesa: an editor can read the article as the team sees it. Kept while moving from one guide to the next.
-const isReading = ref(false);
+const isReading = ref(route.query.reading === '1');
 
 // Set when the article can't be loaded (deleted, or AI-only for this agent).
 const isNotFound = ref(false);

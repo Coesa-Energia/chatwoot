@@ -569,7 +569,8 @@
           "CATEGORY": {
             "UNCATEGORISED": "Sem categoria"
           },
-          "MORE_ACTIONS": "Ações do artigo"
+          "MORE_ACTIONS": "Ações do artigo",
+          "ORDER": "Ordem exibida para a equipe"
         }
       },
       "ARTICLES_HEADER": {

@@ -318,7 +318,7 @@ const onDraftFailed = error => {
       </span>
       <div class="relative flex items-center gap-2">
         <Button
-          v-if="isInternal && canEdit"
+          v-if="canEdit && (isInternal || readOnly)"
           :label="
             readOnly
               ? t('HELP_CENTER.EDIT_ARTICLE_PAGE.HEADER.EDIT')
