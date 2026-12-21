@@ -22,6 +22,7 @@ for (const [perfil, email] of [
       await page.waitForURL(url => !url.pathname.startsWith('/app/login'), { timeout: 30000 });
       await page.goto(`${base}/app/accounts/1/conversations/${id}`);
       await page.locator('.conversation-details-wrap').waitFor({ timeout: 30000 });
+      await page.getByText('Please rate the support', { exact: false }).last().waitFor({ timeout: 30000 });
       const guia = page.locator('[data-testid="coesa-guia"]');
       if (perfil === 'piloto') {
         await guia.waitFor({ timeout: 30000 });
