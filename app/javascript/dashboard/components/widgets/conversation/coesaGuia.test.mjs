@@ -28,7 +28,7 @@ import {
   tratarTecla,
   rolagemAoEncolher,
 } from './coesaGuiaExtras.mjs';
-import { separarApps, TITULO_GUIA } from './coesaGuiaApp.mjs';
+import { separarApps } from './coesaGuiaApp.mjs';
 
 const URL_GUIA = 'https://guia.exemplo.test/linha';
 const ORIGEM = 'https://guia.exemplo.test';
@@ -314,23 +314,36 @@ test('9 modo sombra é do servidor: oculto deixa a altura zero', () => {
 
 // ---------- escolha do app, dono e tela de hoje ----------
 const chat = (extra = {}) => ({ id: 1001, inbox_id: 5, meta: { assignee: { id: 13 } }, ...extra });
-const guiaApp = (extra = {}) => ({ id: 9, title: TITULO_GUIA, inbox_ids: [], content: [{ url: URL_GUIA }], ...extra });
+const guiaApp = (extra = {}) => ({ id: 9, title: 'Guia ajustável', inbox_ids: [], content: [{ url: URL_GUIA, guia_linha: true, guia_agentes: 'responsavel' }], ...extra });
 
-test('guia: título exato, url, caixa e dono', () => {
+test('guia: configuração, url, caixa e dono', () => {
   const ok = separarApps({ apps: [guiaApp()], chat: chat(), currentUserId: 13 });
   assert.equal(ok.guia.url, URL_GUIA);
   assert.equal(ok.guia.origem, ORIGEM);
   assert.deepEqual(ok.outros, []);
   assert.ok(separarApps({ apps: [guiaApp({ inbox_ids: [5, 6] })], chat: chat(), currentUserId: 13 }).guia);
   for (const app of [
-    guiaApp({ title: 'guia da conversa' }),
+    guiaApp({ content: [{ url: URL_GUIA }] }),
     guiaApp({ content: [{}] }),
     guiaApp({ content: [] }),
-    guiaApp({ content: [{ url: 'javascript:alert(1)' }] }),
+    guiaApp({ content: [{ url: 'javascript:alert(1)', guia_linha: true }] }),
     guiaApp({ inbox_ids: [7] }),
   ]) {
     assert.equal(separarApps({ apps: [app], chat: chat(), currentUserId: 13 }).guia, null);
   }
+  assert.equal(ok.guia.titulo, 'Guia ajustável');
+});
+
+test('administrador vê qualquer conversa; agente segue regra configurada', () => {
+  const apps = [guiaApp()];
+  assert.ok(separarApps({ apps, chat: chat(), currentUserId: 14, currentRole: 'administrator' }).guia);
+  assert.ok(separarApps({ apps, chat: { ...chat(), meta: {} }, currentUserId: 14, currentRole: 'administrator' }).guia);
+  assert.equal(separarApps({ apps, chat: chat(), currentUserId: 14, currentRole: 'agent' }).guia, null);
+  assert.equal(separarApps({ apps, chat: chat(), currentUserId: 14, currentRole: undefined }).guia, null);
+  const ocultos = [guiaApp({ content: [{ url: URL_GUIA, guia_linha: true, guia_agentes: 'oculto' }] })];
+  assert.equal(separarApps({ apps: ocultos, chat: chat(), currentUserId: 13, currentRole: 'agent' }).guia, null);
+  assert.ok(separarApps({ apps: ocultos, chat: chat(), currentUserId: 14, currentRole: 'administrator' }).guia);
+  assert.equal(separarApps({ apps: [guiaApp({ inbox_ids: [5] })], chat: { ...chat(), inbox_id: 7 }, currentUserId: 14, currentRole: 'administrator' }).guia, null);
 });
 
 test('5 o guia nunca entra no menu; só o dono vê a linha', () => {
@@ -351,9 +364,9 @@ test('5 o guia nunca entra no menu; só o dono vê a linha', () => {
     assert.equal(Boolean(r.guia), ve);
     assert.deepEqual(r.outros.map(a => a.id), [1]); // nunca no menu
   }
-  // mesmo sem url o app do guia fica fora do menu
+  // mesmo com URL inválida o app marcado como guia fica fora do menu
   assert.deepEqual(
-    separarApps({ apps: [outro, guiaApp({ content: [] })], chat: chat(), currentUserId: 13 }).outros.map(a => a.id),
+    separarApps({ apps: [outro, guiaApp({ content: [{ guia_linha: true }] })], chat: chat(), currentUserId: 13 }).outros.map(a => a.id),
     [1]
   );
 });

@@ -380,7 +380,12 @@
         "URL_ERROR": "A valid URL is required",
         "INBOXES_LABEL": "Inboxes",
         "INBOXES_PLACEHOLDER": "All inboxes",
-        "INBOXES_HELP": "The app only appears in conversations of the chosen inboxes. Leave empty to show it in every inbox."
+        "INBOXES_HELP": "The app only appears in conversations of the chosen inboxes. Leave empty to show it in every inbox.",
+        "GUIDE_LINE": "Show this app as a guide above the reply box",
+        "GUIDE_AGENTS": "Regular agents",
+        "GUIDE_OWNER": "Only the conversation owner",
+        "GUIDE_HIDDEN": "Hide from regular agents",
+        "GUIDE_ADMIN": "Administrators see the guide in every conversation in the selected inboxes."
       },
       "CREATE": {
         "HEADER": "Add a new dashboard app",

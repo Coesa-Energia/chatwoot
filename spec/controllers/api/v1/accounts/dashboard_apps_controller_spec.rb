@@ -104,6 +104,16 @@ RSpec.describe 'DashboardAppsController', type: :request do
         expect(response.parsed_body['inbox_ids']).to eq []
       end
 
+      it 'persists the guide placement and agent rule chosen in settings' do
+        content = [{ type: 'frame', url: 'https://link.com', guia_linha: true, guia_agentes: 'responsavel' }]
+        configured = payload.deep_merge(dashboard_app: { content: content })
+        post "/api/v1/accounts/#{account.id}/dashboard_apps", headers: user.create_new_auth_token,
+                                                              params: configured, as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(response.parsed_body['content'][0]).to include('guia_linha' => true, 'guia_agentes' => 'responsavel')
+      end
+
       it 'creates the dashboard app even if the URL does not have SSL' do
         expect do
           post "/api/v1/accounts/#{account.id}/dashboard_apps", headers: user.create_new_auth_token,

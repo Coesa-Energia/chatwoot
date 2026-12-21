@@ -47,6 +47,8 @@ export default {
         content: {
           type: 'frame',
           url: '',
+          guia_linha: false,
+          guia_agentes: 'responsavel',
         },
         inboxIds: [],
       },
@@ -72,7 +74,11 @@ export default {
   mounted() {
     if (this.mode === 'UPDATE' && this.selectedAppData) {
       this.app.title = this.selectedAppData.title;
-      this.app.content = this.selectedAppData.content[0];
+      this.app.content = {
+        guia_linha: false,
+        guia_agentes: 'responsavel',
+        ...this.selectedAppData.content[0],
+      };
       this.app.inboxIds = [...(this.selectedAppData.inbox_ids || [])];
     }
   },
@@ -81,7 +87,12 @@ export default {
       // Reset the data once closed
       this.app = {
         title: '',
-        content: { type: 'frame', url: '' },
+        content: {
+          type: 'frame',
+          url: '',
+          guia_linha: false,
+          guia_agentes: 'responsavel',
+        },
         inboxIds: [],
       };
       this.$emit('close');
@@ -163,6 +174,36 @@ export default {
           @input="v$.app.content.url.$touch"
           @blur="v$.app.content.url.$touch"
         />
+        <div class="flex flex-col gap-2 mb-4">
+          <label class="flex items-center gap-2 text-sm text-n-slate-12">
+            <input
+              v-model="app.content.guia_linha"
+              type="checkbox"
+              data-testid="app-guia-linha"
+            />
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_LINE') }}
+          </label>
+          <label v-if="app.content.guia_linha" class="text-sm text-n-slate-12">
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_AGENTS') }}
+            <select
+              v-model="app.content.guia_agentes"
+              class="block w-full mt-1"
+              data-testid="app-guia-agentes"
+            >
+              <option value="responsavel">
+                {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_OWNER') }}
+              </option>
+              <option value="oculto">
+                {{
+                  $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_HIDDEN')
+                }}
+              </option>
+            </select>
+          </label>
+          <p v-if="app.content.guia_linha" class="text-xs text-n-slate-11">
+            {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.GUIDE_ADMIN') }}
+          </p>
+        </div>
         <div class="flex flex-col gap-1 mb-4">
           <label class="text-sm font-medium text-n-slate-12">
             {{ $t('INTEGRATION_SETTINGS.DASHBOARD_APPS.FORM.INBOXES_LABEL') }}

@@ -34,14 +34,20 @@ class DashboardApp < ApplicationRecord
     has_invalid_data = self[:content].blank? || !self[:content].is_a?(Array)
     self[:content] = [] if has_invalid_data
 
-    content_schema = {
+    errors.add(:content, ': Invalid data') unless JSONSchemer.schema(content_schema.to_json).valid?(self[:content])
+  end
+
+  def content_schema
+    {
       'type' => 'array',
       'items' => {
         'type' => 'object',
         'required' => %w[url type],
         'properties' => {
           'type' => { 'enum': ['frame'] },
-          'url' => { '$ref' => '#/definitions/saneUrl' }
+          'url' => { '$ref' => '#/definitions/saneUrl' },
+          'guia_linha' => { 'type' => 'boolean' },
+          'guia_agentes' => { 'enum' => %w[responsavel oculto] }
         }
       },
       'definitions' => {
@@ -50,6 +56,5 @@ class DashboardApp < ApplicationRecord
       'additionalProperties' => false,
       'minItems' => 1
     }
-    errors.add(:content, ': Invalid data') unless JSONSchemer.schema(content_schema.to_json).valid?(self[:content])
   end
 end

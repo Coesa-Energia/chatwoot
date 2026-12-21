@@ -350,7 +350,12 @@
         "URL_ERROR": "É necessário uma URL válida",
         "INBOXES_LABEL": "Caixas de entrada",
         "INBOXES_PLACEHOLDER": "Todas as caixas de entrada",
-        "INBOXES_HELP": "O app só aparece nas conversas das caixas escolhidas. Deixe vazio para mostrar em todas."
+        "INBOXES_HELP": "O app só aparece nas conversas das caixas escolhidas. Deixe vazio para mostrar em todas.",
+        "GUIDE_LINE": "Mostrar este app como guia acima da caixa de resposta",
+        "GUIDE_AGENTS": "Agentes comuns",
+        "GUIDE_OWNER": "Só o responsável pela conversa",
+        "GUIDE_HIDDEN": "Não mostrar para agentes comuns",
+        "GUIDE_ADMIN": "Administradores veem o guia em todas as conversas da caixa escolhida."
       },
       "CREATE": {
         "HEADER": "Adicionar um novo aplicativo",
