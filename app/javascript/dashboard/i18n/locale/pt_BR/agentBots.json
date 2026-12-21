@@ -107,7 +107,11 @@
       },
       "CANCEL": "Cancelar",
       "CREATE": "Criar um Robô",
-      "UPDATE": "Atualizar o Robô"
+      "UPDATE": "Atualizar o Robô",
+      "MENTIONABLE": {
+        "LABEL": "Pode ser marcado com @",
+        "HELP": "Aparece na lista do @ das notas privadas, para o vendedor chamar um agente de IA pelo nome."
+      }
     },
     "WEBHOOK": {
       "DESCRIPTION": "Configure um robô de Webhook para integrar com seus serviços personalizados. O robô receberá e processará eventos de conversas e pode respondê-los."

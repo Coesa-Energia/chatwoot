@@ -191,7 +191,8 @@
     },
     "MENTION": {
       "AGENTS": "Agentes",
-      "TEAMS": "Equipas"
+      "TEAMS": "Equipas",
+      "BOTS": "Agentes de IA"
     },
     "PICKER": {
       "VARIABLE": {

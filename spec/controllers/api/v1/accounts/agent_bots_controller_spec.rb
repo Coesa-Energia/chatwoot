@@ -179,6 +179,17 @@ RSpec.describe 'Agent Bot API', type: :request do
         expect(response.body).to include(agent_bot.access_token.token)
       end
 
+      it 'marks the agent bot as mentionable' do
+        patch "/api/v1/accounts/#{account.id}/agent_bots/#{agent_bot.id}",
+              headers: admin.create_new_auth_token,
+              params: { mentionable: true },
+              as: :json
+
+        expect(response).to have_http_status(:success)
+        expect(agent_bot.reload.mentionable).to be(true)
+        expect(response.parsed_body['mentionable']).to be(true)
+      end
+
       it 'would not update the agent bot when agent' do
         patch "/api/v1/accounts/#{account.id}/agent_bots/#{agent_bot.id}",
               headers: agent.create_new_auth_token,

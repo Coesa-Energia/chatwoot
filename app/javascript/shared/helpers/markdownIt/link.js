@@ -1,5 +1,5 @@
-// Process [@mention](mention://user/1/Pranav)
-const USER_MENTIONS_REGEX = /mention:\/\/(user|team)\/(\d+)\/(.+)/gm;
+// Process [@mention](mention://user/1/Pranav); agent_bot = perfil de automação marcável (fork COESA)
+const USER_MENTIONS_REGEX = /mention:\/\/(user|team|agent_bot)\/(\d+)\/(.+)/gm;
 
 const buildMentionTokens = () => (state, silent) => {
   var label;

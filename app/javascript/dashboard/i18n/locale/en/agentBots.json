@@ -107,7 +107,11 @@
       },
       "CANCEL": "Cancel",
       "CREATE": "Create Bot",
-      "UPDATE": "Update Bot"
+      "UPDATE": "Update Bot",
+      "MENTIONABLE": {
+        "LABEL": "Can be mentioned with @",
+        "HELP": "Shows up in the @ list of private notes, so an AI agent can be called by name."
+      }
     },
     "WEBHOOK": {
       "DESCRIPTION": "Configure a webhook bot to integrate with your custom services. The bot will receive and process events from conversations and can respond to them."

@@ -59,6 +59,7 @@ export const actions = {
       formData.append('description', botData.description);
       formData.append('bot_type', botData.bot_type || 'webhook');
       formData.append('outgoing_url', botData.outgoing_url);
+      formData.append('mentionable', Boolean(botData.mentionable));
 
       // Add avatar file if available
       if (botData.avatar) {
@@ -85,6 +86,7 @@ export const actions = {
       formData.append('description', data.description);
       formData.append('bot_type', data.bot_type || 'webhook');
       formData.append('outgoing_url', data.outgoing_url);
+      formData.append('mentionable', Boolean(data.mentionable));
 
       if (data.avatar) {
         formData.append('avatar', data.avatar);
