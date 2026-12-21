@@ -1,0 +1,73 @@
+name: Capturas temporárias do guia COESA
+on:
+  pull_request:
+    branches: [coesa/producao]
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  capturas:
+    if: github.head_ref == 'tec08/guia-chatwoot-linha-2112' && github.event.label.name == 'tec08-guia-capturas'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ''
+          POSTGRES_DB: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports: ['5432:5432']
+        options: >-
+          --mount type=tmpfs,destination=/var/lib/postgresql/data
+          --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:alpine
+        ports: ['6379:6379']
+    env:
+      RAILS_ENV: test
+      FRONTEND_URL: http://127.0.0.1:5050
+      NODE_OPTIONS: --openssl-legacy-provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - name: Instalar dependências no runner efêmero
+        run: |
+          pnpm i
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          npx playwright install chromium
+      - name: Preparar apenas dados sintéticos
+        run: |
+          bundle exec rake db:create db:schema:load db:seed
+          bundle exec rails runner scripts/ci/coesa_guia_seed_temporario.rb
+      - name: Iniciar Chatwoot CE no runner
+        run: |
+          (bin/rails s -p 5050 > /tmp/coesa-rails.log 2>&1 &)
+          (bin/vite dev > /tmp/coesa-vite.log 2>&1 &)
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:5050/app/login >/dev/null; then exit 0; fi
+            sleep 2
+          done
+          tail -n 70 /tmp/coesa-rails.log
+          exit 1
+      - name: Capturar guia com agentes sintéticos
+        run: node scripts/ci/coesa_guia_capturas_temporarias.mjs
+      - name: Gerar hashes das quatro capturas
+        if: always()
+        run: |
+          mkdir -p tmp/coesa-guia-capturas
+          cd tmp/coesa-guia-capturas
+          sha256sum *.png > SHA256SUMS || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coesa-guia-capturas-sinteticas
+          path: tmp/coesa-guia-capturas/
