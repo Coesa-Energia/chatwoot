@@ -1,4 +1,4 @@
-import { chromium } from 'playwright';
+import { chromium } from '/tmp/coesa-capture/node_modules/playwright/index.mjs';
 import { readFile, mkdir } from 'node:fs/promises';
 
 const base = 'http://127.0.0.1:5050';

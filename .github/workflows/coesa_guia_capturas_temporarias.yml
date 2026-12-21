@@ -42,8 +42,8 @@ jobs:
       - name: Instalar dependências no runner efêmero
         run: |
           pnpm i
-          npm install --no-save --ignore-scripts playwright@1.62.1
-          npx playwright install chromium
+          npm install --prefix /tmp/coesa-capture --ignore-scripts playwright@1.62.1
+          /tmp/coesa-capture/node_modules/.bin/playwright install chromium
       - name: Preparar apenas dados sintéticos
         run: |
           bundle exec rake db:create db:schema:load db:seed
