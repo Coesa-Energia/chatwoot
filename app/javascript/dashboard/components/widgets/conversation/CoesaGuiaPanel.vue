@@ -3,7 +3,7 @@
 // O iframe fica sempre no DOM; escondida é altura 0 com a largura mantida.
 // O Chatwoot só avisa a página; juntar avisos e buscar é com a página.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { useDocumentVisibility, useEventListener } from '@vueuse/core';
+import { useEventListener } from '@vueuse/core';
 import { aceitarEvento, montarMensagem } from './coesaGuiaMensagem.mjs';
 import {
   alturaDoGuia,
@@ -31,7 +31,10 @@ const emit = defineEmits(['altura']);
 
 const iframeRef = ref(null);
 const estado = ref(estadoInicial());
-const visibilidade = useDocumentVisibility();
+const visibilidade = ref(document.visibilityState);
+useEventListener(document, 'visibilitychange', () => {
+  visibilidade.value = document.visibilityState;
+});
 const lerTema = () =>
   temaEscuro(
     document.documentElement,
