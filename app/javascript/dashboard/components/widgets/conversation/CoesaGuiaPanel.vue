@@ -14,6 +14,7 @@ import {
 import { criarAvisador } from './coesaGuiaAviso.mjs';
 import { assinatura, criarRastreador } from './coesaGuiaSinal.mjs';
 import { temaEscuro } from './coesaGuiaExtras.mjs';
+import { TITULO_GUIA } from './coesaGuiaApp.mjs';
 
 const props = defineProps({
   url: { type: String, required: true },
@@ -81,7 +82,10 @@ const marca = computed(() =>
 );
 watch(marca, () => {
   if (!props.carregada) return;
-  const { mudou, novo } = rastreador.observar(props.conversaId, props.mensagens);
+  const { mudou, novo } = rastreador.observar(
+    props.conversaId,
+    props.mensagens
+  );
   if (mudou) avisador.avisar({ novo });
 });
 
@@ -135,7 +139,7 @@ onBeforeUnmount(() => {
     <iframe
       ref="iframeRef"
       :src="url"
-      title="Guia da conversa"
+      :title="TITULO_GUIA"
       class="block w-full h-full border-0"
       referrerpolicy="no-referrer"
     />

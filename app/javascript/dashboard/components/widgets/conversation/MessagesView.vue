@@ -788,7 +788,11 @@ export default {
             <ResizableEditorWrapper
               ref="resizableEditorWrapperRef"
               :container-height="
-                alturaContainerEditor(containerHeight, topBannerHeight, alturaGuia)
+                alturaContainerEditor(
+                  containerHeight,
+                  topBannerHeight,
+                  alturaGuia
+                )
               "
               @collapse="collapseReplyBox"
             >

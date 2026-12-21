@@ -158,8 +158,7 @@ describe('CoesaGuiaPanel montado', () => {
     await wrapper.setProps({ mensagens: [...lote(100, 130), msg(131), msg(132)] });
     expect(enviados).toHaveLength(0);
     setAba(true);
-    await nextTick();
-    expect(enviados).toHaveLength(1);
+    await vi.waitFor(() => expect(enviados).toHaveLength(1));
     expect(enviados[0].m.data.novo).toBe(true);
     // caixa recolhida
     await wrapper.setProps({ caixaAberta: false });
