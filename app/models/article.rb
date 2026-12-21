@@ -167,7 +167,8 @@ class Article < ApplicationRecord
   end
 
   def self.rebalance_positions(portal, moved_ids)
-    category_ids = portal.articles.where(id: moved_ids).distinct.pluck(:category_id).compact
+    # Coesa: nil (uncategorized) is resequenced too, since an internal wiki orders those guides.
+    category_ids = portal.articles.where(id: moved_ids).distinct.pluck(:category_id)
     category_ids.each_with_object({}) do |category_id, positions|
       resequence_category(portal, category_id, moved_ids, positions)
     end

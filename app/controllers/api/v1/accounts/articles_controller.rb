@@ -13,7 +13,8 @@ class Api::V1::Accounts::ArticlesController < Api::V1::Accounts::BaseController
 
     @articles = @articles.search(list_params).includes(root_article: :category)
 
-    @articles = if list_params[:category_slug].present?
+    # Coesa: an internal wiki lists its guides in the order its editors set.
+    @articles = if list_params[:category_slug].present? || @portal.internal?
                   @articles.order_by_position.page(@current_page)
                 else
                   @articles.order_by_updated_at.page(@current_page)
