@@ -1103,7 +1103,7 @@
       },
       "messages": {
         "LABEL": "Messages to customers",
-        "HELP": "Send messages and WhatsApp templates that the customer receives."
+        "HELP": "Send messages, WhatsApp templates, data requests, the conversation by email and macros: everything the customer receives or that leaves the account."
       },
       "contacts": {
         "LABEL": "Contacts",

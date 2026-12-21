@@ -22,6 +22,12 @@ module ApiKeys::Permissions
   FORBIDDEN = { '' => %w[create], 'api_keys' => %w[index create destroy], 'agents' => %w[impersonation_link] }.freeze
   # Toda chave pode se identificar (o MCP lê aqui o que ela pode fazer).
   OPEN = { 'api_keys' => %w[current catalog] }.freeze
+  # Rotas que chegam ao cliente (ou levam a conversa para fora) sem passar pela criação de mensagem.
+  SENDS = {
+    'conversations' => { 'transcript' => %w[conversations:read messages:send] },
+    'conversations/contact_info_requests' => { 'create' => %w[messages:send] },
+    'macros' => { 'execute' => %w[conversations:write messages:send] }
+  }.freeze
 
   AREAS = [
     [%r{\A(contacts/calls|calls|whatsapp_calls|conference|inboxes/call_\w+)\z}, 'calls'],
@@ -52,7 +58,9 @@ module ApiKeys::Permissions
 
   # As permissões que a rota exige (lista vazia: qualquer chave), ou nil quando chaves de API não entram.
   def required(controller:, action:, read:, params: {})
-    return profile(controller, action) unless controller.match?(ACCOUNT_API)
+    # Fora da conta (perfil, inscrições de notificação) nada: o perfil devolve o token do próprio usuário,
+    # que tem acesso total e não expira. Para se identificar a chave usa api_keys/current.
+    return unless controller.match?(ACCOUNT_API)
 
     resource = controller.sub(ACCOUNT_API, '')
     action = action.to_s
@@ -67,16 +75,21 @@ module ApiKeys::Permissions
     special(resource, action, read, params) || ["#{area(resource, action, read)}:#{read ? 'read' : 'write'}"]
   end
 
-  # Fora da conta a chave só enxerga o próprio perfil; trocar senha ou token do usuário fica de fora.
-  def profile(controller, action)
-    [] if controller == 'api/v1/profiles' && action.to_s == 'show'
+  def special(resource, action, read, params)
+    return SENDS.dig(resource, action) if !read && SENDS.dig(resource, action)
+    return message(action, read, params) if resource == 'conversations/messages'
+    return ["#{SEARCH_AREAS[action] || 'conversations'}:read"] if resource == 'search'
+
+    by_payload("#{resource}##{action}", params)
   end
 
-  def special(resource, action, read, params)
-    case resource
-    when 'conversations/messages' then message(action, read, params)
-    when 'conversations' then %w[conversations:write messages:send] if action == 'create' && params[:message].present?
-    when 'search' then ["#{SEARCH_AREAS[action] || 'conversations'}:read"]
+  # A mesma rota pede permissões diferentes conforme o que vai no corpo.
+  def by_payload(route, params)
+    case route
+    # Conversa nova com mensagem já chega ao cliente.
+    when 'conversations#create' then %w[conversations:write messages:send] if params[:message].present?
+    # Ação em massa de contatos (inclusive apagar) é coisa de contatos, não de conversas.
+    when 'bulk_actions#create' then ['contacts:write'] if params[:type].to_s.casecmp?('contact')
     end
   end
 

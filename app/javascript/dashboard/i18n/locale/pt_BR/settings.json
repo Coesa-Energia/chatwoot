@@ -1169,7 +1169,7 @@
       },
       "messages": {
         "LABEL": "Mensagens ao cliente",
-        "HELP": "Enviar mensagens e templates do WhatsApp que o cliente recebe."
+        "HELP": "Enviar mensagens, templates do WhatsApp, pedidos de dados, a conversa por e-mail e macros: tudo o que o cliente recebe ou que sai da conta."
       },
       "contacts": {
         "LABEL": "Contatos",

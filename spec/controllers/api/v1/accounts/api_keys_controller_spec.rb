@@ -125,6 +125,34 @@ RSpec.describe 'API keys', type: :request do
       expect(response).to have_http_status(:success)
     end
 
+    it 'needs messages:send for every route that reaches the customer or takes the conversation out' do
+      conversation_path = "#{base}/conversations/#{conversation.display_id}"
+      macro = create(:macro, account: account, created_by: admin)
+      write_only = key_with('conversations:write', 'contacts:read')
+
+      post "#{conversation_path}/transcript", params: { email: 'fora@exemplo.test' }, headers: write_only, as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(['messages:send'])
+      post "#{conversation_path}/contact_info_request", headers: write_only, as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(['messages:send'])
+      post "#{base}/macros/#{macro.id}/execute", params: { conversation_ids: [conversation.display_id] }, headers: write_only, as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(['messages:send'])
+
+      post "#{conversation_path}/transcript", params: { email: 'fora@exemplo.test' }, headers: key_with('messages:send'), as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(['conversations:read'])
+      sender = key_with('conversations:write', 'messages:send')
+      post "#{base}/macros/#{macro.id}/execute", params: { conversation_ids: [conversation.display_id] }, headers: sender, as: :json
+      expect(response).to have_http_status(:success)
+    end
+
+    it 'needs contacts:write for bulk actions on contacts' do
+      contact = create(:contact, account: account)
+      params = { type: 'Contact', ids: [contact.id], action_name: 'delete' }
+
+      post "#{base}/bulk_actions", params: params, headers: key_with('conversations:write'), as: :json
+      expect(response.parsed_body['missing_permissions']).to eq(['contacts:write'])
+      expect(account.contacts.exists?(contact.id)).to be(true)
+    end
+
     it 'keeps inbox credentials behind settings while workspace reads names' do
       headers = key_with('conversations:read', 'workspace:read')
 
@@ -150,7 +178,8 @@ RSpec.describe 'API keys', type: :request do
       expect(response).to have_http_status(:forbidden)
 
       get '/api/v1/profile', headers: headers, as: :json
-      expect(response).to have_http_status(:success)
+      expect(response).to have_http_status(:forbidden)
+      expect(response.body).not_to include(admin.access_token.token)
       put '/api/v1/profile', params: { profile: { name: 'Outro' } }, headers: headers, as: :json
       expect(response).to have_http_status(:forbidden)
       post "#{base}/agents/#{agent.id}/impersonation_link", headers: headers, as: :json
@@ -183,6 +212,16 @@ RSpec.describe 'API keys', type: :request do
 
       get "#{base}/api_keys/current", headers: { api_access_token: admin.access_token.token }, as: :json
       expect(response.parsed_body['scopes']).to eq(['*'])
+    end
+
+    it 'shows messages:send on the routes that reach the customer' do
+      get "#{base}/api_keys/catalog", headers: key_with('reports:read'), as: :json
+
+      prefix = '/api/v1/accounts/:account_id'
+      by_path = response.parsed_body['payload'].to_h { |r| ["#{r['method']} #{r['path'].delete_prefix(prefix)}", r['permissions']] }
+      expect(by_path['POST /conversations/:id/transcript']).to eq(%w[conversations:read messages:send])
+      expect(by_path['POST /conversations/:conversation_id/contact_info_request']).to eq(['messages:send'])
+      expect(by_path['POST /macros/:id/execute']).to eq(%w[conversations:write messages:send])
     end
 
     it 'lists every account route with the permission it needs' do
