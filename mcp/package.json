@@ -1,0 +1,30 @@
+{
+  "name": "chatwoot-mcp",
+  "version": "0.2.0",
+  "description": "Servidor MCP do Chatwoot da COESA: conversas, contatos, relatórios e ações para assistentes de IA.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "chatwoot-mcp": "src/index.ts"
+  },
+  "scripts": {
+    "start": "node src/index.ts",
+    "start:http": "node src/index.ts --http",
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "experimentar": "node scripts/experimentar.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

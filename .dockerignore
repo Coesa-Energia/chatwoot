@@ -15,3 +15,5 @@ vendor/bundle
 .DS_Store
 *.swp
 *~
+# Servidor MCP (pacote à parte, roda na máquina de quem usa; ver mcp/README.md)
+mcp
