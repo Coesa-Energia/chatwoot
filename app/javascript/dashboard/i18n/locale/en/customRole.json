@@ -64,6 +64,12 @@
         "DESCRIPTION": "Only sees conversations assigned to them, cannot send templates and uses the simplified interface."
       }
     },
+    "PERMISSION_GROUPS": {
+      "CONVERSATIONS": "Conversations",
+      "CONTACTS_AND_MESSAGES": "Contacts and messages",
+      "LABELS_AND_CONTENT": "Labels and content",
+      "REPORTS_AND_INTERFACE": "Reports and interface"
+    },
     "PERMISSIONS": {
       "CONVERSATION_MANAGE": "Manage all conversations",
       "CONVERSATION_UNASSIGNED_MANAGE": "Manage unassigned conversations and those assigned to them",

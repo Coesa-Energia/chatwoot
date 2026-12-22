@@ -3,14 +3,13 @@ import { useAlert } from 'dashboard/composables';
 import SettingsLayout from '../SettingsLayout.vue';
 import BaseSettingsHeader from '../components/BaseSettingsHeader.vue';
 import CustomRoleModal from './component/CustomRoleModal.vue';
-import CustomRoleTableBody from './component/CustomRoleTableBody.vue';
+import CustomRoleCard from './component/CustomRoleCard.vue';
 import ViewAsAgent from '../agents/ViewAsAgent.vue';
 import Button from 'dashboard/components-next/button/Button.vue';
 import { computed, onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { useStore, useMapGetter } from 'dashboard/composables/store';
 import { picoSearch } from '@chatwoot/pico-search';
-import { BaseTable } from 'dashboard/components-next/table';
 
 const store = useStore();
 const { t } = useI18n();
@@ -71,15 +70,6 @@ const agentsByRole = computed(() =>
 );
 const viewAsRole = ref(null);
 
-const tableHeaders = computed(() => {
-  return [
-    t('CUSTOM_ROLE.LIST.TABLE_HEADER.NAME'),
-    t('CUSTOM_ROLE.LIST.TABLE_HEADER.DESCRIPTION'),
-    t('CUSTOM_ROLE.LIST.TABLE_HEADER.PERMISSIONS'),
-    t('CUSTOM_ROLE.LIST.TABLE_HEADER.ACTIONS'),
-  ];
-});
-
 const showAlertMessage = message => {
   loading.value[activeResponse.value.id] = false;
   activeResponse.value = {};
@@ -124,7 +114,7 @@ const deleteCustomRole = async id => {
 };
 
 const confirmDeletion = () => {
-  loading[activeResponse.value.id] = true;
+  loading.value[activeResponse.value.id] = true;
   closeDeletePopup();
   deleteCustomRole(activeResponse.value.id);
 };
@@ -162,31 +152,27 @@ const confirmDeletion = () => {
     </template>
 
     <template #body>
-      <BaseTable
-        :headers="tableHeaders"
-        :items="filteredRecords"
-        :no-data-message="
-          searchQuery
-            ? $t('CUSTOM_ROLE.NO_RESULTS')
-            : $t('CUSTOM_ROLE.LIST.404')
-        "
-      >
-        <template #row="{ items }">
-          <CustomRoleTableBody
-            :roles="items"
-            :loading="loading"
-            :agents-by-role="agentsByRole"
-            :can-view-as="isSuperAdmin"
-            @edit="openEditModal"
-            @delete="openDeletePopup"
-            @view-as="viewAsRole = $event"
-          />
-        </template>
-      </BaseTable>
+      <ul v-if="filteredRecords.length" class="flex flex-col gap-3 mb-4">
+        <CustomRoleCard
+          v-for="role in filteredRecords"
+          :key="role.id"
+          :role="role"
+          :agents="agentsByRole[role.id]"
+          :can-view-as="isSuperAdmin"
+          :is-deleting="loading[role.id]"
+          @edit="openEditModal"
+          @delete="openDeletePopup"
+          @view-as="viewAsRole = $event"
+        />
+      </ul>
+      <p v-else class="py-20 text-center text-body-main text-n-slate-11">
+        {{ $t('CUSTOM_ROLE.NO_RESULTS') }}
+      </p>
     </template>
 
     <woot-modal
       v-model:show="showCustomRoleModal"
+      size="medium"
       :on-close="hideCustomRoleModal"
     >
       <CustomRoleModal

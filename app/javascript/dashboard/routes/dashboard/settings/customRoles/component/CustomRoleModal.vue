@@ -6,7 +6,7 @@ import { useVuelidate } from '@vuelidate/core';
 import { required, minLength } from '@vuelidate/validators';
 import { useAlert } from 'dashboard/composables';
 import {
-  AVAILABLE_CUSTOM_ROLE_PERMISSIONS,
+  CUSTOM_ROLE_PERMISSION_GROUPS,
   MANAGE_ALL_CONVERSATION_PERMISSIONS,
   CONVERSATION_UNASSIGNED_PERMISSIONS,
   CONVERSATION_PARTICIPATING_PERMISSIONS,
@@ -184,54 +184,64 @@ const isSubmitDisabled = computed(
           />
         </div>
       </div>
-      <div class="w-full">
-        <label :class="{ error: v$.name.$error }">
-          {{ $t('CUSTOM_ROLE.FORM.NAME.LABEL') }}
-          <input
-            ref="nameInput"
-            v-model.trim="name"
-            type="text"
-            :placeholder="$t('CUSTOM_ROLE.FORM.NAME.PLACEHOLDER')"
-            @blur="v$.name.$touch"
-          />
-        </label>
-      </div>
+      <div class="grid md:grid-cols-2 md:gap-4">
+        <div>
+          <label :class="{ error: v$.name.$error }">
+            {{ $t('CUSTOM_ROLE.FORM.NAME.LABEL') }}
+            <input
+              ref="nameInput"
+              v-model.trim="name"
+              type="text"
+              :placeholder="$t('CUSTOM_ROLE.FORM.NAME.PLACEHOLDER')"
+              @blur="v$.name.$touch"
+            />
+          </label>
+        </div>
+        <div>
+          <label :class="{ error: v$.description.$error }">
+            {{ $t('CUSTOM_ROLE.FORM.DESCRIPTION.LABEL') }}
 
-      <div class="w-full">
-        <label :class="{ error: v$.description.$error }">
-          {{ $t('CUSTOM_ROLE.FORM.DESCRIPTION.LABEL') }}
-
-          <textarea
-            v-model="description"
-            :rows="3"
-            :placeholder="$t('CUSTOM_ROLE.FORM.DESCRIPTION.PLACEHOLDER')"
-            @blur="v$.description.$touch"
-          />
-        </label>
+            <textarea
+              v-model="description"
+              :rows="2"
+              :placeholder="$t('CUSTOM_ROLE.FORM.DESCRIPTION.PLACEHOLDER')"
+              @blur="v$.description.$touch"
+            />
+          </label>
+        </div>
       </div>
 
       <div class="w-full">
         <label :class="{ 'text-n-ruby-9': v$.selectedPermissions.$error }">
           {{ $t('CUSTOM_ROLE.FORM.PERMISSIONS.LABEL') }}
         </label>
-        <div class="flex flex-col gap-2.5 mb-4 mt-2">
-          <div
-            v-for="permission in AVAILABLE_CUSTOM_ROLE_PERMISSIONS"
-            :key="permission"
-            class="flex items-center"
+        <div class="grid gap-3 mt-2 mb-4 md:grid-cols-2">
+          <fieldset
+            v-for="group in CUSTOM_ROLE_PERMISSION_GROUPS"
+            :key="group.key"
+            class="flex flex-col gap-2.5 p-4 rounded-xl outline outline-1 outline-n-weak"
           >
-            <input
-              :id="permission"
-              v-model="selectedPermissions"
-              type="checkbox"
-              :value="permission"
-              name="permissions"
-              class="ltr:mr-2 rtl:ml-2"
-            />
-            <label :for="permission" class="text-sm font-normal">
-              {{ $t(`CUSTOM_ROLE.PERMISSIONS.${permission.toUpperCase()}`) }}
-            </label>
-          </div>
+            <legend class="float-left text-sm font-medium text-n-slate-12">
+              {{ $t(`CUSTOM_ROLE.PERMISSION_GROUPS.${group.key}`) }}
+            </legend>
+            <div
+              v-for="permission in group.permissions"
+              :key="permission"
+              class="flex items-start gap-2"
+            >
+              <input
+                :id="permission"
+                v-model="selectedPermissions"
+                type="checkbox"
+                :value="permission"
+                name="permissions"
+                class="mt-1 shrink-0"
+              />
+              <label :for="permission" class="text-sm font-normal">
+                {{ $t(`CUSTOM_ROLE.PERMISSIONS.${permission.toUpperCase()}`) }}
+              </label>
+            </div>
+          </fieldset>
         </div>
       </div>
 

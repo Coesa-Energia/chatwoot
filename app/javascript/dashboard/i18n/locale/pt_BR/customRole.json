@@ -64,6 +64,12 @@
         "DESCRIPTION": "Só vê as conversas atribuídas a ele, não envia templates e usa a interface simplificada. Bom para quem está começando."
       }
     },
+    "PERMISSION_GROUPS": {
+      "CONVERSATIONS": "Conversas",
+      "CONTACTS_AND_MESSAGES": "Contatos e mensagens",
+      "LABELS_AND_CONTENT": "Etiquetas e conteúdo",
+      "REPORTS_AND_INTERFACE": "Relatórios e interface"
+    },
     "PERMISSIONS": {
       "CONVERSATION_MANAGE": "Ver todas as conversas das suas caixas",
       "CONVERSATION_UNASSIGNED_MANAGE": "Ver conversas sem dono e as atribuídas a ele",

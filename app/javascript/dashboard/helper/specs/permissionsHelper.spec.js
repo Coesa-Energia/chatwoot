@@ -3,6 +3,7 @@ import {
   getUserPermissions,
   hasPermissions,
   filterItemsByPermission,
+  groupRolePermissions,
 } from '../permissionsHelper';
 
 describe('#getCurrentAccount', () => {
@@ -148,6 +149,37 @@ describe('filterItemsByPermission', () => {
     expect(result).toHaveLength(1);
     expect(result).toContainEqual(
       expect.objectContaining({ key: 'item1', name: 'Item 1' })
+    );
+  });
+});
+
+describe('#groupRolePermissions', () => {
+  it('groups permissions and hides the ones covered by "all conversations"', () => {
+    expect(
+      groupRolePermissions([
+        'simple_ui',
+        'conversation_participating_manage',
+        'conversation_unassigned_manage',
+        'conversation_manage',
+        'conversation_transfer',
+      ])
+    ).toEqual([
+      {
+        key: 'CONVERSATIONS',
+        permissions: ['conversation_manage', 'conversation_transfer'],
+      },
+      { key: 'REPORTS_AND_INTERFACE', permissions: ['simple_ui'] },
+    ]);
+  });
+
+  it('keeps the narrower conversation permissions when they are the only ones', () => {
+    expect(groupRolePermissions(['conversation_participating_manage'])).toEqual(
+      [
+        {
+          key: 'CONVERSATIONS',
+          permissions: ['conversation_participating_manage'],
+        },
+      ]
     );
   });
 });
