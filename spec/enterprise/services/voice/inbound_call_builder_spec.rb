@@ -110,6 +110,32 @@ RSpec.describe Voice::InboundCallBuilder do
       expect(call.reload.ring_state['ring_recipient_ids']).to include(agent.id)
     end
 
+    context 'when an administrator is not a member of the inbox' do
+      let!(:administrator) { create(:user, account: account, role: :administrator) }
+      let(:agent) { create(:user, account: account, role: :agent) }
+
+      before { create(:inbox_member, inbox: inbox, user: agent) }
+
+      it 'rings the administrator by default' do
+        expect(perform_builder.reload.ring_state['ring_recipient_ids']).to contain_exactly(administrator.id, agent.id)
+      end
+
+      it 'rings only the members when the inbox is set to ring members only' do
+        channel.update!(provider_config: { 'ring_members_only' => true })
+
+        expect(perform_builder.reload.ring_state['ring_recipient_ids']).to contain_exactly(agent.id)
+      end
+
+      it 'rings the members when the conversation is assigned to the administrator' do
+        channel.update!(provider_config: { 'ring_members_only' => true })
+        contact = create(:contact, account: account, phone_number: from_number)
+        contact_inbox = create(:contact_inbox, contact: contact, inbox: inbox, source_id: from_number)
+        create(:conversation, account: account, inbox: inbox, contact: contact, contact_inbox: contact_inbox, assignee: administrator)
+
+        expect(perform_builder.reload.ring_state['ring_recipient_ids']).to contain_exactly(agent.id)
+      end
+    end
+
     it 'does not record an agent who has turned calls off' do
       account.enable_features!('channel_voice', 'mobile_voice_push')
       agent = create(:user, account: account, role: :agent)

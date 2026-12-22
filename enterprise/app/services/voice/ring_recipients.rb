@@ -6,6 +6,14 @@
 class Voice::RingRecipients
   pattr_initialize [:inbox!, :conversation!]
 
+  # The agents an inbox's calls may ring. `ring_members_only` in the channel's provider_config
+  # leaves out the administrators who are not members of the inbox.
+  def self.eligible_agents(inbox)
+    return inbox.members.to_a if inbox.channel.provider_config['ring_members_only'] == true
+
+    inbox.assignable_agents
+  end
+
   def agents
     online = AccountUser.where(account_id: inbox.account_id, user_id: candidates.map(&:id), availability: :online, accepts_calls: true)
                         .index_by(&:user_id)
@@ -16,7 +24,7 @@ class Voice::RingRecipients
 
   def candidates
     @candidates ||= begin
-      assignable = inbox.assignable_agents.to_a
+      assignable = self.class.eligible_agents(inbox)
       assignee = conversation.assignee
       assignee && assignable.include?(assignee) ? [assignee] : assignable
     end

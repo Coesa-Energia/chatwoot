@@ -95,7 +95,7 @@ class Voice::RingReadiness
   # :all when their role lets them open an unassigned call's conversation, :assigned when it
   # only lets them open conversations assigned to them, nil when none ring them
   def rung_for(inbox, account_user)
-    return unless inbox.assignable_agents.include?(user)
+    return unless Voice::RingRecipients.eligible_agents(inbox).include?(user)
     return :all if opens?(Conversation.new(account: account_user.account, inbox: inbox), account_user)
 
     :assigned if opens?(Conversation.new(account: account_user.account, inbox: inbox, assignee: user), account_user)
