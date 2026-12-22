@@ -1,18 +1,32 @@
-export const AVAILABLE_CUSTOM_ROLE_PERMISSIONS = [
-  'conversation_manage',
-  'conversation_unassigned_manage',
-  'conversation_participating_manage',
-  'contact_manage',
-  'report_manage',
-  'knowledge_base_manage',
-  'label_manage',
-  'label_manage_all',
-  'canned_response_manage',
-  'contact_merge_delete',
-  'template_send',
-  'simple_ui',
-  'conversation_reassign',
-  'conversation_transfer',
+// Ordem e grupos em que as permissões aparecem na tela de Permissões.
+export const CUSTOM_ROLE_PERMISSION_GROUPS = [
+  {
+    key: 'CONVERSATIONS',
+    permissions: [
+      'conversation_manage',
+      'conversation_unassigned_manage',
+      'conversation_participating_manage',
+      'conversation_transfer',
+      'conversation_reassign',
+    ],
+  },
+  {
+    key: 'CONTACTS_AND_MESSAGES',
+    permissions: [
+      'contact_manage',
+      'contact_merge_delete',
+      'template_send',
+      'canned_response_manage',
+    ],
+  },
+  {
+    key: 'LABELS_AND_CONTENT',
+    permissions: ['label_manage', 'label_manage_all', 'knowledge_base_manage'],
+  },
+  {
+    key: 'REPORTS_AND_INTERFACE',
+    permissions: ['report_manage', 'simple_ui'],
+  },
 ];
 
 export const LABEL_MANAGE_PERMISSION = 'label_manage';
