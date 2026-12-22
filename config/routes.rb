@@ -195,6 +195,8 @@ Rails.application.routes.draw do
             end
           end
           resources :dashboard_apps, only: [:index, :show, :create, :update, :destroy]
+          get 'coesa/guia_token', to: 'coesa_guia_tokens#show'
+          post 'coesa/guia_token/verificar', to: 'coesa_guia_tokens#verificar'
           namespace :channels do
             resource :twilio_channel, only: [:create]
           end

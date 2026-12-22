@@ -18,6 +18,7 @@ import {
   MIN_CAIXA,
 } from './coesaGuiaAltura.mjs';
 import { criarAvisador } from './coesaGuiaAviso.mjs';
+import { montarMensagemToken, respostaDoToken } from './coesaGuiaToken.mjs';
 import {
   criarRastreador,
   assinatura,
@@ -442,3 +443,22 @@ test('4 sem sombra nem modo: fontes limpas', () => {
   assert.doesNotMatch(lerFonte('./coesaGuiaApp.mjs'), /modo/i);
 });
 
+
+test('renovação pedida pela página é lida como objeto, texto solto não vale', () => {
+  assert.deepEqual(lerResposta({ type: 'coesa-guia-renovar' }), { tipo: 'renovar' });
+  assert.equal(lerResposta('coesa-guia-renovar'), null);
+  assert.equal(lerResposta({ type: 'outra-coisa' }), null);
+  assert.equal(lerResposta({ type: 'coesa-guia-token', token: 'x' }), null);
+});
+
+test('mensagem do token leva só tipo, token e validade', () => {
+  assert.deepEqual(montarMensagemToken({ token: 'v1.a.b', expiraEm: 10 }), { type: 'coesa-guia-token', token: 'v1.a.b', exp: 10 });
+});
+
+test('resposta da API do token: só vale com texto e validade inteira', () => {
+  assert.deepEqual(respostaDoToken({ token: 'v1.a.b', expires_at: 10 }), { token: 'v1.a.b', expiraEm: 10 });
+  assert.equal(respostaDoToken(null), null);
+  assert.equal(respostaDoToken({ token: '', expires_at: 10 }), null);
+  assert.equal(respostaDoToken({ token: 'v1.a.b' }), null);
+  assert.equal(respostaDoToken({ token: 'v1.a.b', expires_at: '10' }), null);
+});

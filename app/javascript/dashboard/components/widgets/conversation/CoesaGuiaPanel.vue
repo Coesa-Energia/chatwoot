@@ -14,6 +14,8 @@ import {
 import { criarAvisador } from './coesaGuiaAviso.mjs';
 import { assinatura, criarRastreador } from './coesaGuiaSinal.mjs';
 import { temaEscuro } from './coesaGuiaExtras.mjs';
+import { montarMensagemToken, respostaDoToken } from './coesaGuiaToken.mjs';
+import CoesaGuiaTokenAPI from '../../../api/coesaGuiaToken';
 
 const props = defineProps({
   url: { type: String, required: true },
@@ -61,6 +63,20 @@ const enviar = ({ novo }) => {
   );
 };
 
+const enviarToken = async () => {
+  const conversaId = props.conversaId;
+  let resposta = null;
+  try {
+    const { data } = await CoesaGuiaTokenAPI.buscar(conversaId);
+    resposta = respostaDoToken(data);
+  } catch (erro) {
+    return;
+  }
+  const janela = iframeRef.value?.contentWindow;
+  if (!resposta || !janela || conversaId !== props.conversaId) return;
+  janela.postMessage(montarMensagemToken(resposta), props.origem);
+};
+
 const avisador = criarAvisador({ enviar, podeAvisar });
 const rastreador = criarRastreador();
 
@@ -70,7 +86,12 @@ const aoReceber = evento => {
     janela: iframeRef.value?.contentWindow,
   });
   if (!resposta) return;
+  if (resposta.tipo === 'renovar') {
+    enviarToken();
+    return;
+  }
   if (resposta.tipo === 'contexto') {
+    enviarToken();
     avisador.avisar({ novo: false });
     return;
   }
@@ -99,6 +120,7 @@ watch(
     estado.value = estadoInicial();
     rastreador.reiniciar();
     avisador.trocarConversa();
+    enviarToken();
     avisador.avisar({ novo: false });
   },
   { flush: 'sync' }
@@ -124,6 +146,7 @@ onMounted(() => {
     attributes: true,
     attributeFilter: ['class'],
   });
+  enviarToken();
   avisador.avisar({ novo: false });
 });
 onBeforeUnmount(() => {
