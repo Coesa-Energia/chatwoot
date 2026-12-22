@@ -19,7 +19,10 @@ module ApiKeys::Permissions
 
   ACCOUNT_API = %r{\Aapi/v\d/accounts(?:/|\z)}
   # Nunca por chave de API, nem com acesso total: criar ou apagar chaves e entrar no lugar de outra pessoa.
-  FORBIDDEN = { '' => %w[create], 'api_keys' => %w[index create destroy], 'agents' => %w[impersonation_link] }.freeze
+  FORBIDDEN = {
+    '' => %w[create], 'api_keys' => %w[index create destroy], 'agents' => %w[impersonation_link],
+    'coesa_guia_tokens' => %w[show verificar]
+  }.freeze
   # Toda chave pode se identificar (o MCP lê aqui o que ela pode fazer).
   OPEN = { 'api_keys' => %w[current catalog] }.freeze
   # Rotas que chegam ao cliente (ou levam a conversa para fora) sem passar pela criação de mensagem.

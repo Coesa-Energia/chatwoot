@@ -66,6 +66,21 @@ RSpec.describe 'Coesa guia token API', type: :request do
     end
   end
 
+  describe 'with an API key' do
+    it 'never reaches the token routes, whatever the permissions of the key' do
+      %w[settings:read settings:write conversations:read *].each do |scope|
+        key = account.api_keys.create!(user: administrator, name: 'Integração', scopes: [scope])
+        headers = { api_access_token: key.token }
+
+        get path, params: { conversation_id: conversation.display_id }, headers: headers, as: :json
+        expect(response).to have_http_status(:forbidden)
+
+        post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, headers: headers, as: :json
+        expect(response).to have_http_status(:forbidden)
+      end
+    end
+  end
+
   describe 'POST /api/v1/accounts/{account.id}/coesa/guia_token/verificar' do
     it 'returns unauthorized without a session' do
       post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, as: :json
