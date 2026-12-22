@@ -74,9 +74,14 @@ RSpec.describe 'Coesa guia token API', type: :request do
 
         get path, params: { conversation_id: conversation.display_id }, headers: headers, as: :json
         expect(response).to have_http_status(:forbidden)
+      end
+    end
 
-        post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, headers: headers, as: :json
-        expect(response).to have_http_status(:forbidden)
+    it 'keeps both routes out of the API key permission catalog' do
+      %w[show verificar].each do |action|
+        required = ApiKeys::Permissions.required(controller: 'api/v1/accounts/coesa_guia_tokens', action: action, read: action == 'show')
+
+        expect(required).to be_nil
       end
     end
   end
