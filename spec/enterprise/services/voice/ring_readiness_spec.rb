@@ -48,6 +48,16 @@ RSpec.describe Voice::RingReadiness do
     expect(readiness.blocker(readiness.memberships.first)).to eq('no_inboxes')
   end
 
+  it 'does not count an inbox that rings members only for an administrator outside it' do
+    InboxMember.where(user: user).destroy_all
+    account_user.update!(role: :administrator)
+    expect(readiness.memberships.first.voice_inboxes).to eq(1)
+
+    voice_inbox.channel.update!(provider_config: { 'ring_members_only' => true })
+
+    expect(described_class.new(user: user).memberships.first.voice_inboxes).to eq(0)
+  end
+
   it 'rings an agent whose role opens only assigned conversations for the calls assigned to them' do
     account_user.update!(custom_role: create(:custom_role, account: account, permissions: ['conversation_participating_manage']))
 
