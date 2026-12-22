@@ -9,7 +9,7 @@ class Voice::RingRecipients
   # `ring_members_only` in the channel's provider_config leaves out the administrators who are
   # not members of the inbox, and rings every member when the assignee cannot take the call.
   def self.members_only?(inbox)
-    inbox.channel.provider_config['ring_members_only'] == true
+    inbox.channel.try(:provider_config).to_h['ring_members_only'] == true
   end
 
   # The agents an inbox's calls may ring
