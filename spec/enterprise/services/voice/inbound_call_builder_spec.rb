@@ -136,6 +136,51 @@ RSpec.describe Voice::InboundCallBuilder do
       end
     end
 
+    context 'when the inbox rings members only' do
+      let(:team) { create(:team, account: account) }
+      let(:agent) { create(:user, account: account, role: :agent) }
+      let(:contact) { create(:contact, account: account, phone_number: from_number) }
+      let(:whatsapp_inbox) do
+        create(:channel_whatsapp, provider: 'whatsapp_cloud', account: account, validate_provider_config: false, sync_templates: false).inbox
+      end
+
+      before do
+        create(:user, account: account, role: :administrator)
+        create(:inbox_member, inbox: inbox, user: agent)
+        create(:team_member, team: team, user: agent)
+        channel.update!(provider_config: { 'ring_members_only' => true })
+        inbox.update!(default_team: team)
+      end
+
+      it 'keeps the call out of a WhatsApp conversation no member can open' do
+        create(:conversation, account: account, inbox: whatsapp_inbox, contact: contact, status: :open)
+
+        call = perform_builder
+
+        expect(call.conversation.inbox).to eq(inbox)
+        expect(call.reload.ring_state['ring_recipient_ids']).to contain_exactly(agent.id)
+      end
+
+      it 'uses the WhatsApp conversation the members can open' do
+        thread = create(:conversation, account: account, inbox: whatsapp_inbox, contact: contact, status: :open, team: team)
+
+        call = perform_builder
+
+        expect(call.conversation).to eq(thread)
+        expect(call.reload.ring_state['ring_recipient_ids']).to contain_exactly(agent.id)
+      end
+
+      it 'rings the other members when the assignee is offline' do
+        assignee = create(:user, account: account, role: :agent)
+        create(:inbox_member, inbox: inbox, user: assignee)
+        create(:team_member, team: team, user: assignee)
+        assignee.account_users.find_by(account: account).update!(availability: :offline)
+        create(:conversation, account: account, inbox: whatsapp_inbox, contact: contact, status: :open, team: team, assignee: assignee)
+
+        expect(perform_builder.reload.ring_state['ring_recipient_ids']).to contain_exactly(agent.id)
+      end
+    end
+
     it 'does not record an agent who has turned calls off' do
       account.enable_features!('channel_voice', 'mobile_voice_push')
       agent = create(:user, account: account, role: :agent)

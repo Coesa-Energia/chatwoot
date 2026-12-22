@@ -137,12 +137,18 @@ class Voice::InboundCallBuilder
   end
 
   # A phone call from a contact with an open WhatsApp thread rings and is logged there, so it
-  # reaches that thread's assignee; the voice inbox keeps the calls that have no thread.
+  # reaches that thread's assignee; the voice inbox keeps the calls that have no thread. An
+  # inbox that rings only its members skips the threads none of them can take the call in,
+  # such as one another team is handling.
   def open_whatsapp_conversation(contact)
     return if whatsapp_provider?
 
-    account.conversations.open.where(contact_id: contact.id, inbox_id: account.inboxes.where(channel_type: 'Channel::Whatsapp').select(:id))
-           .order(:last_activity_at).last
+    threads = account.conversations.open
+                     .where(contact_id: contact.id, inbox_id: account.inboxes.where(channel_type: 'Channel::Whatsapp').select(:id))
+                     .order(last_activity_at: :desc)
+    return threads.first unless Voice::RingRecipients.members_only?(inbox)
+
+    threads.find { |thread| Voice::RingRecipients.new(inbox: inbox, conversation: thread).agents.any? }
   end
 
   def whatsapp_provider?

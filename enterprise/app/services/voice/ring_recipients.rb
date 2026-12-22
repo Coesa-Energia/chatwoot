@@ -6,21 +6,33 @@
 class Voice::RingRecipients
   pattr_initialize [:inbox!, :conversation!]
 
-  # The agents an inbox's calls may ring. `ring_members_only` in the channel's provider_config
-  # leaves out the administrators who are not members of the inbox.
+  # `ring_members_only` in the channel's provider_config leaves out the administrators who are
+  # not members of the inbox, and rings every member when the assignee cannot take the call.
+  def self.members_only?(inbox)
+    inbox.channel.provider_config['ring_members_only'] == true
+  end
+
+  # The agents an inbox's calls may ring
   def self.eligible_agents(inbox)
-    return inbox.members.to_a if inbox.channel.provider_config['ring_members_only'] == true
+    return inbox.members.to_a if members_only?(inbox)
 
     inbox.assignable_agents
   end
 
   def agents
-    online = AccountUser.where(account_id: inbox.account_id, user_id: candidates.map(&:id), availability: :online, accepts_calls: true)
-                        .index_by(&:user_id)
-    candidates.select { |user| online[user.id] && can_open_conversation?(user, online[user.id]) }
+    ringable = ringable_agents(candidates)
+    return ringable if ringable.any? || !self.class.members_only?(inbox)
+
+    ringable_agents(self.class.eligible_agents(inbox))
   end
 
   private
+
+  def ringable_agents(users)
+    online = AccountUser.where(account_id: inbox.account_id, user_id: users.map(&:id), availability: :online, accepts_calls: true)
+                        .index_by(&:user_id)
+    users.select { |user| online[user.id] && can_open_conversation?(user, online[user.id]) }
+  end
 
   def candidates
     @candidates ||= begin
