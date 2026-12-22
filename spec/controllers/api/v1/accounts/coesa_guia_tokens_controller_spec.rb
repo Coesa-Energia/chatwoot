@@ -100,8 +100,8 @@ RSpec.describe 'Coesa guia token API', type: :request do
     end
 
     it 'confirms a valid token to an administrator and returns only the identity claims' do
-      post verify_path, params: { token: issue_token, conversation_id: conversation.display_id },
-                       headers: administrator.create_new_auth_token, as: :json
+      headers = administrator.create_new_auth_token
+      post verify_path, params: { token: issue_token, conversation_id: conversation.display_id }, headers: headers, as: :json
 
       expect(response).to have_http_status(:success)
       expect(response.parsed_body.keys).to match_array(%w[ok user_id conversation_id exp])
@@ -129,8 +129,8 @@ RSpec.describe 'Coesa guia token API', type: :request do
     it 'returns unauthorized for an expired token' do
       token = issue_token
       travel_to 10.minutes.from_now do
-        post verify_path, params: { token: token, conversation_id: conversation.display_id },
-                         headers: administrator.create_new_auth_token, as: :json
+        headers = administrator.create_new_auth_token
+        post verify_path, params: { token: token, conversation_id: conversation.display_id }, headers: headers, as: :json
 
         expect(response).to have_http_status(:unauthorized)
       end

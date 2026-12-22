@@ -40,11 +40,14 @@ class Coesa::GuiaToken
   def self.valid_claims?(claims, account_id, conversation_id)
     return false unless claims['v'] == 1 && INTEGER_CLAIMS.all? { |name| claims[name].is_a?(Integer) && claims[name].positive? }
 
-    now = Time.current.to_i
-    lifetime = claims['exp'] - claims['iat']
-    lifetime.positive? && lifetime <= TTL_SECONDS && now <= claims['exp'] + CLOCK_SKEW_SECONDS && claims['iat'] <= now + CLOCK_SKEW_SECONDS &&
-      claims['account_id'] == account_id && claims['conversation_id'] == conversation_id
+    within_lifetime?(claims) && claims['account_id'] == account_id && claims['conversation_id'] == conversation_id
   end
 
-  private_class_method :encode, :decode, :sign, :valid_claims?
+  def self.within_lifetime?(claims)
+    now = Time.current.to_i
+    lifetime = claims['exp'] - claims['iat']
+    lifetime.positive? && lifetime <= TTL_SECONDS && now <= claims['exp'] + CLOCK_SKEW_SECONDS && claims['iat'] <= now + CLOCK_SKEW_SECONDS
+  end
+
+  private_class_method :encode, :decode, :sign, :valid_claims?, :within_lifetime?
 end
